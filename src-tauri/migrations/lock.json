@@ -5,5 +5,6 @@
   "0004_habits.sql": "8bb3fef15c6cacf7d08dd18659632f51275cbc72c62164159abeb90aa26f4a25",
   "0005_recurring.sql": "ca2362e8c5a6290ba18f44ff2ce84ba15ab0f526efbaeadc8d22b5a34c2f0922",
   "0006_goals.sql": "69e779b507ba008abdf040b9225295b2981d56b23d778abceeb57b57f06757f8",
-  "0007_investments.sql": "d7ed0a5d850ccc8c2c83fa93b2b3e8392dc61f66fa289b7bc50ff80612a12227"
+  "0007_investments.sql": "d7ed0a5d850ccc8c2c83fa93b2b3e8392dc61f66fa289b7bc50ff80612a12227",
+  "0008_today.sql": "7e3dc61e236dc68e8b79c0217111f6ee3ffe58107324f7c9af24c550f4fea2ed"
 }

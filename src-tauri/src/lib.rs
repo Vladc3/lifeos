@@ -1,11 +1,18 @@
 mod migrations;
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 use tauri::{
     AppHandle, Emitter, Manager, State, WindowEvent,
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
 };
+use tauri_plugin_notification::NotificationExt;
+
+/// HAB-07 (plan F5, E1): how often the frontend checks whether a check-in is due.
+/// The tick comes from Rust, because JS timers may be slowed in a hidden webview (Q7).
+/// The 2-minute window (R3) needs a tick at least every minute.
+const CHECKIN_TICK: Duration = Duration::from_secs(30);
 
 /// SYS-01 "Nový výdaj" (plan F2, E8). The click is stored, not only emitted:
 /// right after start the frontend may not listen yet and an event would be lost.
@@ -54,6 +61,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_notification::init())
         .manage(NewExpenseRequested::default())
         .invoke_handler(tauri::generate_handler![take_new_expense])
         .setup(|app| {
@@ -84,6 +92,23 @@ pub fn run() {
                     _ => {}
                 })
                 .build(app)?;
+
+            // HAB-07: a click on a check-in opens Dnes. Registered before any
+            // notification is shown, otherwise its click would not be reported.
+            let handle = app.handle().clone();
+            app.notification().on_action(move |action| {
+                if action.action_id() == "tap" {
+                    show_main_window(&handle);
+                    let _ = handle.emit("open-today", ());
+                }
+            })?;
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                loop {
+                    std::thread::sleep(CHECKIN_TICK);
+                    let _ = handle.emit("checkin-tick", ());
+                }
+            });
             Ok(())
         })
         .on_window_event(|window, event| {

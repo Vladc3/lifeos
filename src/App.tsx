@@ -13,6 +13,7 @@ import { GoalsScreen } from "./features/goals/GoalsScreen";
 import { HabitDialog } from "./features/habits/HabitDialog";
 import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { TodayScreen } from "./features/today/TodayScreen";
 import { cs } from "./i18n/cs";
 import { todayLocal } from "./lib/dates";
 import {
@@ -127,7 +128,9 @@ export default function App() {
           </div>
         )}
         <h1 className="mb-6 text-4xl font-semibold">{cs.modules[active]}</h1>
-        {active === "finance" ? (
+        {active === "today" ? (
+          db && <TodayScreen db={db} today={today} dataVersion={dataVersion} />
+        ) : active === "finance" ? (
           db && (
             <FinanceScreen
               db={db}

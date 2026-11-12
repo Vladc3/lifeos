@@ -298,6 +298,18 @@ export const cs = {
     valueHint: "0 záznam smaže. Pravý klik nebo Shift+Enter na buňce.",
     valueError: "Zadej celé číslo 0 nebo větší.",
   },
+  today: {
+    tasks: "Hlavní úkoly dne",
+    taskTitle: "Nový úkol",
+    addTask: "Přidat",
+    tasksFull: "Na den jsou nejvýš 3 hlavní úkoly.",
+    taskError: "Úkol musí mít 1–80 znaků.",
+    noTasks: "Na dnešek zatím nemáš žádný úkol.",
+    deleteTask: (title: string) => `Smazat úkol ${title}`,
+    carryOver: (count: number) =>
+      `Ze včerejška ${count === 1 ? "zbyl" : "zbyly"} ${count} ${plural(count, ["nehotový úkol", "nehotové úkoly", "nehotových úkolů"])}.`,
+    carryOverButton: "Přesunout na dnes",
+  },
   loadError: "Data se nepodařilo načíst.",
   saveError: "Uložení se nepovedlo.",
 } as const;

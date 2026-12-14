@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { addDays } from "../lib/dates";
 import {
   archiveHabit,
+  createNoSpendHabit,
   createHabit,
   listHabits,
   listLogs,
@@ -14,7 +15,8 @@ import {
   updateHabit,
   type HabitInput,
 } from "./habits";
-import { createTestDb } from "./testDb";
+import { createTestDb, must } from "./testDb";
+import { createTransaction } from "./transactions";
 import type { Db } from "./types";
 
 let db: Db;
@@ -91,11 +93,11 @@ describe("habits repository: logs (HAB-03)", () => {
     expect(await setLog(db, id, "2026-10-20", "minimum", null, TODAY)).toBe(
       "ok",
     );
-    expect(await listLogs(db)).toEqual([
+    expect(await listLogs(db, TODAY)).toEqual([
       { habit_id: id, date: "2026-10-20", status: "minimum", value: null },
     ]);
     expect(await setLog(db, id, "2026-10-20", null, null, TODAY)).toBe("ok");
-    expect(await listLogs(db)).toEqual([]);
+    expect(await listLogs(db, TODAY)).toEqual([]);
   });
 
   it("refuses rest on a past day (CALC-02), allows it today and later", async () => {
@@ -104,7 +106,7 @@ describe("habits repository: logs (HAB-03)", () => {
     );
     expect(await setLog(db, id, TODAY, "rest", null, TODAY)).toBe("ok");
     expect(await setLog(db, id, "2026-10-30", "rest", null, TODAY)).toBe("ok");
-    expect((await listLogs(db)).map((l) => l.date)).toEqual([
+    expect((await listLogs(db, TODAY)).map((l) => l.date)).toEqual([
       TODAY,
       "2026-10-30",
     ]);
@@ -176,7 +178,7 @@ describe("habits repository: lifecycle (HAB-02, CALC-06)", () => {
     const [a] = await ids();
     await setLog(db, a, "2026-10-20", "done", null, TODAY);
     await archiveHabit(db, a, TODAY);
-    expect(await listLogs(db)).toHaveLength(1);
+    expect(await listLogs(db, TODAY)).toHaveLength(1);
   });
 });
 
@@ -213,5 +215,95 @@ describe("archive keeps the archived days out of the streak (dev-team review)", 
   it("resuming a habit that is not paused is just ok", async () => {
     const id = (await createHabit(db, named("Čtení"), "2026-10-01")) as number;
     expect(await resumeHabit(db, id, TODAY)).toBe("ok");
+  });
+});
+
+describe("automatic habit Den bez utrácení (HAB-10, CALC-06, CALC-10)", () => {
+  const START = "2026-11-01";
+  const NOW = "2026-11-05";
+
+  async function categoryId(kind: "expense" | "income") {
+    const [row] = await db.select<{ id: number }[]>(
+      "SELECT id FROM categories WHERE kind = $1 ORDER BY id LIMIT 1",
+      [kind],
+    );
+    return must(row, kind).id;
+  }
+
+  async function spend(date: string, kind: "expense" | "income" = "expense") {
+    await createTransaction(db, {
+      date,
+      amount: 10000,
+      category_id: await categoryId(kind),
+      note: null,
+    });
+  }
+
+  it("P15: does not count toward the limit of 3, and may come back past it", async () => {
+    for (const name of ["A", "B", "C"])
+      await createHabit(db, named(name), START);
+    const auto = await createNoSpendHabit(db, START);
+    expect(typeof auto).toBe("number");
+    expect(await createHabit(db, named("D"), START)).toBe("limit");
+
+    await pauseHabit(db, auto as number, NOW);
+    expect(await resumeHabit(db, auto as number, "2026-11-07")).toBe("ok");
+    await archiveHabit(db, auto as number, "2026-11-08");
+    expect(await restoreHabit(db, auto as number, "2026-11-09")).toBe("ok");
+    expect(await createHabit(db, named("D"), NOW)).toBe("limit");
+  });
+
+  it("P16: only one, even when archived", async () => {
+    const auto = (await createNoSpendHabit(db, START)) as number;
+    await archiveHabit(db, auto, NOW);
+    expect(await createNoSpendHabit(db, NOW)).toBe("exists");
+    expect(await listHabits(db)).toMatchObject([
+      {
+        name: "Den bez utrácení",
+        type: "check",
+        frequency: "daily",
+        auto_rule: "no_spend",
+      },
+    ]);
+  });
+
+  it("P10: listLogs computes its days from manual expenses only", async () => {
+    const auto = (await createNoSpendHabit(db, START)) as number;
+    await spend("2026-11-02");
+    await spend("2026-11-03", "income");
+    await db.execute(
+      "INSERT INTO recurring (name, amount, category_id, day_of_month, first_month) VALUES ('Nájem', 100, $1, 4, '2026-11')",
+      [await categoryId("expense")],
+    );
+    await db.execute(
+      "INSERT INTO transactions (date, amount, category_id, recurring_id) VALUES ('2026-11-04', 100, $1, 1)",
+      [await categoryId("expense")],
+    );
+    await spend("2026-10-31"); // before the start
+    await spend(NOW); // today stays pending
+
+    expect(await listLogs(db, NOW)).toEqual([
+      { habit_id: auto, date: "2026-11-01", status: "done", value: null },
+      { habit_id: auto, date: "2026-11-03", status: "done", value: null },
+      { habit_id: auto, date: "2026-11-04", status: "done", value: null },
+    ]);
+  });
+
+  it("a manual log is refused, nothing is stored", async () => {
+    const auto = (await createNoSpendHabit(db, START)) as number;
+    await spend("2026-11-02");
+    expect(await setLog(db, auto, "2026-11-02", "done", null, NOW)).toBe(
+      "auto",
+    );
+    expect(await setLog(db, auto, "2026-11-01", null, null, NOW)).toBe("auto");
+    expect(
+      await db.select("SELECT * FROM habit_logs WHERE habit_id = $1", [auto]),
+    ).toEqual([]);
+  });
+
+  it("never becomes established (CALC-05 is for manual habits)", async () => {
+    await createNoSpendHabit(db, "2026-06-01");
+    expect(await syncPhases(db, NOW)).toEqual([]);
+    expect((await listHabits(db))[0]?.phase).toBe("building");
   });
 });

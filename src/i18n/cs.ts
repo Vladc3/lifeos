@@ -297,6 +297,12 @@ export const cs = {
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
     valueHint: "0 záznam smaže. Pravý klik nebo Shift+Enter na buňce.",
     valueError: "Zadej celé číslo 0 nebo větší.",
+    autoTemplate: "💸 Den bez utrácení (automatický)",
+    autoHint:
+      "Počítá se sám z výdajů: den bez ručního výdaje je splněný. Opakované platby se nepočítají. Do limitu 3 budovaných návyků se nepočítá.",
+    autoExists:
+      "Den bez utrácení už máš. Když je v archivu, obnov ho tlačítkem Obnovit.",
+    auto: "automaticky z výdajů",
   },
   today: {
     tasks: "Hlavní úkoly dne",

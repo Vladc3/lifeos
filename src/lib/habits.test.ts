@@ -10,6 +10,7 @@ import {
   isLoggable,
   isScheduled,
   nextCellStatus,
+  noSpendLogs,
   statusForValue,
   type HabitRule,
   type HabitLog,
@@ -541,5 +542,62 @@ describe("weekly_count (X× týdně, PRD v0.7 P6)", () => {
         TODAY,
       ),
     ).toEqual({ name: "Trénink", gap: 2, weeks: true });
+  });
+});
+
+describe("noSpendLogs (HAB-10, CALC-10, plan F5 F3)", () => {
+  const habit = daily("2026-11-01");
+  // Manual expenses only: the caller leaves out recurring payments and incomes.
+  const spend = [
+    "2026-11-01",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-06",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+  ];
+
+  it("P10: a past day without an expense is done, today stays pending", () => {
+    const result = noSpendLogs(spend, "2026-11-01", "2026-11-12");
+    expect(result.map((l) => l.date)).toEqual([
+      "2026-11-05",
+      "2026-11-07",
+      "2026-11-11",
+    ]);
+    expect(result.every((l) => l.status === "done")).toBe(true);
+    const days = dayStatuses(
+      habit,
+      [],
+      result,
+      "2026-11-01",
+      "2026-11-12",
+      "2026-11-12",
+    );
+    expect(days.get("2026-11-04")).toBe("missed");
+    expect(days.get("2026-11-05")).toBe("done");
+    expect(days.get("2026-11-12")).toBe("pending");
+  });
+
+  it("P11: streak 1, not at risk (9th and 10th missed in a row)", () => {
+    const result = noSpendLogs(spend, "2026-11-01", "2026-11-12");
+    expect(habitStreak(habit, [], result, "2026-11-12")).toEqual({
+      streak: 1,
+      atRisk: false,
+    });
+  });
+
+  it("P10b: across a month boundary", () => {
+    const result = noSpendLogs(["2026-10-31"], "2026-10-30", "2026-11-02");
+    expect(result.map((l) => l.date)).toEqual(["2026-10-30", "2026-11-01"]);
+  });
+
+  it("an expense today does not make today missed yet", () => {
+    expect(noSpendLogs(["2026-11-12"], "2026-11-12", "2026-11-12")).toEqual([]);
+  });
+
+  it("nothing before the start", () => {
+    expect(noSpendLogs([], "2026-11-12", "2026-11-12")).toEqual([]);
   });
 });

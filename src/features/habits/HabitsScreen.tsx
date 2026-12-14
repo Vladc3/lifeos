@@ -91,7 +91,7 @@ export function HabitsScreen(props: {
       const names = await syncPhases(db, todayLocal(new Date()));
       const [habits, logs, pauses] = await Promise.all([
         listHabits(db),
-        listLogs(db),
+        listLogs(db, todayLocal(new Date())),
         listPauses(db),
       ]);
       // Before the current check: the phase is stored only once, so a cancelled
@@ -145,6 +145,7 @@ export function HabitsScreen(props: {
   function openValue(row: Row, date: string) {
     if (
       row.habit.type === "check" ||
+      row.habit.auto_rule ||
       !isLoggable(row.habit, row.pauses, date, todayLocal(new Date()))
     )
       return;
@@ -172,7 +173,8 @@ export function HabitsScreen(props: {
     // "Today" at the moment of the click, not of the render (council F3).
     const now = todayLocal(new Date());
     const { habit } = row;
-    if (!isLoggable(habit, row.pauses, date, now)) return;
+    // HAB-10: computed from expenses, never by hand.
+    if (habit.auto_rule || !isLoggable(habit, row.pauses, date, now)) return;
     const current = row.logs.find((l) => l.date === date)?.status ?? null;
     const when = date < now ? "past" : date === now ? "today" : "future";
     const hasMinimum =
@@ -315,6 +317,7 @@ export function HabitsScreen(props: {
                         <span className="text-success"> · {t.established}</span>
                       )}
                       {isPaused(row) && <span> · {t.paused}</span>}
+                      {row.habit.auto_rule && <span> · {t.auto}</span>}
                     </span>
                     <span className="flex gap-2 text-sm">
                       <button
@@ -383,7 +386,8 @@ export function HabitsScreen(props: {
                             formatDate(day),
                             t.status[status],
                           )}
-                          className={`size-7 rounded text-sm ${look.className} ${day === today ? "ring-1 ring-text-muted" : ""}`}
+                          aria-disabled={row.habit.auto_rule ? true : undefined}
+                          className={`size-7 rounded text-sm ${look.className} ${day === today ? "ring-1 ring-text-muted" : ""} ${row.habit.auto_rule ? "cursor-default" : ""}`}
                         >
                           {look.symbol}
                         </button>

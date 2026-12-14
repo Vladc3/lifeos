@@ -328,3 +328,21 @@ export function nearestToEstablish(
   }
   return nearest;
 }
+
+/**
+ * HAB-10, CALC-10 (plan F5, F3): the automatic habit's logs, computed from
+ * transactions and never stored. A past day without a manual expense is done;
+ * a past day with one has no log, which dayStatuses already reads as missed.
+ * Today stays pending. `spendDates` leave out recurring payments and incomes.
+ */
+export function noSpendLogs(
+  spendDates: string[],
+  startDate: string,
+  today: string,
+): HabitLog[] {
+  const spent = new Set(spendDates);
+  const result: HabitLog[] = [];
+  for (let date = startDate; date < today; date = addDays(date, 1))
+    if (!spent.has(date)) result.push({ date, status: "done", value: null });
+  return result;
+}

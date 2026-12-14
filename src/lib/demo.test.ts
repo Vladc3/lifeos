@@ -4,6 +4,7 @@ import {
   demoGoals,
   demoHabits,
   demoInvestments,
+  demoTasks,
   demoRecurring,
   demoTransactions,
   devDbPath,
@@ -274,5 +275,25 @@ describe("demoInvestments (PUB-04, plan F4, kontrolní seznam)", () => {
         monthly_deposit: 200000,
       },
     ]);
+  });
+});
+
+describe("demoTasks (PUB-04, DNE-01, plan F5 K2)", () => {
+  const tasks = demoTasks("2026-11-01"); // across a month boundary
+
+  it("yesterday has undone tasks to carry over, today has room", () => {
+    const yesterday = tasks.filter((t) => t.date === "2026-10-31");
+    expect(yesterday.filter((t) => !t.done).length).toBeGreaterThan(0);
+    expect(tasks.filter((t) => t.date === "2026-11-01").length).toBeLessThan(3);
+  });
+
+  it("at most 3 a day on distinct positions 1–3", () => {
+    for (const date of new Set(tasks.map((t) => t.date))) {
+      const positions = tasks
+        .filter((t) => t.date === date)
+        .map((t) => t.position);
+      expect(new Set(positions).size).toBe(positions.length);
+      expect(positions.every((p) => p >= 1 && p <= 3)).toBe(true);
+    }
   });
 });

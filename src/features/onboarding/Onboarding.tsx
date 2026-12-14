@@ -85,7 +85,7 @@ export function Onboarding(props: {
           {error}
         </p>
       )}
-      <footer className="flex flex-wrap gap-2 border-t border-border pt-4">
+      <footer className="sticky bottom-0 flex flex-wrap gap-2 border-t border-border bg-bg py-4">
         <button type="button" className="btn" onClick={() => void finish(true)}>
           {t.skipAll}
         </button>

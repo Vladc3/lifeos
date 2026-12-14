@@ -380,3 +380,16 @@ export function demoHabits(today: string): DemoHabit[] {
     },
   ];
 }
+
+/** PUB-04 tasks (plan F5, K2): two undone from yesterday to carry over. */
+export function demoTasks(
+  today: string,
+): { date: string; title: string; done: boolean; position: number }[] {
+  const yesterday = shift(today, -1);
+  return [
+    { date: yesterday, title: "Zavolat do banky", done: false, position: 1 },
+    { date: yesterday, title: "Odeslat fakturu", done: true, position: 2 },
+    { date: yesterday, title: "Koupit dárek", done: false, position: 3 },
+    { date: today, title: "Projít rozpočet", done: false, position: 1 },
+  ];
+}

@@ -1,4 +1,5 @@
 import type { Db } from "../../db/types";
+import { HabitsCard } from "./HabitsCard";
 import { TasksCard } from "./TasksCard";
 
 interface Props {
@@ -13,6 +14,7 @@ export function TodayScreen(props: Props) {
   return (
     <div className="grid max-w-5xl gap-4 md:grid-cols-2">
       <TasksCard db={db} today={today} dataVersion={dataVersion} />
+      <HabitsCard db={db} today={today} dataVersion={dataVersion} />
     </div>
   );
 }

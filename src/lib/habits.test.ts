@@ -9,9 +9,12 @@ import {
   habitStreak,
   isLoggable,
   isScheduled,
+  cellClick,
   nextCellStatus,
   noSpendLogs,
+  weekSuccesses,
   statusForValue,
+  type ClickableHabit,
   type HabitRule,
   type HabitLog,
   type Pause,
@@ -599,5 +602,83 @@ describe("noSpendLogs (HAB-10, CALC-10, plan F5 F3)", () => {
 
   it("nothing before the start", () => {
     expect(noSpendLogs([], "2026-11-12", "2026-11-12")).toEqual([]);
+  });
+});
+
+describe("cellClick (DNE-02, HAB-03, plan F5 P19)", () => {
+  const TODAY = "2026-11-12";
+  const check: ClickableHabit = {
+    ...daily("2026-11-01"),
+    type: "check",
+    target_value: null,
+    min_value: null,
+    min_version: "1 minuta",
+  };
+  const reading: ClickableHabit = {
+    ...check,
+    type: "count",
+    target_value: 10,
+    min_value: 1,
+    min_version: null,
+  };
+
+  function clicks(habit: ClickableHabit, date: string, onToday: boolean) {
+    const seen: (string | number | null)[][] = [];
+    let current: HabitLog["status"] | null = null;
+    for (let i = 0; i < 4; i++) {
+      const next = cellClick(habit, current, date, TODAY, onToday);
+      seen.push([next.status, next.value]);
+      current = next.status;
+    }
+    return seen;
+  }
+
+  it("P19 on Dnes: done → minimum → empty, never rest", () => {
+    expect(clicks(check, TODAY, true)).toEqual([
+      ["done", null],
+      ["minimum", null],
+      [null, null],
+      ["done", null],
+    ]);
+  });
+
+  it("P19 on Dnes without a minimum: done → empty", () => {
+    expect(clicks({ ...check, min_version: null }, TODAY, true)).toEqual([
+      ["done", null],
+      [null, null],
+      ["done", null],
+      [null, null],
+    ]);
+  });
+
+  it("count: done stores the target, minimum the minimum", () => {
+    expect(clicks(reading, TODAY, true).slice(0, 3)).toEqual([
+      ["done", 10],
+      ["minimum", 1],
+      [null, null],
+    ]);
+  });
+
+  it("the matrix keeps rest today and in the future", () => {
+    expect(clicks(check, TODAY, false).map(([s]) => s)).toEqual([
+      "done",
+      "minimum",
+      "rest",
+      null,
+    ]);
+    expect(cellClick(check, null, "2026-11-13", TODAY).status).toBe("rest");
+  });
+});
+
+describe("weekSuccesses (DNE-02, X× týdně on Dnes)", () => {
+  it("counts done and minimum from Monday to Sunday of today's week", () => {
+    const logs: HabitLog[] = [
+      { date: "2026-11-08", status: "done", value: null }, // Sunday before
+      { date: "2026-11-09", status: "done", value: null }, // Monday
+      { date: "2026-11-10", status: "minimum", value: null },
+      { date: "2026-11-11", status: "missed", value: null },
+      { date: "2026-11-12", status: "rest", value: null },
+    ];
+    expect(weekSuccesses(logs, "2026-11-12")).toBe(2);
   });
 });

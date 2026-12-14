@@ -315,6 +315,15 @@ export const cs = {
     carryOver: (count: number) =>
       `Ze včerejška ${count === 1 ? "zbyl" : "zbyly"} ${count} ${plural(count, ["nehotový úkol", "nehotové úkoly", "nehotových úkolů"])}.`,
     carryOverButton: "Přesunout na dnes",
+    habits: "Dnešní návyky",
+    noHabits: "Na dnešek nemáš žádný návyk k zapsání.",
+    todayWord: "dnes",
+    weekProgress: (done: number, target: number) =>
+      `${done}/${target} tento týden`,
+    neverTwice: (name: string, weeks: boolean) =>
+      weeks
+        ? `Nikdy dvakrát: ${name} minulý týden nevyšel. Tenhle týden ho dotáhni.`
+        : `Nikdy dvakrát: ${name} minule nevyšel. Dnes ho nevynechej.`,
   },
   loadError: "Data se nepodařilo načíst.",
   saveError: "Uložení se nepovedlo.",

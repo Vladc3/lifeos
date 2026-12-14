@@ -346,3 +346,53 @@ export function noSpendLogs(
     if (!spent.has(date)) result.push({ date, status: "done", value: null });
   return result;
 }
+
+/** What a cell click needs to know about its habit. */
+export interface ClickableHabit extends HabitRule {
+  type: string; // "check" | "count" | "duration"
+  target_value: number | null;
+  min_value: number | null;
+  min_version: string | null;
+}
+
+/**
+ * HAB-03 matrix and DNE-02 Dnes: the next log of one cell. Count/duration
+ * store the target for done and the minimum for minimum (PRD v0.7). On Dnes
+ * rest is skipped: it is set only in the matrix (plan F5, E7).
+ */
+export function cellClick(
+  habit: ClickableHabit,
+  current: LogStatus | null,
+  date: string,
+  today: string,
+  onToday = false,
+): { status: LogStatus | null; value: number | null } {
+  const when = date < today ? "past" : date === today ? "today" : "future";
+  const hasMinimum =
+    habit.type === "check"
+      ? habit.min_version !== null
+      : habit.min_value !== null;
+  let status = nextCellStatus(
+    current,
+    when,
+    hasMinimum,
+    habit.frequency === "weekly_count",
+  );
+  if (onToday && status === "rest") status = null;
+  const value =
+    status === "done"
+      ? habit.target_value
+      : status === "minimum"
+        ? habit.min_value
+        : null;
+  return { status, value };
+}
+
+/** DNE-02: successes (done or minimum) in today's week, Monday to Sunday. */
+export function weekSuccesses(logs: HabitLog[], today: string): number {
+  const monday = weekStart(today);
+  const sunday = addDays(monday, 6);
+  return logs.filter(
+    (l) => l.date >= monday && l.date <= sunday && isSuccess(l.status),
+  ).length;
+}

@@ -32,8 +32,8 @@ import {
 import {
   dayStatuses,
   habitStreak,
+  cellClick,
   isLoggable,
-  nextCellStatus,
   statusForValue,
   type DayStatus,
 } from "../../lib/habits";
@@ -176,24 +176,7 @@ export function HabitsScreen(props: {
     // HAB-10: computed from expenses, never by hand.
     if (habit.auto_rule || !isLoggable(habit, row.pauses, date, now)) return;
     const current = row.logs.find((l) => l.date === date)?.status ?? null;
-    const when = date < now ? "past" : date === now ? "today" : "future";
-    const hasMinimum =
-      habit.type === "check"
-        ? habit.min_version !== null
-        : habit.min_value !== null;
-    const next = nextCellStatus(
-      current,
-      when,
-      hasMinimum,
-      habit.frequency === "weekly_count",
-    );
-    // Count/duration: done stores the target, minimum the minimum (PRD v0.7).
-    const value =
-      next === "done"
-        ? habit.target_value
-        : next === "minimum"
-          ? habit.min_value
-          : null;
+    const { status: next, value } = cellClick(habit, current, date, now);
     setNotice(null);
     try {
       const result = await setLog(db, habit.id, date, next, value, now);

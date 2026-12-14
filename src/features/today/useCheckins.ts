@@ -83,8 +83,10 @@ export function useCheckins(db: Db | null, openToday: () => void) {
           checkin_sent_morning: sentMorning ?? null,
           checkin_sent_evening: sentEvening ?? null,
         });
-        if (!kind || !(await claimCheckin(db, kind, today))) return;
+        if (!kind) return;
+        // Content first: a failed read must not leave the day claimed and lost.
         const content = checkinContent(await checkinInput(db, kind, today));
+        if (!(await claimCheckin(db, kind, today))) return;
         const allowed =
           (await isPermissionGranted()) ||
           (await requestPermission()) === "granted";

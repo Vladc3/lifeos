@@ -64,6 +64,13 @@ describe("shouldOnboard (ONB-01, P17)", () => {
     expect(await shouldOnboard(db)).toBe(false);
   });
 
+  it("a wizard left halfway comes back, though its first steps saved data (review)", async () => {
+    expect(await shouldOnboard(db)).toBe(true);
+    await setSetting(db, "monthly_budget", "700000"); // step 1 saved, app closed
+    expect(await shouldOnboard(db)).toBe(true);
+    expect(await getSetting(db, "onboarding_done")).toBeNull();
+  });
+
   it("the key set means never again", async () => {
     await setSetting(db, "onboarding_done", "1");
     expect(await shouldOnboard(db)).toBe(false);

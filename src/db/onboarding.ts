@@ -16,11 +16,17 @@ const USED = `SELECT
 /**
  * ONB-01 (R2): the wizard only when onboarding_done is missing and the DB is
  * empty. A used DB without the key gets it silently, so it never asks later.
+ * onboarding_started keeps a wizard left halfway coming back: its own steps
+ * save data, which would otherwise look like a used DB (review).
  */
 export async function shouldOnboard(db: Db): Promise<boolean> {
   if (await getSetting(db, "onboarding_done")) return false;
+  if (await getSetting(db, "onboarding_started")) return true;
   const [row] = await db.select<{ used: number }[]>(USED);
-  if (!row?.used) return true;
+  if (!row?.used) {
+    await setSetting(db, "onboarding_started", "1");
+    return true;
+  }
   await setSetting(db, "onboarding_done", "1");
   return false;
 }

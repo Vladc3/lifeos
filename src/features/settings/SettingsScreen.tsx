@@ -110,7 +110,7 @@ function SystemSettings() {
  * HAB-07: check-in times, each can be turned off. Missing key = default time,
  * "" = off (PRD kap. 7). Turning one back on starts from the default time.
  */
-function CheckinSettings({ db }: { db: Db }) {
+export function CheckinSettings({ db }: { db: Db }) {
   const t = cs.settings;
   const [times, setTimes] = useState<Record<CheckinKind, string> | null>(null);
   const [failed, setFailed] = useState(false);

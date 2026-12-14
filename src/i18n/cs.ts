@@ -334,6 +334,35 @@ export const cs = {
         ? `Nikdy dvakrát: ${name} minulý týden nevyšel. Tenhle týden ho dotáhni.`
         : `Nikdy dvakrát: ${name} minule nevyšel. Dnes ho nevynechej.`,
   },
+  onboarding: {
+    step: (step: number, of: number) => `Krok ${step} z ${of}`,
+    titles: {
+      budget: "Rozpočet",
+      habits: "Návyky",
+      goal: "První cíl",
+      end: "Hotovo",
+    },
+    intros: {
+      budget:
+        "Kolik můžeš za měsíc utratit? Z toho se počítá denní limit. Limity kategorií jsou volitelné, 0 = bez limitu. Krok jde přeskočit.",
+      habits:
+        "Vyber si nejvýš 3 návyky, které chceš budovat. Další přidáš, až se některý zaběhne.",
+      goal: "Na co šetříš? Cíl jde přidat i později v modulu Cíle.",
+      end: "Poslední dvě věci. Obojí jde později změnit v Nastavení → Systém.",
+    },
+    next: "Další",
+    back: "Zpět",
+    finish: "Začít",
+    skipAll: "Přeskočit průvodce",
+    add: "Přidat",
+    added: "Přidáno",
+    customHabit: "Vlastní návyk…",
+    autoNote: "Do limitu 3 návyků se nepočítá.",
+    habitCount: (count: number) => `Vybráno ${count} ze 3.`,
+    habitLimit:
+      "Máš 3 budované návyky, víc najednou nejde (CALC-06). Další přidáš, až se některý zaběhne.",
+    addGoal: "Přidat cíl",
+  },
   loadError: "Data se nepodařilo načíst.",
   saveError: "Uložení se nepovedlo.",
 } as const;

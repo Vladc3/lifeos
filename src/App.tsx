@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useState } from "react";
 import { openDb } from "./db";
 import type { Habit } from "./db/habits";
+import { shouldOnboard } from "./db/onboarding";
 import type { Db } from "./db/types";
 import { FinanceScreen } from "./features/finance/FinanceScreen";
 import {
@@ -13,6 +14,7 @@ import { GoalsScreen } from "./features/goals/GoalsScreen";
 import { HabitDialog } from "./features/habits/HabitDialog";
 import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { Onboarding } from "./features/onboarding/Onboarding";
 import { TodayScreen } from "./features/today/TodayScreen";
 import { useCheckins } from "./features/today/useCheckins";
 import { cs } from "./i18n/cs";
@@ -41,6 +43,12 @@ export default function App() {
   useEffect(() => {
     openDb().then(setDb, (error: unknown) => setDbError(String(error)));
   }, []);
+
+  // ONB-01: the wizard only for an empty DB (R2); null = not known yet.
+  const [onboarding, setOnboarding] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (db) shouldOnboard(db).then(setOnboarding, () => setOnboarding(false));
+  }, [db]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -99,6 +107,21 @@ export default function App() {
   useCheckins(db, openToday);
 
   const changed = () => setDataVersion((v) => v + 1);
+
+  if (db && onboarding)
+    return (
+      <main className="h-screen overflow-auto">
+        <Onboarding
+          db={db}
+          today={today}
+          onDone={() => {
+            setOnboarding(false);
+            setActive("today");
+            changed();
+          }}
+        />
+      </main>
+    );
 
   return (
     <div className="grid h-screen grid-cols-[14rem_1fr]">

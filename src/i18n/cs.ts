@@ -316,6 +316,10 @@ export const cs = {
       `Ze včerejška ${count === 1 ? "zbyl" : "zbyly"} ${count} ${plural(count, ["nehotový úkol", "nehotové úkoly", "nehotových úkolů"])}.`,
     carryOverButton: "Přesunout na dnes",
     habits: "Dnešní návyky",
+    topGoal: "Hlavní cíl",
+    noGoal: "Zatím nemáš žádný aktivní cíl.",
+    addGoal: "Přidat cíl",
+    newExpense: "Nový výdaj (Ctrl+N)",
     noHabits: "Na dnešek nemáš žádný návyk k zapsání.",
     todayWord: "dnes",
     weekProgress: (done: number, target: number) =>

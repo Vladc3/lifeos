@@ -129,7 +129,16 @@ export default function App() {
         )}
         <h1 className="mb-6 text-4xl font-semibold">{cs.modules[active]}</h1>
         {active === "today" ? (
-          db && <TodayScreen db={db} today={today} dataVersion={dataVersion} />
+          db && (
+            <TodayScreen
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
+              onOpenSettings={() => setActive("settings")}
+              onOpenGoals={() => setActive("goals")}
+            />
+          )
         ) : active === "finance" ? (
           db && (
             <FinanceScreen

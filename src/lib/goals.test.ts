@@ -10,6 +10,7 @@ import {
   moveInOrder,
   noSpendDays,
   reservedThisMonth,
+  topGoal,
 } from "./goals";
 
 describe("contributionMonths (CALC-08: M včetně obou měsíců)", () => {
@@ -228,5 +229,32 @@ describe("moveInOrder (FIN-08)", () => {
   it("stays put at the edges", () => {
     expect(moveInOrder([1, 2, 3], 1, -1)).toEqual([1, 2, 3]);
     expect(moveInOrder([1, 2, 3], 3, 3)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("topGoal (DNE-05, plan F5 F13, P18)", () => {
+  const goal = (
+    name: string,
+    paused_at: string | null,
+    achieved_at: string | null,
+  ) => ({
+    name,
+    paused_at,
+    achieved_at,
+  });
+
+  it("P18: the first by priority that is neither paused nor achieved", () => {
+    expect(
+      topGoal([
+        goal("Dovolená", "2026-11-01", null),
+        goal("Kurz", null, "2026-11-05"),
+        goal("Zábava", null, null),
+        goal("Auto", null, null),
+      ])?.name,
+    ).toBe("Zábava");
+  });
+
+  it("none left", () => {
+    expect(topGoal([goal("Kurz", null, "2026-11-05")])).toBeUndefined();
   });
 });

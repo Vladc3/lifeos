@@ -118,3 +118,10 @@ export function moveInOrder(ids: number[], id: number, to: number): number[] {
   const rest = ids.filter((other) => other !== id);
   return [...rest.slice(0, to), id, ...rest.slice(to)];
 }
+
+/** DNE-05 (plan F13): goals come by priority; the first one still in play. */
+export function topGoal<
+  T extends { paused_at: string | null; achieved_at: string | null },
+>(goals: T[]): T | undefined {
+  return goals.find((goal) => !goal.paused_at && !goal.achieved_at);
+}

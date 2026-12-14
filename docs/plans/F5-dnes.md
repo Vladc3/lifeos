@@ -1,6 +1,6 @@
 # Plán: Fáze 5 – Dnes (0.5.0)
 
-**Stav:** schváleno vlastníkem (2026-11-12, „ano“ na doporučení R1–R4) · v2 · revize architekta zapracovaná (6 major, 9 minor, testy P1–P18 přepočítané a správné) · zkouška T1 hotová
+**Stav:** implementováno T1–T9 (2026-12-14) · revize kódu zapracovaná · čeká na ruční K1 a K8 a sloučení · schváleno vlastníkem (2026-11-12, „ano“ na doporučení R1–R4) · v2
 
 **Zdroj:** `docs/PRD.md` v0.8, kap. 3, 4 (HAB-07, HAB-10), 6 (CALC-10, CALC-12), 7, 9 (SYS-01, notifikace), 10, 12 (Q7) · **Větev:** `feat/phase5-dnes` · **Složitost:** Large
 **ID ve fázi:** ONB-01 až ONB-05, DNE-01 až DNE-06, HAB-07, HAB-10, CALC-12, zbytek FIN-05 (generování při spuštění)
@@ -154,14 +154,21 @@
 
 ## Akceptace
 
-- [ ] ONB-01 až ONB-05 (K8)
-- [ ] DNE-01 až DNE-06 (K2, K4, K5)
-- [ ] HAB-07, CALC-12 (K1, K6, K7)
-- [ ] HAB-10 (K3)
-- [ ] `npm test`, `npm run lint`, `cargo test`, `cargo clippy -- -D warnings`, `cargo fmt --check`
+- [ ] ONB-01 až ONB-05 (K8: průvodce ověřen v prohlížeči, autostart v Tauri ručně)
+- [x] DNE-01 až DNE-06 (K2, K4, K5)
+- [ ] HAB-07, CALC-12 (K6, K7 a obsah ověřeny v prohlížeči; K1 klik na skutečnou notifikaci ručně)
+- [x] HAB-10 (K3)
+- [x] `npm test`, `npm run lint`, `cargo test`, `cargo clippy -- -D warnings`, `cargo fmt --check`
 - [ ] Verze 0.5.0, tag `v0.5.0` po sloučení
 
 ## Odchylky a poznámky z implementace
 
 | Řez | Poznámka |
 | --- | --- |
+| T4 | Automatický návyk zakládá samostatná `createNoSpendHabit` (ne `auto_rule` v `createHabit`). `setLog` ho odmítne čtením před zápisem, ne v SQL (jeden uživatel) |
+| T5 | `cellClick` vrací stav i hodnotu, matice i Dnes ho volají; na Dnes se volno přeskočí |
+| T6 | „Přidat cíl“ na Dnes přepne na Cíle (dialog otevírá jen průvodce). Karta limitu generuje platby sama, Finance kartu nemá |
+| T7 | Večerní „utraceno“ = všechny dnešní výdaje včetně opakovaných (`spentOn`), PRD říká „celkem“ |
+| T8 | Návyky v průvodci se přidávají tlačítkem hned (ne zaškrtnutím a uložením na konci), limit tak hlídá `createHabit`. Rozpočet se ukládá i při opuštění pole |
+| Revize | Rozdělaný průvodce se vrací (`onboarding_started`), check-in nejdřív spočítá obsah a až pak zabere den. Mimo fázi 5: archivace kategorie s aktivní opakovanou platbou (fáze 4), samostatná oprava |
+| Ověření | UI v prohlížeči přes mock IPC a most na `node:sqlite` nad kopií dev DB a nad prázdnou DB. Skutečný klik na notifikaci a autostart jdou ověřit jen v Tauri |

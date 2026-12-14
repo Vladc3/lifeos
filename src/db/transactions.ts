@@ -77,3 +77,14 @@ export async function monthExpenses(
     byCategory: Object.fromEntries(rows.map((r) => [r.category_id, r.spent])),
   };
 }
+
+/** CALC-12 evening: all expenses of one day in haléře, recurring included. */
+export async function spentOn(db: Db, date: string): Promise<number> {
+  const [row] = await db.select<{ total: number }[]>(
+    `SELECT coalesce(sum(t.amount), 0) AS total
+     FROM transactions t JOIN categories c ON c.id = t.category_id
+     WHERE c.kind = 'expense' AND t.date = $1`,
+    [date],
+  );
+  return row?.total ?? 0;
+}

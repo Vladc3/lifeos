@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { openDb } from "./db";
 import type { Habit } from "./db/habits";
 import type { Db } from "./db/types";
@@ -14,6 +14,7 @@ import { HabitDialog } from "./features/habits/HabitDialog";
 import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
 import { TodayScreen } from "./features/today/TodayScreen";
+import { useCheckins } from "./features/today/useCheckins";
 import { cs } from "./i18n/cs";
 import { todayLocal } from "./lib/dates";
 import {
@@ -92,6 +93,10 @@ export default function App() {
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, []);
+
+  // HAB-07: check-ins; a click on one opens Dnes.
+  const openToday = useCallback(() => setActive("today"), []);
+  useCheckins(db, openToday);
 
   const changed = () => setDataVersion((v) => v + 1);
 

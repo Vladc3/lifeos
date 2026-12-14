@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import { checkinContent, dueCheckin, type CheckinSettings } from "./checkin";
+import { formatMoney } from "./money";
+
+const TODAY = "2026-11-12";
+const none: CheckinSettings = {
+  checkin_morning: null,
+  checkin_evening: null,
+  checkin_sent_morning: null,
+  checkin_sent_evening: null,
+};
+const set = (change: Partial<CheckinSettings>) => ({
+  ...none,
+  checkin_morning: "07:30",
+  ...change,
+});
+
+describe("dueCheckin (HAB-07, plan F5 F5, R3)", () => {
+  it("P1: due at the set time", () => {
+    expect(dueCheckin(TODAY, "07:30:00", set({}))).toBe("morning");
+  });
+
+  it("P2: a window of 2 minutes, not before", () => {
+    expect(dueCheckin(TODAY, "07:31:59", set({}))).toBe("morning");
+    expect(dueCheckin(TODAY, "07:32:00", set({}))).toBeNull();
+    expect(dueCheckin(TODAY, "07:29:59", set({}))).toBeNull();
+  });
+
+  it("P3: at most once a day", () => {
+    expect(
+      dueCheckin(TODAY, "07:30:00", set({ checkin_sent_morning: TODAY })),
+    ).toBeNull();
+    expect(
+      dueCheckin(
+        TODAY,
+        "07:30:00",
+        set({ checkin_sent_morning: "2026-11-11" }),
+      ),
+    ).toBe("morning");
+  });
+
+  it("P4: a missing key means the default 21:00", () => {
+    expect(dueCheckin(TODAY, "21:00:30", none)).toBe("evening");
+    expect(dueCheckin(TODAY, "07:30:10", none)).toBe("morning");
+  });
+
+  it("P5: an empty value turns it off", () => {
+    expect(
+      dueCheckin(TODAY, "07:30:00", set({ checkin_morning: "" })),
+    ).toBeNull();
+  });
+
+  it("P21: the window does not run over midnight", () => {
+    expect(
+      dueCheckin("2026-11-13", "00:00:30", set({ checkin_evening: "23:59" })),
+    ).toBeNull();
+    expect(
+      dueCheckin(TODAY, "23:59:30", set({ checkin_evening: "23:59" })),
+    ).toBe("evening");
+  });
+});
+
+describe("checkinContent (CALC-12)", () => {
+  const habit = (name: string, logged = false, auto = false) => ({
+    name,
+    logged,
+    auto,
+  });
+
+  it("P6: morning counts loggable habits and shows the limit", () => {
+    const { title, body } = checkinContent({
+      kind: "morning",
+      habits: [
+        habit("Čtení"),
+        habit("Pitný režim"),
+        habit("Den bez utrácení", false, true),
+      ],
+      limit: 26539,
+      spentToday: 0,
+    });
+    expect(title).toBe("Dobré ráno");
+    expect(body).toContain("2 návyky");
+    expect(body).toContain(formatMoney(26539));
+    expect(formatMoney(26539)).toContain("265,39");
+  });
+
+  it("P7: morning without a budget and without habits", () => {
+    const { body } = checkinContent({
+      kind: "morning",
+      habits: [],
+      limit: null,
+      spentToday: 0,
+    });
+    expect(body).toContain("žádný návyk");
+    expect(body).not.toContain("Kč");
+  });
+
+  it("P8: evening lists habits without a log and today's spending", () => {
+    const { body } = checkinContent({
+      kind: "evening",
+      habits: [
+        habit("Čtení"),
+        habit("Spánek", true),
+        habit("Pitný režim"),
+        habit("Den bez utrácení", false, true),
+      ],
+      limit: null,
+      spentToday: 75900,
+    });
+    expect(body).toContain("Čtení, Pitný režim");
+    expect(body).not.toContain("Den bez utrácení");
+    expect(body).toContain(formatMoney(75900));
+    expect(formatMoney(75900)).toContain("759");
+  });
+
+  it("P9: evening with everything logged only sums up the day", () => {
+    const { body } = checkinContent({
+      kind: "evening",
+      habits: [habit("Čtení", true)],
+      limit: null,
+      spentToday: 0,
+    });
+    expect(body).not.toContain("Čtení");
+    expect(body).toContain("Všechny návyky");
+    expect(body).toContain(formatMoney(0));
+  });
+});

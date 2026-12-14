@@ -1,7 +1,9 @@
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useEffect, useState } from "react";
+import { getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
+import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
 import { BudgetSetting } from "./BudgetSetting";
 import { CategorySettings } from "./CategorySettings";
 import { RecurringSettings } from "./RecurringSettings";
@@ -52,7 +54,10 @@ export function SettingsScreen({
         ) : tab === "recurring" ? (
           db && <RecurringSettings db={db} today={today} />
         ) : (
-          <SystemSettings />
+          <>
+            <SystemSettings />
+            {db && <CheckinSettings db={db} />}
+          </>
         )}
       </div>
     </div>
@@ -95,6 +100,90 @@ function SystemSettings() {
       {failed && (
         <p role="alert" className="text-danger">
           {cs.settings.autostartError}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * HAB-07: check-in times, each can be turned off. Missing key = default time,
+ * "" = off (PRD kap. 7). Turning one back on starts from the default time.
+ */
+function CheckinSettings({ db }: { db: Db }) {
+  const t = cs.settings;
+  const [times, setTimes] = useState<Record<CheckinKind, string> | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    Promise.all([
+      getSetting(db, "checkin_morning"),
+      getSetting(db, "checkin_evening"),
+    ]).then(
+      ([morning, evening]) =>
+        current &&
+        setTimes({
+          morning: morning ?? DEFAULT_TIMES.morning,
+          evening: evening ?? DEFAULT_TIMES.evening,
+        }),
+      () => current && setFailed(true),
+    );
+    return () => {
+      current = false;
+    };
+  }, [db]);
+
+  async function save(kind: CheckinKind, value: string) {
+    setFailed(false);
+    setTimes((old) => old && { ...old, [kind]: value });
+    try {
+      await setSetting(db, `checkin_${kind}`, value);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  if (!times) return null;
+  return (
+    <section className="space-y-3">
+      <h2 className="label">{t.checkins}</h2>
+      {(["morning", "evening"] as const).map((kind) => {
+        const on = times[kind] !== "";
+        return (
+          <div key={kind} className="flex flex-wrap items-center gap-3">
+            <label className="flex w-48 items-center gap-3">
+              <input
+                type="checkbox"
+                className="size-4 accent-success"
+                checked={on}
+                onChange={(event) =>
+                  void save(
+                    kind,
+                    event.target.checked ? DEFAULT_TIMES[kind] : "",
+                  )
+                }
+              />
+              {t.checkin[kind]}
+            </label>
+            {on && (
+              <input
+                type="time"
+                aria-label={t.checkinTime(t.checkin[kind])}
+                value={times[kind]}
+                onChange={(event) =>
+                  event.target.value && void save(kind, event.target.value)
+                }
+                className="field mt-0 w-32"
+              />
+            )}
+          </div>
+        );
+      })}
+      <p className="text-sm text-text-muted">{t.checkinHint}</p>
+      {failed && (
+        <p role="alert" className="text-danger">
+          {cs.saveError}
         </p>
       )}
     </section>

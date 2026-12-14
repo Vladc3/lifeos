@@ -1,0 +1,107 @@
+import { listen } from "@tauri-apps/api/event";
+import {
+  isPermissionGranted,
+  requestPermission,
+  sendNotification,
+} from "@tauri-apps/plugin-notification";
+import { useEffect } from "react";
+import { loadDailyLimit } from "../../db/dailyLimit";
+import { listHabits, listLogs, listPauses } from "../../db/habits";
+import { claimCheckin, getSetting } from "../../db/settings";
+import { spentOn } from "../../db/transactions";
+import type { Db } from "../../db/types";
+import {
+  checkinContent,
+  dueCheckin,
+  type CheckinKind,
+} from "../../lib/checkin";
+import { todayLocal } from "../../lib/dates";
+import { isLoggable } from "../../lib/habits";
+
+/** CALC-12 input from the DB: today's loggable habits, limit and spending. */
+async function checkinInput(db: Db, kind: CheckinKind, today: string) {
+  const [habits, logs, pauses, limit, spentToday] = await Promise.all([
+    listHabits(db),
+    listLogs(db, today),
+    listPauses(db),
+    loadDailyLimit(db, today),
+    spentOn(db, today),
+  ]);
+  return {
+    kind,
+    habits: habits
+      .filter(
+        (h) =>
+          !h.archived_at &&
+          isLoggable(
+            h,
+            pauses.filter((p) => p.habit_id === h.id),
+            today,
+            today,
+          ),
+      )
+      .map((h) => ({
+        name: h.name,
+        auto: h.auto_rule !== null,
+        logged: logs.some((l) => l.habit_id === h.id && l.date === today),
+      })),
+    limit: limit?.shown ?? null,
+    spentToday,
+  };
+}
+
+/**
+ * HAB-07 (plan F5, E1): Rust ticks every 30 s, this decides. The clock is read
+ * fresh on every tick; the day is claimed before the notification is shown.
+ * A click on the notification makes Rust show the window and emit open-today.
+ */
+export function useCheckins(db: Db | null, openToday: () => void) {
+  useEffect(() => {
+    if (!db) return;
+    let busy = false; // a slow DB must not let two ticks overlap
+    async function tick(db: Db) {
+      if (busy) return;
+      busy = true;
+      try {
+        const now = new Date();
+        const today = todayLocal(now);
+        const time = now.toTimeString().slice(0, 8); // local HH:MM:SS
+        const [done, morning, evening, sentMorning, sentEvening] =
+          await Promise.all(
+            [
+              "onboarding_done",
+              "checkin_morning",
+              "checkin_evening",
+              "checkin_sent_morning",
+              "checkin_sent_evening",
+            ].map((key) => getSetting(db, key)),
+          );
+        if (!done) return; // not before the onboarding (plan E3)
+        const kind = dueCheckin(today, time, {
+          checkin_morning: morning ?? null,
+          checkin_evening: evening ?? null,
+          checkin_sent_morning: sentMorning ?? null,
+          checkin_sent_evening: sentEvening ?? null,
+        });
+        if (!kind || !(await claimCheckin(db, kind, today))) return;
+        const content = checkinContent(await checkinInput(db, kind, today));
+        const allowed =
+          (await isPermissionGranted()) ||
+          (await requestPermission()) === "granted";
+        if (allowed) sendNotification(content);
+      } catch (cause) {
+        console.error(cause); // a missed check-in must not break the app
+      } finally {
+        busy = false;
+      }
+    }
+    const ignore = () => undefined; // not in Tauri (npm run dev in a browser)
+    const stops = [
+      listen("checkin-tick", () => void tick(db)),
+      listen("open-today", openToday),
+    ];
+    return () => {
+      for (const stop of stops) void stop.then((fn) => fn(), ignore);
+    };
+  }, [db, openToday]);
+}

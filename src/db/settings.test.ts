@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getSetting, setSetting } from "./settings";
+import { claimCheckin, getSetting, setSetting } from "./settings";
 import { createTestDb } from "./testDb";
 import type { Db } from "./types";
 
@@ -40,5 +40,15 @@ describe("test DB parity with plugin-sql (sqlx)", () => {
     expect(
       await db.select<{ foreign_keys: number }[]>("PRAGMA foreign_keys"),
     ).toEqual([{ foreign_keys: 1 }]);
+  });
+});
+
+describe("claimCheckin (HAB-07, plan F5 F5, P20)", () => {
+  it("only the first tick of the day claims it", async () => {
+    expect(await claimCheckin(db, "morning", "2026-11-12")).toBe(true);
+    expect(await claimCheckin(db, "morning", "2026-11-12")).toBe(false);
+    expect(await getSetting(db, "checkin_sent_morning")).toBe("2026-11-12");
+    expect(await claimCheckin(db, "evening", "2026-11-12")).toBe(true);
+    expect(await claimCheckin(db, "morning", "2026-11-13")).toBe(true);
   });
 });

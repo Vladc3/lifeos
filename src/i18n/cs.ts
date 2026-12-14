@@ -22,6 +22,11 @@ export const cs = {
     },
     autostart: "Spouštět po přihlášení",
     autostartError: "Spouštění po přihlášení teď nejde zjistit ani změnit.",
+    checkins: "Check-iny",
+    checkin: { morning: "Ranní check-in", evening: "Večerní check-in" },
+    checkinTime: (name: string) => `${name}: čas`,
+    checkinHint:
+      "Notifikace přijde, jen když app v tu chvíli běží (i schovaná v liště).",
     budget: "Celkový měsíční rozpočet (Kč)",
     budgetHint: "Prázdné = rozpočet nenastavený.",
     budgetSaved: "Uloženo.",

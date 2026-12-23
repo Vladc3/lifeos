@@ -215,7 +215,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | ID | Požadavek |
 | --- | --- |
 | NFR-01 | Windows 10/11 a Linux (Arch / Omarchy, Hyprland, Wayland). Stejné chování na obou |
-| NFR-02 | Plně offline. Žádná síťová volání, žádná telemetrie |
+| NFR-02 | Offline. Žádná síťová volání, žádná telemetrie. Jediná výjimka: kontrola a stažení nové verze z GitHubu (SYS-04), jde vypnout |
 | NFR-03 | Data jen v Tauri app config dir, kam DB ukládá tauri-plugin-sql (Linux `~/.config/<identifier>`, Windows `%APPDATA%\<identifier>`), žádné cesty natvrdo |
 | NFR-04 | Start aplikace do 2 s, zápis transakce nebo návyku do 5 s od otevření formuláře |
 | NFR-05 | Záloha: Nastavení → Exportovat zálohu (`VACUUM INTO` do zvolené složky, ne kopie otevřeného souboru) a Obnovit ze zálohy. Obnova soubor nejdřív zkontroluje, data vymění až při restartu, původní DB nechá vedle a zachová současný PIN |
@@ -226,6 +226,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | SYS-01 | Běh v systémové liště (tray). Zavření okna app skryje do lišty, nekončí ji. Menu lišty: Otevřít, Nový výdaj (od fáze 2, s FIN-01), Ukončit. Časovač check-inů (HAB-07, fáze 5) běží, i když je okno skryté |
 | SYS-02 | Spuštění po přihlášení (autostart), zapíná se v ONB-05 nebo v Nastavení. Po spuštění se otevře Dnes. Zdroj pravdy je OS, stav se neukládá do settings |
 | SYS-03 | Běží jen jedna instance. Druhé spuštění ukáže okno první instance a skončí (tauri-plugin-sql nemá busy_timeout, dva procesy nad jednou DB by dostaly `SQLITE_BUSY`) |
+| SYS-04 | Aktualizace: appka se nejvýš jednou denně zeptá GitHubu na novou verzi (jde vypnout v Nastavení → Systém, tam je i ruční kontrola). Nainstaluje ji až po kliknutí, předtím uloží zálohu do složky s daty. Bez zálohy nebo s neplatným podpisem se nic nezmění. Nepovedená automatická kontrola mlčí. Na Linuxu se sám vymění jen AppImage, jinak appka pošle na GitHub |
 
 **Tech stack**
 
@@ -240,6 +241,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | Notifikace | tauri-plugin-notification, jen okamžité odeslání. Na desktopu plánování neumí, čas hlídá vlastní časovač v app |
 | Autostart | tauri-plugin-autostart (nová závislost, zdůvodnit v plánu fáze 1) |
 | Výběr souboru | tauri-plugin-dialog (záloha, NFR-05) |
+| Aktualizace | tauri-plugin-updater (SYS-04), volá ho jen Rust, CSP zůstává zavřené |
 | PIN | argon2 (NFR-06) |
 | Testy | Vitest (TS), cargo test (Rust) |
 | Kvalita | ESLint, Prettier, clippy, rustfmt |
@@ -303,6 +305,8 @@ Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se ste
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
 
 ## Změny ve verzi 1.1
+
+Nový SYS-04 (aktualizace z appky) a výjimka z NFR-02, plán `docs/plans/SYS-04-aktualizace.md`. Nové klíče v `settings`: `update_check` (`0` = vypnuto) a `update_checked_on`.
 
 FIN-03: kategorie mají kreslené ikony místo emoji (tvary Lucide, licence ISC, zkopírované do `src/lib/categoryIcons.ts`). Ve výběrových seznamech je jen název.
 

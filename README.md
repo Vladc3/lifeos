@@ -1,6 +1,6 @@
 # Life OS
 
-A local-first desktop app for habits and personal finance, built with Tauri 2, React, TypeScript and SQLite. One user, fully offline, Windows and Linux (including Hyprland). No server, no accounts, no telemetry. Your data stays on your disk.
+A local-first desktop app for habits and personal finance, built with Tauri 2, React, TypeScript and SQLite. One user, offline, Windows and Linux (including Hyprland). No server, no accounts, no telemetry. Your data stays on your disk. The only thing it asks the internet for is a new version, once a day, and you can turn that off.
 
 Built in public as a learning project: getting better at building software with AI, one tested phase at a time.
 
@@ -57,6 +57,10 @@ Development and real data never mix: the default config uses the identifier `io.
 Pushing a version tag builds a Windows installer, an AppImage and a `.deb` in GitHub Actions ([release.yml](.github/workflows/release.yml)). They appear under Releases once a version is published. On Arch, `npm run build:release` and running the binary works too. The installers are not signed, so Windows SmartScreen asks before the first start.
 
 A plain binary from `npm run build:release` shows Windows check-in notifications under a generic app name. The installer fixes that.
+
+### Updates
+
+From 1.1.0 the app checks GitHub once a day and offers a new version. It installs only after a click, backs up the database first and verifies the signature. The check can be turned off in **Settings → Systém**. On Linux only the AppImage replaces itself; other builds just tell you about the new version.
 
 ### Backup and PIN
 

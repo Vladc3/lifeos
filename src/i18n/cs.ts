@@ -369,6 +369,27 @@ export const cs = {
       "Máš 3 budované návyky, víc najednou nejde (CALC-06). Další přidáš, až se některý zaběhne.",
     addGoal: "Přidat cíl",
   },
+  update: {
+    heading: "Aktualizace",
+    version: (version: string) => `Máš verzi ${version}.`,
+    auto: "Jednou denně zkontrolovat novou verzi",
+    check: "Zkontrolovat teď",
+    checking: "Kontroluju…",
+    current: "Máš nejnovější verzi.",
+    checkError:
+      "Kontrola se nepovedla. Zkontroluj připojení k internetu a zkus to znovu.",
+    available: (version: string) => `Je tu nová verze ${version}.`,
+    install: "Aktualizovat a restartovat",
+    installing: "Stahuju a instaluju…",
+    later: "Později",
+    manual: "Stáhni ji z github.com/Vladc3/lifeos/releases.",
+    failed: {
+      backup:
+        "Zálohu dat se nepodařilo uložit, proto se nic neaktualizovalo. Zkontroluj místo na disku.",
+      install: "Aktualizace se nepovedla, dál běží současná verze.",
+    },
+    hint: "Kontrola se připojí jen na GitHub a neposílá žádná tvoje data. Před aktualizací se databáze sama zazálohuje do složky s daty.",
+  },
   backup: {
     heading: "Záloha",
     hint: "Záloha je jeden soubor se všemi daty. Není šifrovaná, ulož ji někam, kam se dostaneš jen ty.",

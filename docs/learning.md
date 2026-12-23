@@ -14,6 +14,14 @@ Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 2. **Testy a app můžou běžet na jiné verzi stejné knihovny.** App používá SQLite 3.46 (zabalený v sqlx), testy 3.53 (Node). Zjištěno v `Cargo.lock`, proto se migrace ověřily i spuštěním app. A pozor na `NULL` v SQL: `CHECK (date(date) = date)` by pustil „26.10.2026“, protože `date()` vrátí NULL a CHECK NULL propustí. Proto `IS` (`src-tauri/migrations/0002_finance.sql`).
 3. **Událost se může ztratit, uložený stav ne.** Kliknutí na „Nový výdaj“ hned po startu by poslalo událost dřív, než ji JS poslouchá. Rust si proto kliknutí uloží a frontend si ho vyzvedne (`src-tauri/src/lib.rs`, `NewExpenseRequested`; `src/App.tsx`). Ověřeno kliknutím přes D-Bus 4,5 s po startu.
 
+## Aktualizace z appky (1.1.0)
+
+1. **Podpis je důležitější než adresa.** Appka má v sobě veřejný klíč a přijme jen soubor podepsaný tím soukromým. Kdo by ovládl server, podvrženou verzi stejně nenainstaluje. Jádro: `src-tauri/src/update.rs`.
+2. **Napřed záloha, pak změna.** Nová verze může převést databázi a cesta zpátky nevede. `installWithBackup` v `src/db/updates.ts` proto bez zálohy vůbec nezačne.
+3. **Výjimka z pravidla má být úzká.** Síť používá jeden soubor v Rustu, okno appky má připojení dál zakázané a vývojová verze updater ani nenačte.
+
+**Co se zadrhlo:** první zkouška „kontroly při startu“ nic neověřila. Zavření okna appku jen schová do lišty, takže běžela pořád ta stará. Příště po restartu nejdřív ověřit, že běží nový proces.
+
 ## Vzhled – matné sklo
 
 1. **Efekt ověř tam, kde poběží.** `backdrop-filter: blur()` je v CSS správně, ale okno appky na Linuxu ho v jednom režimu vůbec nenakreslí. Stejný dojem udělá gradient přišpendlený k oknu (`src/index.css`, `.panel`), a scroll zůstal kolem 60 fps.

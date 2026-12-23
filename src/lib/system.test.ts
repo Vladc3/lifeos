@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backupFileName, checkNewPin } from "./system";
+import { backupFileName, checkNewPin, updateBackupName } from "./system";
 
 it("backupFileName (NFR-05) sorts by time and is valid on Windows", () => {
   expect(backupFileName("2026-12-23", "09:05:07")).toBe(
@@ -18,4 +18,10 @@ describe("checkNewPin (NFR-06)", () => {
   it("must be typed twice the same", () => {
     expect(checkNewPin("1234", "1235")).toBe("mismatch");
   });
+});
+
+it("SYS-04: the backup before an update names the version it was made by", () => {
+  expect(updateBackupName("1.1.0", "2026-12-23", "09:05:07")).toBe(
+    "life-os-before-update-from-1.1.0-2026-12-23-090507.db",
+  );
 });

@@ -305,6 +305,7 @@ export function demoHabits(today: string): DemoHabit[] {
       habit: {
         ...base,
         name: "Čtení",
+        identity: "Jsem čtenář",
         icon: "📖",
         type: "count",
         target_value: 10,
@@ -325,6 +326,7 @@ export function demoHabits(today: string): DemoHabit[] {
       habit: {
         ...base,
         name: "Trénink",
+        identity: "Jsem sportovec",
         icon: "🏋️",
         type: "duration",
         target_value: 45,
@@ -363,6 +365,7 @@ export function demoHabits(today: string): DemoHabit[] {
       habit: {
         ...base,
         name: "Učení",
+        identity: "Jsem čtenář",
         icon: "🎓",
         type: "duration",
         target_value: 90,

@@ -12,13 +12,13 @@ import {
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
 import { CATEGORY_COLORS } from "../../lib/categoryColors";
-import { CATEGORY_ICONS, categoryIcon } from "../../lib/categoryIcons";
+import { CATEGORY_ICONS } from "../../lib/categoryIcons";
 import {
   validateCategoryForm,
   type CategoryFormValues,
 } from "../../lib/categoryForm";
 import { formatAmountInput, formatMoney } from "../../lib/money";
-import { CategoryIcon, CategoryLabel } from "../CategoryIcon";
+import { CategoryLabel, IconPicker } from "../CategoryIcon";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
 const t = cs.settings;
@@ -251,26 +251,12 @@ function CategoryDialog(props: {
             className="field"
           />
         </label>
-        <fieldset>
-          <legend className="label mb-1">{t.icon}</legend>
-          <div className="grid grid-cols-8 gap-1.5">
-            {CATEGORY_ICONS.map((icon) => (
-              <label key={icon.id} title={icon.name}>
-                <input
-                  type="radio"
-                  name="icon"
-                  checked={categoryIcon(values.icon).id === icon.id}
-                  onChange={() => set({ icon: icon.id })}
-                  aria-label={icon.name}
-                  className="peer sr-only"
-                />
-                <span className="flex h-10 items-center justify-center rounded-md border border-transparent hover:bg-border peer-checked:border-text peer-checked:bg-border peer-focus-visible:outline-2 peer-focus-visible:outline-text">
-                  <CategoryIcon icon={icon.id} color={values.color} />
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <IconPicker
+          icons={CATEGORY_ICONS}
+          value={values.icon}
+          color={values.color}
+          onChange={(icon) => set({ icon })}
+        />
         <fieldset>
           <legend className="label mb-1">{t.color}</legend>
           <div className="flex flex-wrap gap-2">

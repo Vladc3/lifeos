@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEMO_ACCOUNTS,
   DEMO_LIMITS,
   demoGoals,
   demoHabits,
@@ -8,6 +9,7 @@ import {
   demoTasks,
   demoRecurring,
   demoTransactions,
+  demoTransfers,
   devDbPath,
 } from "./demo";
 import { habitStreak, reachesEstablished } from "./habits";
@@ -211,6 +213,38 @@ describe("demoRecurring (PUB-04, plan F4, E13)", () => {
     expect(
       demoTransactions("2026-10-26", ids).filter((t) => t.category_id === 8),
     ).toEqual([]);
+  });
+});
+
+describe("demo accounts (PUB-04, FIN-13, FIN-14)", () => {
+  const categories = [
+    { id: 1, name: "Jídlo venku", kind: "expense" as const },
+    { id: 2, name: "Jídlo", kind: "expense" as const },
+  ];
+  const ids = DEMO_ACCOUNTS.map((a) => a.id);
+
+  it("eating out is paid in cash, the rest from the current account", () => {
+    const paidFrom = new Set(
+      demoTransactions("2026-12-23", categories).map(
+        (t) => `${t.category_id}:${t.account_id}`,
+      ),
+    );
+    expect(paidFrom).toEqual(new Set(["1:2", "2:1"]));
+  });
+
+  it("moves money between existing accounts, never in the future", () => {
+    const transfers = demoTransfers("2026-12-23");
+    expect(transfers.map((t) => t.date)).toEqual([
+      "2026-10-03",
+      "2026-10-26",
+      "2026-11-03",
+      "2026-11-26",
+      "2026-12-03",
+    ]);
+    for (const t of transfers) {
+      expect(ids).toContain(t.from_account_id);
+      expect(ids).toContain(t.to_account_id);
+    }
   });
 });
 

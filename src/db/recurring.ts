@@ -7,16 +7,18 @@ export interface RecurringInput {
   amount: number; // haléře, > 0
   category_id: number;
   day_of_month: number; // 1–31
+  account_id?: number; // missing: the first active account (0010)
 }
 
 export interface Recurring extends RecurringInput {
   id: number;
+  account_id: number;
   first_month: string; // YYYY-MM, set once (plan F4, D1)
   archived_at: string | null;
 }
 
 const COLUMNS =
-  "id, name, amount, category_id, day_of_month, first_month, archived_at";
+  "id, name, amount, category_id, day_of_month, first_month, archived_at, account_id";
 
 /** FIN-05: active payments first, by their day in the month. */
 export function listRecurring(db: Db): Promise<Recurring[]> {
@@ -31,13 +33,14 @@ export async function createRecurring(
   today: string,
 ): Promise<void> {
   await db.execute(
-    "INSERT INTO recurring (name, amount, category_id, day_of_month, first_month) VALUES ($1, $2, $3, $4, $5)",
+    "INSERT INTO recurring (name, amount, category_id, day_of_month, first_month, account_id) VALUES ($1, $2, $3, $4, $5, $6)",
     [
       input.name,
       input.amount,
       input.category_id,
       input.day_of_month,
       firstRunMonth(input.day_of_month, today),
+      input.account_id ?? null,
     ],
   );
 }
@@ -52,8 +55,8 @@ export function insertRun(
   run: DueRun,
 ): Promise<QueryResult> {
   return db.execute(
-    `INSERT INTO transactions (date, amount, category_id, note, recurring_id)
-     SELECT $1, $2, $3, $4, $5
+    `INSERT INTO transactions (date, amount, category_id, note, recurring_id, account_id)
+     SELECT $1, $2, $3, $4, $5, $7
      WHERE NOT EXISTS (
        SELECT 1 FROM recurring_runs WHERE recurring_id = $5 AND month = $6
      )`,
@@ -64,6 +67,7 @@ export function insertRun(
       recurring.name,
       recurring.id,
       run.month,
+      recurring.account_id,
     ],
   );
 }
@@ -94,8 +98,15 @@ export async function updateRecurring(
 ): Promise<void> {
   await generateRecurring(db, today);
   await db.execute(
-    "UPDATE recurring SET name = $1, amount = $2, category_id = $3, day_of_month = $4 WHERE id = $5",
-    [input.name, input.amount, input.category_id, input.day_of_month, id],
+    "UPDATE recurring SET name = $1, amount = $2, category_id = $3, day_of_month = $4, account_id = coalesce($5, account_id) WHERE id = $6",
+    [
+      input.name,
+      input.amount,
+      input.category_id,
+      input.day_of_month,
+      input.account_id ?? null,
+      id,
+    ],
   );
 }
 

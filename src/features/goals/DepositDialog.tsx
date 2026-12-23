@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
+import type { Account } from "../../db/accounts";
 import type { Deposit, DepositInput } from "../../db/goals";
 import { cs } from "../../i18n/cs";
 import { formatDate } from "../../lib/dates";
 import { validateDepositForm } from "../../lib/depositForm";
 import { formatMoney } from "../../lib/money";
+import { AccountSelect } from "../finance/AccountSelect";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
 const t = cs.goals;
@@ -13,7 +15,8 @@ export function DepositDialog(props: {
   title: string;
   today: string;
   load: () => Promise<Deposit[]>;
-  onAdd: (deposit: DepositInput) => Promise<void>;
+  accounts?: Account[]; // FIN-12: where the money comes from
+  onAdd: (deposit: DepositInput, accountId: number | null) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
   onChanged: () => void;
   onClose: () => void;
@@ -22,6 +25,9 @@ export function DepositDialog(props: {
   const { ref, onCancel } = useModalDialog(props.onClose);
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(props.today);
+  const [accountId, setAccountId] = useState(
+    String(props.accounts?.[0]?.id ?? ""),
+  );
   const [deposits, setDeposits] = useState<Deposit[]>([]);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +61,12 @@ export function DepositDialog(props: {
       setError(result.error === "amount" ? t.errors.amount : t.errors.date);
       return;
     }
-    if (await run(() => props.onAdd(result.value))) setAmount("");
+    if (
+      await run(() =>
+        props.onAdd(result.value, accountId ? Number(accountId) : null),
+      )
+    )
+      setAmount("");
   }
 
   return (
@@ -90,6 +101,15 @@ export function DepositDialog(props: {
             className="field"
           />
         </label>
+        {props.accounts && (
+          <AccountSelect
+            label={cs.accounts.from}
+            accounts={props.accounts}
+            value={accountId}
+            empty={cs.accounts.elsewhere}
+            onChange={setAccountId}
+          />
+        )}
         {error && (
           <p role="alert" className="text-danger">
             {error}

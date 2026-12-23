@@ -148,11 +148,46 @@ export const CATEGORY_ICONS: CategoryIconShape[] = [
   },
 ];
 
+const drawn = (id: string) => CATEGORY_ICONS.filter((icon) => icon.id === id);
+
+/** FIN-13: the icons an account can have. */
+export const ACCOUNT_ICONS: CategoryIconShape[] = [
+  {
+    id: "💳",
+    name: "Karta",
+    path: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM2 10h20M6 14h2",
+  },
+  {
+    id: "💵",
+    name: "Bankovka",
+    path: "M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2zM10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6 12h.01M18 12h.01",
+  },
+  {
+    id: "🏦",
+    name: "Banka",
+    path: "M10 18v-7M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949zM14 18v-7M18 18v-7M3 22h18M6 18v-7",
+  },
+  ...drawn("🐷"),
+  ...drawn("💰"),
+];
+
+/** What is not a transaction in the list: a transfer and an investment deposit. */
+export const ENTRY_ICONS: CategoryIconShape[] = [
+  {
+    id: "🔀",
+    name: "Převod",
+    path: "M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16",
+  },
+  { id: "📈", name: "Investice", path: "M16 7h6v6M22 7l-8.5 8.5-5-5L2 17" },
+];
+
 const plain = (emoji: string) => emoji.replace(/\uFE0F/g, "");
 
 /** The drawing for a stored emoji; one that has none is shown as the box. */
 export function categoryIcon(emoji: string): CategoryIconShape {
   const find = (id: string) =>
-    CATEGORY_ICONS.find((icon) => plain(icon.id) === plain(id));
+    [...CATEGORY_ICONS, ...ACCOUNT_ICONS, ...ENTRY_ICONS].find(
+      (icon) => plain(icon.id) === plain(id),
+    );
   return find(emoji) ?? find("📦") ?? CATEGORY_ICONS[0];
 }

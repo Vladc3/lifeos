@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { listAccounts, type Account } from "../../db/accounts";
 import {
   addInvestmentDeposit,
   archiveInvestment,
@@ -12,6 +13,7 @@ import {
 } from "../../db/investments";
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
+import { accountOptions } from "../../lib/accounts";
 import { monthOf } from "../../lib/dates";
 import {
   validateInvestmentForm,
@@ -32,6 +34,7 @@ export function InvestmentsSection(props: {
 }) {
   const { db, today, dataVersion } = props;
   const [investments, setInvestments] = useState<Investment[] | null>(null);
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState<Investment | "new" | null>(null);
   const [depositing, setDepositing] = useState<Investment | null>(null);
@@ -39,9 +42,13 @@ export function InvestmentsSection(props: {
 
   useEffect(() => {
     let current = true;
-    listInvestments(db, monthOf(today)).then(
-      (list) => {
+    Promise.all([
+      listInvestments(db, monthOf(today)),
+      listAccounts(db, today),
+    ]).then(
+      ([list, accounts]) => {
         if (!current) return;
+        setAccounts(accountOptions(accounts));
         setError(null);
         setInvestments(list);
       },
@@ -142,7 +149,10 @@ export function InvestmentsSection(props: {
           title={depositing.name}
           today={today}
           load={() => listInvestmentDeposits(db, depositing.id)}
-          onAdd={(deposit) => addInvestmentDeposit(db, depositing.id, deposit)}
+          accounts={accounts}
+          onAdd={(deposit, account_id) =>
+            addInvestmentDeposit(db, depositing.id, { ...deposit, account_id })
+          }
           onDelete={(id) => deleteInvestmentDeposit(db, id)}
           onChanged={reload}
           onClose={() => setDepositing(null)}

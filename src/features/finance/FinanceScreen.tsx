@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
+import {
+  deleteTransfer,
+  listAccounts,
+  listInvestmentMoves,
+  listTransfers,
+  type Account,
+  type InvestmentMove,
+  type Transfer,
+} from "../../db/accounts";
 import { listCategories, type Category } from "../../db/categories";
+import { listInvestments, type Investment } from "../../db/investments";
 import { generateRecurring } from "../../db/recurring";
 import { getSetting } from "../../db/settings";
 import {
@@ -11,10 +21,12 @@ import {
 } from "../../db/transactions";
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
-import { formatDate, formatMonth, monthOf, shiftMonth } from "../../lib/dates";
+import { formatMonth, monthOf, shiftMonth } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
-import { CategoryLabel } from "../CategoryIcon";
+import { AccountDialog } from "./AccountDialog";
+import { AccountsPanel } from "./AccountsPanel";
 import { BudgetBar } from "./BudgetBar";
+import { EntryList } from "./EntryList";
 import { MonthOverview } from "./MonthOverview";
 
 interface Props {
@@ -23,6 +35,7 @@ interface Props {
   dataVersion: number; // bumped after every save, so the screen reloads
   onNew: () => void;
   onEdit: (transaction: Transaction) => void;
+  onEditTransfer: (transfer: Transfer) => void;
   onChanged: () => void;
   onOpenSettings: () => void;
 }
@@ -33,6 +46,10 @@ interface Data {
   transactions: Transaction[];
   monthRows: Transaction[]; // FIN-09 ignores the category filter
   expenses: ExpenseTotals;
+  accounts: Account[];
+  transfers: Transfer[];
+  investments: Investment[];
+  investmentMoves: InvestmentMove[];
   budget: number; // settings.monthly_budget in haléře, 0 = not set
 }
 
@@ -45,7 +62,9 @@ export function FinanceScreen(props: Props) {
   const [loaded, setLoaded] = useState<Data | null>(null);
   const data = loaded?.month === month ? loaded : null;
   const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<number | null>(null);
+  const [account, setAccount] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const [balanceOf, setBalanceOf] = useState<Account | null>(null);
 
   useEffect(() => {
     let current = true; // ignore answers for a month the user already left
@@ -58,14 +77,27 @@ export function FinanceScreen(props: Props) {
           return false;
         },
       );
-      const [categories, transactions, monthRows, expenses, budget] =
-        await Promise.all([
-          listCategories(db),
-          listTransactions(db, month, filter),
-          listTransactions(db, month),
-          monthExpenses(db, month),
-          getSetting(db, "monthly_budget"),
-        ]);
+      const [
+        categories,
+        transactions,
+        monthRows,
+        expenses,
+        budget,
+        accounts,
+        transfers,
+        investments,
+        investmentMoves,
+      ] = await Promise.all([
+        listCategories(db),
+        listTransactions(db, month, filter),
+        listTransactions(db, month),
+        monthExpenses(db, month),
+        getSetting(db, "monthly_budget"),
+        listAccounts(db, today),
+        listTransfers(db, month),
+        listInvestments(db, month),
+        listInvestmentMoves(db, month),
+      ]);
       if (!current) return;
       setError(generated ? null : cs.recurring.generateError);
       setLoaded({
@@ -75,6 +107,10 @@ export function FinanceScreen(props: Props) {
         monthRows,
         expenses,
         budget: Number(budget) || 0,
+        accounts,
+        transfers,
+        investments,
+        investmentMoves,
       });
     }
     load().catch(() => current && setError(cs.loadError));
@@ -83,17 +119,15 @@ export function FinanceScreen(props: Props) {
     };
   }, [db, month, filter, dataVersion, today]);
 
-  async function remove(id: number) {
+  async function remove(action: () => Promise<void>) {
     try {
-      await deleteTransaction(db, id);
-      setConfirming(null);
+      await action();
       props.onChanged();
     } catch {
       setError(cs.saveError);
     }
   }
 
-  const byId = new Map(data?.categories.map((c) => [c.id, c]));
   const limited =
     data?.categories.filter(
       (c) => c.kind === "expense" && c.monthly_budget > 0 && !c.archived_at,
@@ -137,6 +171,16 @@ export function FinanceScreen(props: Props) {
       )}
 
       {data && (
+        <AccountsPanel
+          accounts={data.accounts}
+          investments={data.investments}
+          selected={account}
+          onSelect={setAccount}
+          onBalance={setBalanceOf}
+        />
+      )}
+
+      {data && (
         <section
           aria-labelledby="budget-heading"
           className="panel grid gap-x-10 gap-y-5 lg:grid-cols-2"
@@ -145,7 +189,7 @@ export function FinanceScreen(props: Props) {
             <h3 id="budget-heading" className="text-lg font-semibold">
               {t.budget}
             </h3>
-            <p className="text-4xl font-semibold tracking-tight">
+            <p className="text-2xl font-semibold">
               {formatMoney(data.expenses.total)}
             </p>
             {data.budget > 0 ? (
@@ -203,6 +247,15 @@ export function FinanceScreen(props: Props) {
             <h3 id="transactions-heading" className="text-lg font-semibold">
               {t.transactions}
             </h3>
+            <label className="ml-auto block">
+              <span className="label">{t.search}</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="field"
+              />
+            </label>
             <label className="block">
               <span className="label">{t.filter}</span>
               <select
@@ -222,79 +275,36 @@ export function FinanceScreen(props: Props) {
             </label>
           </div>
 
-          {data.transactions.length === 0 ? (
-            <p className="text-text-muted">{t.empty}</p>
-          ) : (
-            <ul className="list">
-              {data.transactions.map((tx) => {
-                const category = byId.get(tx.category_id);
-                return (
-                  <li
-                    key={tx.id}
-                    className="flex flex-wrap items-center row gap-x-4 gap-y-2 px-5 py-3"
-                  >
-                    <span className="w-24 text-sm text-text-muted">
-                      {formatDate(tx.date)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <CategoryLabel category={category} />
-                      {tx.note && (
-                        <span className="block truncate pl-7.5 text-sm text-text-muted">
-                          {tx.note}
-                        </span>
-                      )}
-                    </span>
-                    <span
-                      className={`order-last min-w-24 text-right ${tx.kind === "income" ? "text-success" : ""}`}
-                    >
-                      {tx.kind === "income" ? "+" : ""}
-                      {formatMoney(tx.amount)}
-                    </span>
-                    <span
-                      className={`flex gap-1 ${confirming === tx.id ? "" : "quiet"}`}
-                    >
-                      {confirming === tx.id ? (
-                        <>
-                          <button
-                            type="button"
-                            className="btn border-danger text-danger"
-                            onClick={() => void remove(tx.id)}
-                          >
-                            {t.confirmDelete}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn"
-                            onClick={() => setConfirming(null)}
-                          >
-                            {t.cancel}
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className="btn btn-ghost"
-                            onClick={() => props.onEdit(tx)}
-                          >
-                            {t.edit}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-ghost"
-                            onClick={() => setConfirming(tx.id)}
-                          >
-                            {t.delete}
-                          </button>
-                        </>
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          <EntryList
+            transactions={data.transactions}
+            // A category filter asks about spending, these have no category.
+            transfers={filter === null ? data.transfers : []}
+            investmentMoves={filter === null ? data.investmentMoves : []}
+            categories={data.categories}
+            accounts={data.accounts}
+            account={account}
+            query={query}
+            onEdit={props.onEdit}
+            onEditTransfer={props.onEditTransfer}
+            onDelete={(tx) => void remove(() => deleteTransaction(db, tx.id))}
+            onDeleteTransfer={(tr) =>
+              void remove(() => deleteTransfer(db, tr.id))
+            }
+          />
         </section>
+      )}
+      {balanceOf && (
+        <AccountDialog
+          db={db}
+          today={today}
+          account={balanceOf}
+          focusBalance
+          onClose={() => setBalanceOf(null)}
+          onSaved={() => {
+            setBalanceOf(null);
+            props.onChanged();
+          }}
+        />
       )}
     </div>
   );

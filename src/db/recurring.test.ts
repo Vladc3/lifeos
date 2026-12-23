@@ -47,6 +47,7 @@ describe("createRecurring (FIN-05, D1)", () => {
       {
         ...rent,
         id: 1,
+        account_id: 1, // 0010: the first active account
         first_month: "2026-12",
         archived_at: null,
       },

@@ -1,5 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
+  createTransfer,
+  lastUsedAccount,
+  listAccounts,
+  updateTransfer,
+  type Account,
+  type Transfer,
+} from "../../db/accounts";
+import {
   listCategories,
   type Category,
   type CategoryKind,
@@ -11,17 +19,20 @@ import {
 } from "../../db/transactions";
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
+import { accountOptions, validateTransferForm } from "../../lib/accounts";
 import { formatAmountInput } from "../../lib/money";
 import {
   categoryOptions,
   validateTransactionForm,
   type TransactionFormValues,
 } from "../../lib/transactionForm";
+import { AccountSelect } from "./AccountSelect";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
 export type TransactionDialogState =
   | { mode: "new"; kind: CategoryKind }
-  | { mode: "edit"; transaction: Transaction };
+  | { mode: "edit"; transaction: Transaction }
+  | { mode: "edit-transfer"; transfer: Transfer };
 
 interface Props {
   db: Db;
@@ -33,10 +44,13 @@ interface Props {
 
 const t = cs.transactionDialog;
 
-function initialValues(
-  state: TransactionDialogState,
-  today: string,
-): TransactionFormValues {
+type Values = Omit<TransactionFormValues, "kind"> & {
+  kind: CategoryKind | "transfer"; // FIN-14
+  accountId: string; // <select> values, "" = the default one
+  toId: string;
+};
+
+function initialValues(state: TransactionDialogState, today: string): Values {
   if (state.mode === "new")
     return {
       amount: "",
@@ -44,6 +58,18 @@ function initialValues(
       categoryId: "",
       date: today,
       note: "",
+      accountId: "",
+      toId: "",
+    };
+  if (state.mode === "edit-transfer")
+    return {
+      amount: formatAmountInput(state.transfer.amount),
+      kind: "transfer",
+      categoryId: "",
+      date: state.transfer.date,
+      note: state.transfer.note ?? "",
+      accountId: String(state.transfer.from_account_id),
+      toId: String(state.transfer.to_account_id),
     };
   const tx = state.transaction;
   return {
@@ -52,10 +78,12 @@ function initialValues(
     categoryId: String(tx.category_id),
     date: tx.date,
     note: tx.note ?? "",
+    accountId: String(tx.account_id),
+    toId: "",
   };
 }
 
-/** FIN-01 quick entry and FIN-02 editing in one dialog (plan F2, E9/E10). */
+/** FIN-01 quick entry, FIN-14 transfers and FIN-02 editing in one dialog (plan F2, E9/E10). */
 export function TransactionDialog({
   db,
   state,
@@ -65,51 +93,117 @@ export function TransactionDialog({
 }: Props) {
   const { ref, onCancel } = useModalDialog(onClose);
   const editing = state.mode === "edit" ? state.transaction : null;
+  const transfer = state.mode === "edit-transfer" ? state.transfer : null;
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [lastUsed, setLastUsed] = useState<number | null>(null);
   const [categories, setCategories] = useState<Category[] | null>(null);
   const [values, setValues] = useState(() => initialValues(state, today));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    listCategories(db).then(setCategories, () => setError(cs.loadError));
-  }, [db]);
+    Promise.all([
+      listCategories(db),
+      listAccounts(db, today),
+      lastUsedAccount(db),
+    ]).then(
+      ([categories, accounts, lastUsed]) => {
+        setAccounts(accounts);
+        setLastUsed(lastUsed);
+        setCategories(categories);
+      },
+      () => setError(cs.loadError),
+    );
+  }, [db, today]);
 
-  const options = categoryOptions(
-    categories ?? [],
-    values.kind,
-    editing?.category_id ?? null,
-  );
+  const isTransfer = values.kind === "transfer";
+  const options =
+    values.kind === "transfer"
+      ? []
+      : categoryOptions(
+          categories ?? [],
+          values.kind,
+          editing?.category_id ?? null,
+        );
+  const usedAccounts = transfer
+    ? [transfer.from_account_id, transfer.to_account_id]
+    : [editing?.account_id ?? null];
+  const accountChoice = accountOptions(accounts, ...usedAccounts);
+  const accountId = values.accountId || String(lastUsed ?? "");
+  const toId =
+    values.toId ||
+    String(accountChoice.find((a) => String(a.id) !== accountId)?.id ?? "");
   // The first category of the kind until the user picks one.
   const categoryId = options.some((c) => String(c.id) === values.categoryId)
     ? values.categoryId
     : String(options[0]?.id ?? "");
 
-  const set = (change: Partial<TransactionFormValues>) =>
+  const set = (change: Partial<Values>) =>
     setValues((v) => ({ ...v, ...change }));
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!categories || saving) return;
+  // Both return the save itself, or null after showing what is wrong.
+  function checkTransfer() {
+    const result = validateTransferForm(
+      { ...values, fromId: accountId, toId },
+      accounts,
+      transfer ? [transfer.from_account_id, transfer.to_account_id] : [],
+    );
+    if (!result.ok) {
+      const { error } = result;
+      setError(
+        error === "account" || error === "same"
+          ? cs.accounts.errors[error]
+          : t.errors[error],
+      );
+      return null;
+    }
+    return () =>
+      transfer
+        ? updateTransfer(db, transfer.id, result.value)
+        : createTransfer(db, result.value);
+  }
+
+  function check(kind: CategoryKind) {
     const result = validateTransactionForm(
-      { ...values, categoryId },
-      categories,
+      { ...values, kind, categoryId },
+      categories ?? [],
       editing?.category_id ?? null,
     );
     if (!result.ok) {
       setError(t.errors[result.error]);
-      return;
+      return null;
     }
+    const input = {
+      ...result.value,
+      account_id: accountId ? Number(accountId) : undefined,
+    };
+    return () =>
+      editing
+        ? updateTransaction(db, editing.id, input)
+        : createTransaction(db, input);
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!categories || saving) return;
+    const save =
+      values.kind === "transfer" ? checkTransfer() : check(values.kind);
+    if (!save) return;
     setSaving(true);
     try {
-      await (editing
-        ? updateTransaction(db, editing.id, result.value)
-        : createTransaction(db, result.value));
+      await save();
       onSaved(); // the parent closes the dialog only after a successful save
     } catch {
       setError(cs.saveError);
       setSaving(false);
     }
   }
+
+  // A transaction does not turn into a transfer: they are different records.
+  const kinds: Values["kind"][] =
+    editing || accountChoice.length < 2
+      ? ["expense", "income"]
+      : ["expense", "income", "transfer"];
 
   return (
     <dialog
@@ -120,7 +214,11 @@ export function TransactionDialog({
     >
       <form onSubmit={(e) => void submit(e)} className="space-y-4">
         <h2 id="transaction-title" className="text-xl font-semibold">
-          {editing ? t.titleEdit : t.titleNew}
+          {editing
+            ? t.titleEdit
+            : transfer
+              ? cs.accounts.editTransfer
+              : t.titleNew}
         </h2>
 
         <label className="block">
@@ -135,36 +233,59 @@ export function TransactionDialog({
           />
         </label>
 
-        <fieldset className="flex gap-6">
-          <legend className="label mb-1">{t.kind}</legend>
-          {(["expense", "income"] as const).map((kind) => (
-            <label key={kind} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="kind"
-                checked={values.kind === kind}
-                onChange={() => set({ kind })}
-                className="accent-text"
-              />
-              {cs.money[kind]}
-            </label>
-          ))}
-        </fieldset>
-
-        <label className="block">
-          <span className="label">{t.category}</span>
-          <select
-            value={categoryId}
-            onChange={(e) => set({ categoryId: e.target.value })}
-            className="field"
-          >
-            {options.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
+        {!transfer && (
+          <fieldset className="flex gap-6">
+            <legend className="label mb-1">{t.kind}</legend>
+            {kinds.map((kind) => (
+              <label key={kind} className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="kind"
+                  checked={values.kind === kind}
+                  onChange={() => set({ kind })}
+                  className="accent-text"
+                />
+                {kind === "transfer" ? cs.accounts.transfer : cs.money[kind]}
+              </label>
             ))}
-          </select>
-        </label>
+          </fieldset>
+        )}
+
+        {!isTransfer && (
+          <label className="block">
+            <span className="label">{t.category}</span>
+            <select
+              value={categoryId}
+              onChange={(e) => set({ categoryId: e.target.value })}
+              className="field"
+            >
+              {options.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {(isTransfer || accountChoice.length > 1) && (
+          <div className="grid grid-cols-2 gap-4">
+            <AccountSelect
+              label={isTransfer ? cs.accounts.from : cs.accounts.account}
+              accounts={accountChoice}
+              value={accountId}
+              onChange={(accountId) => set({ accountId })}
+            />
+            {isTransfer && (
+              <AccountSelect
+                label={cs.accounts.to}
+                accounts={accountChoice}
+                value={toId}
+                onChange={(toId) => set({ toId })}
+              />
+            )}
+          </div>
+        )}
 
         <label className="block">
           <span className="label">{t.date}</span>

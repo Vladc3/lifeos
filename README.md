@@ -20,7 +20,7 @@ It also answers one question every morning: how much can I spend today?
 
 - **Today**: three main tasks, one-click habit logging, how much you can spend today, your top goal. A first-run wizard sets it up.
 - **Habits**: monthly matrix, streaks with "never miss twice", at most three habits being built at once, monthly consistency, trend, top habits and identity votes. A "no-spend day" habit fills itself in from your expenses.
-- **Finance**: quick entry (Ctrl+N or the tray), category budgets, recurring payments, monthly charts.
+- **Finance**: accounts with running balances, transfers and net worth, quick entry (Ctrl+N or the tray), category budgets, recurring payments, search, monthly charts.
 - **Goals**: saving, limit and no-spend goals with priorities, investment accounts.
 - **Review**: a short weekly review next to the week's habits and spending, offered every Sunday.
 - **System**: morning and evening check-ins, start on login, backup and restore, optional PIN lock.

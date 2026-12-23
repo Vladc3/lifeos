@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CATEGORY_ICONS, categoryIcon } from "./categoryIcons";
+import {
+  ACCOUNT_ICONS,
+  CATEGORY_ICONS,
+  ENTRY_ICONS,
+  categoryIcon,
+} from "./categoryIcons";
 
 describe("FIN-03 category icons", () => {
   it("every default category has its own icon", () => {
@@ -33,6 +38,18 @@ describe("FIN-03 category icons", () => {
       );
   });
 
+  it("FIN-13: every default account and every kind of entry is drawn", () => {
+    const sql = readFileSync("src-tauri/migrations/0010_accounts.sql", "utf8");
+    const emojis = [...sql.matchAll(/^ {2}\(\d, '[^']+', '([^']+)'/gm)].map(
+      (m) => m[1],
+    );
+    expect(emojis).toHaveLength(3);
+    for (const id of [...emojis, "🔀", "📈"])
+      expect(categoryIcon(id).id).toBe(id);
+    for (const id of emojis)
+      expect(ACCOUNT_ICONS.map((i) => i.id)).toContain(id);
+  });
+
   it("every drawing is a valid SVG path", () => {
     const arity: Record<string, number> = {
       m: 2,
@@ -45,12 +62,13 @@ describe("FIN-03 category icons", () => {
       a: 7,
       z: 0,
     };
-    const broken = CATEGORY_ICONS.filter(({ path }) =>
-      [...path.matchAll(/([a-z])([^a-z]*)/gi)].some(([, command, args]) => {
-        const count = args.match(/-?(\d*\.\d+|\d+)/g)?.length ?? 0;
-        const n = arity[command.toLowerCase()];
-        return n === 0 ? count > 0 : count === 0 || count % n > 0;
-      }),
+    const broken = [...CATEGORY_ICONS, ...ACCOUNT_ICONS, ...ENTRY_ICONS].filter(
+      ({ path }) =>
+        [...path.matchAll(/([a-z])([^a-z]*)/gi)].some(([, command, args]) => {
+          const count = args.match(/-?(\d*\.\d+|\d+)/g)?.length ?? 0;
+          const n = arity[command.toLowerCase()];
+          return n === 0 ? count > 0 : count === 0 || count % n > 0;
+        }),
     );
     expect(broken.map((i) => i.name)).toEqual([]);
   });

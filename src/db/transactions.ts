@@ -6,10 +6,12 @@ export interface TransactionInput {
   amount: number; // haléře, > 0
   category_id: number;
   note: string | null;
+  account_id?: number; // missing: the DB takes the first active account (0010)
 }
 
 export interface Transaction extends TransactionInput {
   id: number;
+  account_id: number;
   kind: CategoryKind; // not stored: the kind of its category (PRD v0.6 kap. 7)
 }
 
@@ -20,8 +22,14 @@ export async function createTransaction(
   input: TransactionInput,
 ): Promise<void> {
   await db.execute(
-    "INSERT INTO transactions (date, amount, category_id, note) VALUES ($1, $2, $3, $4)",
-    [input.date, input.amount, input.category_id, noteOrNull(input.note)],
+    "INSERT INTO transactions (date, amount, category_id, note, account_id) VALUES ($1, $2, $3, $4, $5)",
+    [
+      input.date,
+      input.amount,
+      input.category_id,
+      noteOrNull(input.note),
+      input.account_id ?? null,
+    ],
   );
 }
 
@@ -31,8 +39,15 @@ export async function updateTransaction(
   input: TransactionInput,
 ): Promise<void> {
   await db.execute(
-    "UPDATE transactions SET date = $1, amount = $2, category_id = $3, note = $4 WHERE id = $5",
-    [input.date, input.amount, input.category_id, noteOrNull(input.note), id],
+    "UPDATE transactions SET date = $1, amount = $2, category_id = $3, note = $4, account_id = coalesce($5, account_id) WHERE id = $6",
+    [
+      input.date,
+      input.amount,
+      input.category_id,
+      noteOrNull(input.note),
+      input.account_id ?? null,
+      id,
+    ],
   );
 }
 
@@ -47,7 +62,7 @@ export function listTransactions(
   categoryId: number | null = null,
 ): Promise<Transaction[]> {
   return db.select<Transaction[]>(
-    `SELECT t.id, t.date, t.amount, t.category_id, t.note, c.kind
+    `SELECT t.id, t.date, t.amount, t.category_id, t.note, t.account_id, c.kind
      FROM transactions t JOIN categories c ON c.id = t.category_id
      WHERE substr(t.date, 1, 7) = $1 AND ($2 IS NULL OR t.category_id = $2)
      ORDER BY t.date DESC, t.id DESC`,

@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import {
+  DEMO_ACCOUNTS,
   DEMO_BUDGET,
   DEMO_LIMITS,
   demoGoals,
@@ -13,6 +14,7 @@ import {
   demoReviews,
   demoTasks,
   demoTransactions,
+  demoTransfers,
   devDbPath,
 } from "../src/lib/demo.ts";
 
@@ -70,6 +72,19 @@ try {
   db.exec("DELETE FROM goals");
   db.exec("DELETE FROM investment_deposits");
   db.exec("DELETE FROM investments");
+  // Everything above pointed to the accounts, so they can be made anew.
+  db.exec("DELETE FROM transfers");
+  db.exec("DELETE FROM accounts");
+  const addAccount = db.prepare(
+    "INSERT INTO accounts (id, name, icon, opening_balance) VALUES (?, ?, ?, ?)",
+  );
+  for (const a of DEMO_ACCOUNTS)
+    addAccount.run(a.id, a.name, a.icon, a.opening_balance);
+  const addTransfer = db.prepare(
+    "INSERT INTO transfers (date, amount, from_account_id, to_account_id) VALUES (?, ?, ?, ?)",
+  );
+  for (const t of demoTransfers(today))
+    addTransfer.run(t.date, t.amount, t.from_account_id, t.to_account_id);
   db.exec("UPDATE categories SET monthly_budget = 0");
   const limit = db.prepare(
     "UPDATE categories SET monthly_budget = ? WHERE name = ? AND kind = 'expense'",
@@ -80,10 +95,10 @@ try {
     "INSERT INTO settings (key, value) VALUES ('monthly_budget', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
   ).run(String(DEMO_BUDGET));
   const insert = db.prepare(
-    "INSERT INTO transactions (date, amount, category_id, note) VALUES (?, ?, ?, ?)",
+    "INSERT INTO transactions (date, amount, category_id, note, account_id) VALUES (?, ?, ?, ?, ?)",
   );
   for (const t of transactions)
-    insert.run(t.date, t.amount, t.category_id, t.note);
+    insert.run(t.date, t.amount, t.category_id, t.note, t.account_id ?? 1);
   const addRecurring = db.prepare(
     "INSERT INTO recurring (name, amount, category_id, day_of_month, first_month) VALUES (?, ?, ?, ?, ?)",
   );

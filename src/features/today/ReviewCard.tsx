@@ -38,7 +38,7 @@ export function ReviewCard(props: {
   return (
     <section
       aria-labelledby="review-due"
-      className="flex flex-wrap items-center gap-4 rounded-md border border-border bg-surface p-4"
+      className="panel flex flex-wrap items-center gap-4"
     >
       <div className="flex-1">
         <h2 id="review-due" className="font-semibold">

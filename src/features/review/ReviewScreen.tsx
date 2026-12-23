@@ -105,7 +105,7 @@ export function ReviewScreen(props: {
   );
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="stagger space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -140,8 +140,8 @@ export function ReviewScreen(props: {
         </p>
       )}
 
-      <div className="grid items-start gap-8 md:grid-cols-2">
-        <div className="space-y-4">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="panel space-y-4">
           {reviews && (
             <>
               {FIELDS.map((field) => (
@@ -169,7 +169,7 @@ export function ReviewScreen(props: {
       </div>
 
       {reviews && (
-        <section aria-labelledby="review-history" className="space-y-2">
+        <section aria-labelledby="review-history" className="space-y-3 pt-4">
           <h2 id="review-history" className="text-xl font-semibold">
             {t.history}
           </h2>
@@ -177,14 +177,14 @@ export function ReviewScreen(props: {
             <p className="text-text-muted">{t.noHistory}</p>
           )}
           {history.length > 0 && (
-            <ul className="divide-y divide-border rounded-md border border-border">
+            <ul className="list">
               {history.map((r) => (
                 <li key={r.week_start}>
                   <button
                     type="button"
                     aria-current={r.week_start === week ? "true" : undefined}
                     onClick={() => open(r.week_start)}
-                    className="flex w-full flex-wrap gap-x-4 px-3 py-2 text-left hover:bg-border aria-[current=true]:bg-surface"
+                    className="flex w-full flex-wrap gap-x-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-text/4 aria-[current=true]:bg-text/6"
                   >
                     <span className="w-52">{formatWeek(r.week_start)}</span>
                     <span className="min-w-0 flex-1 truncate text-text-muted">
@@ -264,7 +264,7 @@ function WeekOverview(props: {
   const shares = categoryShares(data.expenses.byCategory, data.categories);
 
   return (
-    <div className="space-y-6">
+    <div className="panel space-y-8">
       <section aria-labelledby="week-habits">
         <h3 id="week-habits" className="label mb-2">
           {t.habits}

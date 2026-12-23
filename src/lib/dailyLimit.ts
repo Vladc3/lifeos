@@ -26,3 +26,14 @@ export function dailyLimit(input: DailyLimitInput): DailyLimit | null {
 export function daysLeftInMonth(today: string): number {
   return daysBetween(today, paymentDate(monthOf(today), 31)) + 1;
 }
+
+/** The month's budget as one bar: shares in %, the free rest in haléře. */
+export function budgetSplit(budget: number, spent: number, reserved: number) {
+  const share = (amount: number) => (amount / budget) * 100;
+  const spentShare = Math.min(100, share(spent));
+  return {
+    spent: spentShare,
+    reserved: Math.min(100 - spentShare, share(reserved)),
+    free: budget - spent - reserved,
+  };
+}

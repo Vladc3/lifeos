@@ -41,6 +41,16 @@ export function formatDate(date: string): string {
   return new Intl.DateTimeFormat("cs-CZ").format(new Date(year, m - 1, d));
 }
 
+/** "2026-12-23" → "středa 23. prosince" */
+export function formatDay(date: string): string {
+  const [year, m, d] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat("cs-CZ", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(year, m - 1, d));
+}
+
 // Day arithmetic on YYYY-MM-DD through UTC: no daylight-saving shifts.
 const utc = (date: string) => {
   const [year, m, d] = date.split("-").map(Number);

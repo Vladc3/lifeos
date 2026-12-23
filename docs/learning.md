@@ -14,6 +14,12 @@ Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 2. **Testy a app můžou běžet na jiné verzi stejné knihovny.** App používá SQLite 3.46 (zabalený v sqlx), testy 3.53 (Node). Zjištěno v `Cargo.lock`, proto se migrace ověřily i spuštěním app. A pozor na `NULL` v SQL: `CHECK (date(date) = date)` by pustil „26.10.2026“, protože `date()` vrátí NULL a CHECK NULL propustí. Proto `IS` (`src-tauri/migrations/0002_finance.sql`).
 3. **Událost se může ztratit, uložený stav ne.** Kliknutí na „Nový výdaj“ hned po startu by poslalo událost dřív, než ji JS poslouchá. Rust si proto kliknutí uloží a frontend si ho vyzvedne (`src-tauri/src/lib.rs`, `NewExpenseRequested`; `src/App.tsx`). Ověřeno kliknutím přes D-Bus 4,5 s po startu.
 
+## Vzhled – matné sklo
+
+1. **Efekt ověř tam, kde poběží.** `backdrop-filter: blur()` je v CSS správně, ale okno appky na Linuxu ho v jednom režimu vůbec nenakreslí. Stejný dojem udělá gradient přišpendlený k oknu (`src/index.css`, `.panel`), a scroll zůstal kolem 60 fps.
+2. **Kontrast se měří, neodhaduje.** První verze vypadala dobře, ale šedý text měl na nejsvětlejším místě 3,8 : 1. Barvy se ladily podle nejhoršího bodu ve čtyřech denních dobách.
+3. **Animace, co běží pořád, je v appce v liště chyba.** Slunce se posune jen při novém čtení času (`src/features/Ambient.tsx`), v klidu appka bere 0 % CPU.
+
 ## Fáze 6 – Dokončení (1.0.0)
 
 1. **Soubor pod běžící databází neměň.** Obnova zálohy nejdřív zkontroluje kopii, nechá ji připravenou, restartuje app a vymění ji dřív, než DB kdokoli otevře (`src-tauri/src/backup.rs`, `prepare` a `apply_pending`). Když se výměna přeruší v půlce, příští start ji dokončí. Je na to test.

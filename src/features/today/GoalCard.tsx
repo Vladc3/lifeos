@@ -50,18 +50,21 @@ export function GoalCard(props: {
   const view = data?.goal && goalView(data.goal, data, today);
 
   return (
-    <section
-      aria-labelledby="goal-heading"
-      className="rounded-md border border-border bg-surface p-4"
-    >
+    <section aria-labelledby="goal-heading" className="panel">
       <h2 id="goal-heading" className="label">
         {t.topGoal}
       </h2>
       {data?.goal && view && (
-        <div className="mt-2 flex items-center gap-3">
-          <ProgressRing percent={view.percent} over={view.over} />
+        <div className="mt-3 flex items-center gap-5">
+          <ProgressRing
+            percent={view.percent}
+            over={view.over}
+            className="size-20"
+          >
+            <span className="text-lg font-semibold">{view.percent} %</span>
+          </ProgressRing>
           <div>
-            <p className="font-semibold">
+            <p className="text-lg font-semibold">
               {data.goal.icon} {data.goal.name}
             </p>
             <p className="text-sm text-text-muted">{view.summary}</p>

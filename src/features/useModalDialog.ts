@@ -30,5 +30,4 @@ export function useModalDialog(onClose: () => void) {
   return { ref, onCancel };
 }
 
-export const dialogClass =
-  "m-auto max-h-[calc(100vh-2rem)] w-[min(28rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-border bg-surface p-6 text-text backdrop:bg-bg/80";
+export const dialogClass = "dialog";

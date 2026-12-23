@@ -1,6 +1,6 @@
 # Life OS – PRD
 
-Verze 1.0 · 2026-12-23 · vlastník: Vova
+Verze 1.1 · 2026-12-23 · vlastník: Vova
 
 ## 1. Přehled
 
@@ -174,17 +174,32 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 
 | Token | Hodnota |
 | --- | --- |
-| bg | #0B0B0C |
-| surface | #141416 |
-| border | #26262A |
-| text | #F2F2F2 |
-| text-muted | #8A8A8F |
-| success (splnil, v limitu) | #22C55E |
-| warning (minimum, 80–100 %, v ohrožení) | #F59E0B |
-| danger (vynechal, přes limit) | #EF4444 |
+| bg | #090B0E |
+| surface (neprůhledný: matice, tooltipy) | #14171C |
+| border | bílá 10 % |
+| text | #F4F5F7 |
+| text-muted | #B3B7C0 |
+| success (splnil, v limitu) | #34D27B |
+| warning (minimum, 80–100 %, v ohrožení) | #F7B23B |
+| danger (vynechal, přes limit) | #FF9D97 |
+| radius | 6 px buňky, 10 px tlačítka a pole, 20 px panely |
 | font | Inter přibalený v app (žádné Google Fonts, NFR-02), čísla `tabular-nums` |
 
-Velká čísla (procenta, částky) mají 32–48 px. Žádné tapety ani obrázky na pozadí.
+Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
+
+**Sklo a světlo**
+
+- Obsah leží na panelech z matného skla. Sklo nikdy není ve skle. Matice návyků je neprůhledná, protože pod sloupcem názvů projíždějí dny.
+- Za sklem je jedno světlo: slunce, v noci měsíc. Poloha a barva se řídí hodinou (`src/lib/ambient.ts`). Jiné pozadí ani obrázky appka nemá.
+- Matnost je namalovaná gradientem, ne přes `backdrop-filter`: WebKitGTK ho bez DMABUF nekreslí.
+- Kontrast textu na nejsvětlejším místě skla je aspoň 4,5 : 1 v každé denní době.
+
+**Pohyb**
+
+- Jen jako odpověď na akci: 120–280 ms, grafy a čísla do 600 ms, `ease-out`. Žádná animace neběží sama, appka je celý den v liště.
+- Panel se objeví posunem o 8 px, fajfka se nakreslí, částka se dopočítá, pruhy a kroužky dorostou.
+- Vypne se s `prefers-reduced-motion`, sklo s `prefers-reduced-transparency`.
+- Akce v řádku (Upravit, Smazat…) se ukážou při najetí myší nebo fokusu z klávesnice, na dotyku pořád.
 
 **Klávesové zkratky**
 
@@ -286,6 +301,10 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.1
+
+Podle `docs/plans/UI-sklo.md`: kap. 8 má nové tokeny, sklo, světlo podle hodiny a pravidla pohybu. DNE-03 ukazuje i rozdělení rozpočtu a výdaje za 7 dní, DNE-02 posledních 7 dní návyku. Výpočty se nemění.
 
 ## Změny ve verzi 1.0
 

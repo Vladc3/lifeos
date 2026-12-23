@@ -94,3 +94,19 @@ export async function spentOn(db: Db, date: string): Promise<number> {
   );
   return row?.total ?? 0;
 }
+
+/** Expenses per day (both ends included) in haléře; days without any are missing. */
+export async function spentByDay(
+  db: Db,
+  from: string,
+  to: string,
+): Promise<Record<string, number>> {
+  const rows = await db.select<{ date: string; spent: number }[]>(
+    `SELECT t.date, sum(t.amount) AS spent
+     FROM transactions t JOIN categories c ON c.id = t.category_id
+     WHERE c.kind = 'expense' AND t.date BETWEEN $1 AND $2
+     GROUP BY t.date`,
+    [from, to],
+  );
+  return Object.fromEntries(rows.map((r) => [r.date, r.spent]));
+}

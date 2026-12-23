@@ -6,6 +6,7 @@ import type { Habit } from "./db/habits";
 import { shouldOnboard } from "./db/onboarding";
 import { getSetting } from "./db/settings";
 import type { Db } from "./db/types";
+import { Ambient } from "./features/Ambient";
 import { FinanceScreen } from "./features/finance/FinanceScreen";
 import {
   TransactionDialog,
@@ -17,6 +18,7 @@ import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { ReviewScreen } from "./features/review/ReviewScreen";
 import { BackupSettings } from "./features/settings/BackupSettings";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { ModuleIcon } from "./features/ModuleIcon";
 import { LockScreen } from "./features/lock/LockScreen";
 import { Onboarding } from "./features/onboarding/Onboarding";
 import { TodayScreen } from "./features/today/TodayScreen";
@@ -36,6 +38,14 @@ import {
  * it is entered. Check-ins run here, so they come from a locked app too.
  */
 export default function App() {
+  return (
+    <Ambient>
+      <Gate />
+    </Ambient>
+  );
+}
+
+function Gate() {
   const [db, setDb] = useState<Db | null>(null);
   const [dbError, setDbError] = useState<string | null>(null);
   // null = no lock, undefined = not known yet, so nothing is shown.
@@ -176,71 +186,89 @@ function Shell({ db }: { db: Db }) {
     );
 
   return (
-    <div className="grid h-screen grid-cols-[14rem_1fr]">
-      <nav
-        aria-label={cs.nav}
-        className="flex flex-col gap-1 border-r border-border bg-surface p-3"
-      >
-        <p className="px-3 py-2 text-sm font-semibold text-text-muted">
+    <div className="grid h-screen grid-cols-[13.5rem_1fr]">
+      <nav aria-label={cs.nav} className="glass m-3 mr-0 p-3">
+        <p className="px-3 pt-2 pb-4 font-semibold tracking-tight">
           {cs.appName}
         </p>
-        {MODULES.map((module, index) => (
-          <button
-            key={module}
-            type="button"
-            aria-current={module === active ? "page" : undefined}
-            onClick={() => setActive(module)}
-            className="flex items-center justify-between rounded-md px-3 py-2 text-left hover:bg-border aria-[current=page]:bg-border"
-          >
-            {cs.modules[module]}
-            <kbd className="text-xs text-text-muted">Ctrl+{index + 1}</kbd>
-          </button>
-        ))}
+        <div className="relative flex flex-col gap-1">
+          {/* One light plate that slides to the open module. */}
+          <span
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-10 rounded-md bg-text/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] transition-transform duration-250 ease-out"
+            style={{
+              transform: `translateY(${MODULES.indexOf(active) * 2.75}rem)`,
+            }}
+          />
+          {MODULES.map((module, index) => (
+            <button
+              key={module}
+              type="button"
+              aria-current={module === active ? "page" : undefined}
+              onClick={() => setActive(module)}
+              className="group relative flex h-10 items-center gap-3 rounded-md px-3 text-left text-text-muted transition-colors duration-150 hover:text-text aria-[current=page]:text-text"
+            >
+              <ModuleIcon module={module} />
+              <span className="flex-1">{cs.modules[module]}</span>
+              <kbd className="font-sans text-xs text-text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+                Ctrl+{index + 1}
+              </kbd>
+            </button>
+          ))}
+        </div>
       </nav>
-      <main className="overflow-auto p-8">
-        {restoreFailed && (
-          <p
-            role="alert"
-            className="mb-6 rounded-md border border-danger p-4 text-danger"
-          >
-            {cs.backup.restoreFailed}
-          </p>
-        )}
-        <h1 className="mb-6 text-4xl font-semibold">{cs.modules[active]}</h1>
-        {active === "today" ? (
-          <TodayScreen
-            db={db}
-            today={today}
-            dataVersion={dataVersion}
-            onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
-            onOpenSettings={() => setActive("settings")}
-            onOpenGoals={() => setActive("goals")}
-            onOpenReview={() => setActive("review")}
-          />
-        ) : active === "finance" ? (
-          <FinanceScreen
-            db={db}
-            today={today}
-            dataVersion={dataVersion}
-            onNew={() => setDialog({ mode: "new", kind: "expense" })}
-            onEdit={(transaction) => setDialog({ mode: "edit", transaction })}
-            onChanged={changed}
-            onOpenSettings={() => setActive("settings")}
-          />
-        ) : active === "habits" ? (
-          <HabitsScreen
-            db={db}
-            dataVersion={dataVersion}
-            onAdd={() => setHabitDialog("new")}
-            onEdit={(habit) => setHabitDialog(habit)}
-          />
-        ) : active === "goals" ? (
-          <GoalsScreen db={db} today={today} dataVersion={dataVersion} />
-        ) : active === "review" ? (
-          <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
-        ) : (
-          <SettingsScreen db={db} today={today} />
-        )}
+      {/* key: every module opens at its top, not where the last one was scrolled */}
+      <main key={active} className="overflow-auto px-6 pt-7 pb-10">
+        <div className="mx-auto max-w-6xl">
+          {restoreFailed && (
+            <p
+              role="alert"
+              className="mb-6 rounded-md border border-danger p-4 text-danger"
+            >
+              {cs.backup.restoreFailed}
+            </p>
+          )}
+          {/* Dnes has its own, with the date */}
+          {active !== "today" && (
+            <h1 className="mb-5 text-3xl font-semibold tracking-tight">
+              {cs.modules[active]}
+            </h1>
+          )}
+          {active === "today" ? (
+            <TodayScreen
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
+              onOpenSettings={() => setActive("settings")}
+              onOpenGoals={() => setActive("goals")}
+              onOpenReview={() => setActive("review")}
+            />
+          ) : active === "finance" ? (
+            <FinanceScreen
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              onNew={() => setDialog({ mode: "new", kind: "expense" })}
+              onEdit={(transaction) => setDialog({ mode: "edit", transaction })}
+              onChanged={changed}
+              onOpenSettings={() => setActive("settings")}
+            />
+          ) : active === "habits" ? (
+            <HabitsScreen
+              db={db}
+              dataVersion={dataVersion}
+              onAdd={() => setHabitDialog("new")}
+              onEdit={(habit) => setHabitDialog(habit)}
+            />
+          ) : active === "goals" ? (
+            <GoalsScreen db={db} today={today} dataVersion={dataVersion} />
+          ) : active === "review" ? (
+            <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
+          ) : (
+            <SettingsScreen db={db} today={today} />
+          )}
+        </div>
       </main>
       {habitDialog && (
         <HabitDialog

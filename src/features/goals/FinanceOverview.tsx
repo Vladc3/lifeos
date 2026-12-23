@@ -40,7 +40,7 @@ export function FinanceOverview(props: {
   return (
     <section
       aria-labelledby="finance-overview-heading"
-      className="space-y-4 rounded-md border border-border bg-surface p-4"
+      className="panel space-y-6"
     >
       <h2 id="finance-overview-heading" className="text-xl font-semibold">
         {t.overview}
@@ -92,7 +92,7 @@ export function FinanceOverview(props: {
               <Tooltip
                 cursor={{ fill: "var(--color-border)" }}
                 contentStyle={{
-                  background: "var(--color-bg)",
+                  background: "var(--color-surface)",
                   border: "1px solid var(--color-border)",
                   borderRadius: 6,
                   color: "var(--color-text)",
@@ -105,7 +105,8 @@ export function FinanceOverview(props: {
                 fill="var(--color-success)"
                 background={{ fill: "var(--color-border)" }}
                 isAnimationActive={false}
-                barSize={14}
+                radius={4}
+                barSize={8}
               />
             </BarChart>
           </ResponsiveContainer>

@@ -32,7 +32,7 @@ export function PinSettings({ db }: { db: Db }) {
   };
 
   return (
-    <section aria-labelledby="pin-heading" className="space-y-3">
+    <section aria-labelledby="pin-heading" className="panel space-y-3">
       <h2 id="pin-heading" className="label">
         {t.heading}
       </h2>

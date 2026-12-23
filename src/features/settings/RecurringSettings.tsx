@@ -54,27 +54,29 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
   function row(payment: Recurring) {
     const category = byId.get(payment.category_id);
     return (
-      <li key={payment.id} className="p-3">
+      <li key={payment.id} className="row px-5 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="min-w-0 flex-1">
             {category?.icon} {payment.name}
           </span>
-          <span className="text-sm text-text-muted">
+          <span className="order-1 text-sm text-text-muted">
             {t.everyMonth(payment.day_of_month)}
           </span>
-          <span>{formatMoney(payment.amount)}</span>
+          <span className="order-2 min-w-20 text-right">
+            {formatMoney(payment.amount)}
+          </span>
           {!payment.archived_at && (
-            <span className="flex gap-2">
+            <span className="quiet flex gap-1">
               <button
                 type="button"
-                className="btn"
+                className="btn btn-ghost"
                 onClick={() => setEditing(payment)}
               >
                 {t.edit}
               </button>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-ghost"
                 onClick={() => void archive(payment.id)}
               >
                 {t.archive}
@@ -90,7 +92,7 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
   const archived = payments.filter((p) => p.archived_at);
 
   return (
-    <section aria-labelledby="recurring-heading" className="space-y-4">
+    <section aria-labelledby="recurring-heading" className="space-y-3 pt-4">
       <div className="flex items-center justify-between gap-3">
         <h2 id="recurring-heading" className="text-xl font-semibold">
           {t.title}
@@ -109,17 +111,11 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
         </p>
       )}
       {payments.length === 0 && <p className="text-text-muted">{t.empty}</p>}
-      {active.length > 0 && (
-        <ul className="divide-y divide-border rounded-md border border-border">
-          {active.map(row)}
-        </ul>
-      )}
+      {active.length > 0 && <ul className="list">{active.map(row)}</ul>}
       {archived.length > 0 && (
         <div>
           <h3 className="label mb-1">{t.archived}</h3>
-          <ul className="divide-y divide-border rounded-md border border-border">
-            {archived.map(row)}
-          </ul>
+          <ul className="list">{archived.map(row)}</ul>
         </div>
       )}
       {editing && (

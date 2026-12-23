@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cs } from "../../i18n/cs";
 import { budgetLevel } from "../../lib/budget";
 import { formatMoney } from "../../lib/money";
@@ -28,11 +29,11 @@ export function BudgetBar(props: {
       <div
         role="img"
         aria-label={`${props.label}: ${text}`}
-        className="mt-1 h-2 rounded-full bg-border"
+        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border"
       >
         <div
-          className={`h-2 rounded-full ${levelClass[level]}`}
-          style={{ width: `${width}%` }}
+          className={`bar h-full rounded-full ${levelClass[level]}`}
+          style={{ "--value": `${width}%` } as CSSProperties}
         />
       </div>
     </div>

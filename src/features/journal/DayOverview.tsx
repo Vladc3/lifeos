@@ -16,6 +16,7 @@ import { ui } from "../../i18n";
 import { dayHabits } from "../../lib/journal";
 import { formatMoney } from "../../lib/money";
 import { categoryShares } from "../../lib/overview";
+import { EventList, useCalendarDay } from "../calendar";
 import { CategoryShares } from "../finance/MonthOverview";
 import { cellLook } from "../habits/cellLook";
 import { habitRows } from "../habits/habitRows";
@@ -71,6 +72,8 @@ export function DayOverview(props: {
     };
   }, [db, date, today, dataVersion]);
 
+  const calendar = useCalendarDay(date, dataVersion);
+
   if (failed)
     return (
       <p role="alert" className="text-danger">
@@ -85,6 +88,14 @@ export function DayOverview(props: {
   return (
     <div className="panel grid gap-x-8 gap-y-6 xl:grid-cols-2">
       <div className="space-y-6">
+        {calendar && calendar.events.length > 0 && (
+          <section aria-labelledby="day-calendar">
+            <h3 id="day-calendar" className="label mb-2">
+              {ui.calendar.heading}
+            </h3>
+            <EventList events={calendar.events} />
+          </section>
+        )}
         <section aria-labelledby="day-tasks">
           <h3 id="day-tasks" className="label mb-2">
             {t.tasks}

@@ -27,6 +27,16 @@ export function shiftMonth(month: string, delta: number): string {
   return `${Math.floor(index / 12)}-${pad((index % 12) + 1)}`;
 }
 
+/** A moment (unix seconds) as local "23. 12. 22:41", for "last updated". */
+export function formatMoment(seconds: number): string {
+  return new Date(seconds * 1000).toLocaleString(locale.tag, {
+    day: "numeric",
+    month: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 /** "2026-10" → "říjen 2026" */
 export function formatMonth(month: string): string {
   const [year, m] = month.split("-").map(Number);

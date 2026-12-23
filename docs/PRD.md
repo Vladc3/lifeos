@@ -1,6 +1,6 @@
 # Life OS – PRD
 
-Verze 1.3 · 2026-12-23 · vlastník: Vova
+Verze 1.4 · 2026-12-23 · vlastník: Vova
 
 ## 1. Přehled
 
@@ -44,7 +44,8 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 
 **Mimo rozsah MVP:**
 
-- napojení na banku, import výpisů, jakákoli síťová komunikace
+- napojení na banku, import výpisů, síťová komunikace mimo výjimky v NFR-02
+- zápis do cizího kalendáře a přihlašování účtem Google nebo Apple
 - cloud sync, více uživatelů, mobilní verze
 - AI funkce
 - připomínka v samostatném čase pro každý návyk (MVP má jen 2 denní check-iny, HAB-07)
@@ -100,6 +101,13 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | DEN-01 | Denní zápis: volný text, nálada a energie 1–5. Karta „Jaký byl den?“ na Dnes a stejné pole v modulu Deník | Jeden zápis na den, každé pole je nepovinné. Ukládá se sám po dopsání, při odchodu z pole, dne i modulu. Úplně prázdný zápis se smaže. Minulé dny jde doplnit a upravit, budoucí ne |
 | DEN-02 | Pohled na den: zápis, úkoly, návyky a útrata vybraného dne pohromadě | Čte se z existujících tabulek, nic se nekopíruje. Návyk, který ten den nebyl na plánu nebo byl pozastavený, chybí. U „X× týdně“ se minulý den bez záznamu neukazuje, není to výpadek |
 | DEN-03 | Seznam zapsaných dní od nejnovějšího a hledání v textu | Nezáleží na velikosti písmen ani diakritice |
+
+### Kalendář
+
+| ID | Požadavek | Pravidla |
+|---|---|---|
+| KAL-01 | Události dneška z připojených kalendářů na Dnes, události vybraného dne v Deníku | Celodenní první, pak podle času v místním čase. Opakované, přesunuté a zrušené výskyty se počítají. Bez kalendáře karta není. Check-in události neukazuje |
+| KAL-02 | Připojení kalendáře, který uživatel už má (Google, Apple iCloud, jiný), přes iCal adresu v Nastavení → Systém | Jen čtení a jen https (webcal se převede). Adresa je tajná: soubor vedle databáze, mimo zálohy, po uložení se neukazuje. Nejvýš 5 MB a 20 s, dotaz nejvýš jednou za 30 minut nebo tlačítkem. Bez sítě platí poslední obsah s časem |
 
 ## 5. Finance a finanční cíle
 
@@ -232,7 +240,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | ID | Požadavek |
 | --- | --- |
 | NFR-01 | Windows 10/11 a Linux (Arch / Omarchy, Hyprland, Wayland). Stejné chování na obou |
-| NFR-02 | Offline. Žádná síťová volání, žádná telemetrie. Jediná výjimka: kontrola a stažení nové verze z GitHubu (SYS-04), jde vypnout |
+| NFR-02 | Offline. Žádná síťová volání, žádná telemetrie. Dvě výjimky: kontrola a stažení nové verze z GitHubu (SYS-04), jde vypnout, a stažení kalendáře z adresy, kterou uživatel sám přidal (KAL-02). Bez přidaného kalendáře se nic nestahuje |
 | NFR-03 | Data jen v Tauri app config dir, kam DB ukládá tauri-plugin-sql (Linux `~/.config/<identifier>`, Windows `%APPDATA%\<identifier>`), žádné cesty natvrdo |
 | NFR-04 | Start aplikace do 2 s, zápis transakce nebo návyku do 5 s od otevření formuláře |
 | NFR-05 | Záloha: Nastavení → Exportovat zálohu (`VACUUM INTO` do zvolené složky, ne kopie otevřeného souboru) a Obnovit ze zálohy. Obnova soubor nejdřív zkontroluje, data vymění až při restartu, původní DB nechá vedle a zachová současný PIN |
@@ -281,6 +289,7 @@ Každá fáze končí spustitelnou verzí, zelenými testy a tagem verze.
 | Účty a aktualizace | 1.1.0 | FIN-13 až FIN-15, CALC-13, SYS-04. Plány: `docs/plans/FIN-13-ucty.md`, `docs/plans/SYS-04-aktualizace.md` |
 | Jazyky a měny | 1.2.0 | NFR-09. Plán: `docs/plans/NFR-09-jazyky.md` |
 | Deník | 1.3.0 | DEN-01 až DEN-03. Plán: `docs/plans/DEN-01-denik.md` |
+| Kalendář | 1.4.0 | KAL-01 a KAL-02. Plán: `docs/plans/KAL-01-kalendar.md` |
 | Cíle na účtech | po 2.0.0 | Druhá část plánu `docs/plans/FIN-13-ucty.md` |
 
 **Výchozí kategorie** (limit nastaví uživatel v ONB-02):
@@ -324,6 +333,12 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.4
+
+Podle plánu `docs/plans/KAL-01-kalendar.md`:
+
+- Nové KAL-01 a KAL-02 (kalendář na Dnes a v Deníku) a druhá výjimka v NFR-02. Schéma databáze se nemění.
 
 ## Změny ve verzi 1.3
 

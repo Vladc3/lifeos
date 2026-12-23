@@ -2,6 +2,14 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Kalendář (KAL-01, 1.4.0)
+
+1. **Připoj se k tomu, co lidé už mají.** Google i Apple umí dát kalendář jako iCal adresu. Stačí ji přečíst: žádné přihlašování, žádný další kalendář a appka v něm nemůže nic pokazit.
+2. **Tajemství drž na jednom místě.** Adresa funguje jako heslo. Zná ji jen Rust (`src-tauri/src/calendar.rs`, `Listed` ji nemá), leží mimo databázi, a proto se nedostane ani do zálohy.
+3. **Dlouhou řadu nepočítej od začátku.** Denní událost z roku 2016 má tisíce výskytů a sto takových trvalo 4 sekundy. `skipAhead` v `src/lib/calendar.ts` začne těsně před hledaným dnem, posunutý o celé týdny, aby seděl rytmus.
+
+**Co zdrželo:** kontrola „adresa není v záloze“ poprvé vypsala prázdno místo nuly a vypadala jako splněná. Když hledáš, že něco chybí, hledej zároveň něco, co tam být musí.
+
 ## Deník (DEN-01, 1.3.0)
 
 1. **Data nekopíruj, čti je znovu.** Pohled na den nemá vlastní tabulku. Úkoly, návyky a útratu skládá z toho, co už je uložené (`src/features/journal/DayOverview.tsx`), takže se nemá co rozejít.

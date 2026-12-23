@@ -4,6 +4,7 @@ import { getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
+import { CalendarSettings } from "../calendar";
 import { UpdateSettings, type Updates } from "../updates";
 import { AccountSettings } from "./AccountSettings";
 import { BackupSettings } from "./BackupSettings";
@@ -66,6 +67,7 @@ export function SettingsScreen({
             <LanguageSetting db={db} />
             <SystemSettings />
             <CheckinSettings db={db} />
+            <CalendarSettings />
             <BackupSettings db={db} />
             <PinSettings db={db} />
             <UpdateSettings db={db} updates={updates} />

@@ -75,7 +75,10 @@ describe("checkinContent (CALC-12)", () => {
         habit("Pitný režim"),
         habit("Den bez utrácení", false, true),
       ],
-      limit: 26539,
+      money: {
+        source: "money",
+        plan: { state: "left", perDay: 26539, left: 26539 },
+      },
       spentToday: 0,
       reviewDue: false,
     });
@@ -85,11 +88,24 @@ describe("checkinContent (CALC-12)", () => {
     expect(formatMoney(26539)).toContain("265,39");
   });
 
+  it("CALC-14: missing money is said as missing, never as a negative amount", () => {
+    const input = { habits: [], spentToday: 0, reviewDue: false };
+    const plan = { state: "short", missing: 500000 } as const;
+    const text = (source: "money" | "budget") =>
+      checkinContent({ ...input, kind: "morning", money: { source, plan } })
+        .body;
+    expect(text("money")).toContain(
+      `Do dalšího příjmu chybí ${formatMoney(500000)}`,
+    );
+    expect(text("budget")).toContain("strop je překročený");
+    expect(text("money")).not.toContain("-");
+  });
+
   it("P7: morning without a budget and without habits", () => {
     const { body } = checkinContent({
       kind: "morning",
       habits: [],
-      limit: null,
+      money: null,
       spentToday: 0,
       reviewDue: false,
     });
@@ -106,7 +122,7 @@ describe("checkinContent (CALC-12)", () => {
         habit("Pitný režim"),
         habit("Den bez utrácení", false, true),
       ],
-      limit: null,
+      money: null,
       spentToday: 75900,
       reviewDue: false,
     });
@@ -120,7 +136,7 @@ describe("checkinContent (CALC-12)", () => {
     const { body } = checkinContent({
       kind: "evening",
       habits: [habit("Čtení", true)],
-      limit: null,
+      money: null,
       spentToday: 0,
       reviewDue: false,
     });
@@ -130,7 +146,7 @@ describe("checkinContent (CALC-12)", () => {
   });
 
   it("REV-01: Sunday evening without a review asks for it, morning does not", () => {
-    const input = { habits: [], limit: null, spentToday: 0, reviewDue: true };
+    const input = { habits: [], money: null, spentToday: 0, reviewDue: true };
     expect(checkinContent({ ...input, kind: "evening" }).body).toContain(
       "týdenní review",
     );
@@ -147,7 +163,10 @@ describe("checkinContent (CALC-12)", () => {
       const { body } = checkinContent({
         kind,
         habits: [habit("Čtení")],
-        limit: 26539,
+        money: {
+          source: "money",
+          plan: { state: "left", perDay: 26539, left: 26539 },
+        },
         spentToday: 75900,
         reviewDue: true,
         locked: true,
@@ -161,7 +180,7 @@ describe("checkinContent (CALC-12)", () => {
 describe("DEN-01 in the evening check-in (CALC-12)", () => {
   const input = {
     habits: [],
-    limit: null,
+    money: null,
     spentToday: 0,
     reviewDue: false,
     journalDue: true,

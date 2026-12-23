@@ -9,6 +9,7 @@ export interface AccountInput {
 export interface Account extends AccountInput {
   id: number;
   archived_at: string | null;
+  everyday: number; // 1 = the money for the day is counted from it (CALC-14)
   balance: number | null; // haléře, null = not filled in yet (CALC-13)
   moves: AccountMoves;
 }
@@ -18,6 +19,7 @@ type Row = AccountInput &
     id: number;
     opening_balance: number | null;
     archived_at: string | null;
+    everyday: number;
   };
 
 /** FIN-13: all accounts with today's balance. What is dated later does not count yet. */
@@ -26,7 +28,7 @@ export async function listAccounts(db: Db, today: string): Promise<Account[]> {
     `coalesce((SELECT sum(t.amount) FROM transactions t JOIN categories c ON c.id = t.category_id
        WHERE t.account_id = a.id AND c.kind = '${kind}' AND t.date <= $1), 0) AS ${kind}`;
   const rows = await db.select<Row[]>(
-    `SELECT a.id, a.name, a.icon, a.opening_balance, a.archived_at,
+    `SELECT a.id, a.name, a.icon, a.opening_balance, a.archived_at, a.everyday,
        ${byKind("income")}, ${byKind("expense")},
        coalesce((SELECT sum(amount) FROM transfers
          WHERE to_account_id = a.id AND date <= $1), 0) AS received,
@@ -71,11 +73,12 @@ export async function createAccount(
   db: Db,
   input: AccountInput,
   balance: number,
+  everyday = true,
 ): Promise<"ok" | "name_taken"> {
   if (await nameTaken(db, input.name, 0)) return "name_taken";
   await db.execute(
-    "INSERT INTO accounts (name, icon, opening_balance) VALUES ($1, $2, $3)",
-    [input.name, input.icon, balance],
+    "INSERT INTO accounts (name, icon, opening_balance, everyday) VALUES ($1, $2, $3, $4)",
+    [input.name, input.icon, balance, everyday ? 1 : 0],
   );
   return "ok";
 }
@@ -92,6 +95,18 @@ export async function updateAccount(
     id,
   ]);
   return "ok";
+}
+
+/** FIN-16: whether the money for the day is counted from this account. */
+export async function setEveryday(
+  db: Db,
+  id: number,
+  everyday: boolean,
+): Promise<void> {
+  await db.execute("UPDATE accounts SET everyday = $1 WHERE id = $2", [
+    everyday ? 1 : 0,
+    id,
+  ]);
 }
 
 async function find(db: Db, id: number, today: string): Promise<Account> {

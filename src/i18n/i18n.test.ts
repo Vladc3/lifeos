@@ -217,13 +217,16 @@ describe("texts outside the components", () => {
       checkinContent({
         kind: "morning",
         habits: [{ name: "Reading", logged: false, auto: false }],
-        limit: 1250,
+        money: {
+          source: "money",
+          plan: { state: "left", perDay: 1250, left: 1250 },
+        },
         spentToday: 0,
         reviewDue: false,
       }),
     ).toEqual({
       title: "Good morning",
-      body: "You have 1 habit today. You can spend €12.50 today.",
+      body: "You have 1 habit today. You have €12.50 for today.",
     });
   });
 

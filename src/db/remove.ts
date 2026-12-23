@@ -44,6 +44,7 @@ export async function deleteAccount(
      UNION ALL SELECT 1 FROM recurring WHERE account_id = $1
      UNION ALL SELECT 1 FROM transfers WHERE $1 IN (from_account_id, to_account_id)
      UNION ALL SELECT 1 FROM investment_deposits WHERE account_id = $1
+     UNION ALL SELECT 1 FROM goal_deposits WHERE account_id = $1
      LIMIT 1`,
     [id],
   );

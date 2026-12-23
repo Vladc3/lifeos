@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { listAccounts, type Account } from "../../db/accounts";
 import { loadDailyLimit, type DailyLimitData } from "../../db/dailyLimit";
 import {
   addDeposit,
@@ -17,6 +18,7 @@ import { listInvestments, type Investment } from "../../db/investments";
 import { generateRecurring } from "../../db/recurring";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
+import { accountOptions } from "../../lib/accounts";
 import { formatDate, monthOf, shiftMonth } from "../../lib/dates";
 import {
   goalPlan,
@@ -47,6 +49,7 @@ const t = ui.goals;
 
 interface Data {
   goals: Goal[];
+  accounts: Account[];
   spending: GoalSpending; // this month
   last: GoalSpending; // last month, for the finished result
   investments: Investment[];
@@ -196,18 +199,27 @@ export function GoalsScreen(props: {
         },
       );
       const month = monthOf(today);
-      const [goals, spending, last, investments, archived, limit] =
+      const [goals, spending, last, investments, archived, accounts, limit] =
         await Promise.all([
           listGoals(db, month),
           goalSpending(db, month),
           goalSpending(db, shiftMonth(month, -1)),
           listInvestments(db, month),
           listArchivedGoals(db),
+          listAccounts(db, today),
           generated ? loadDailyLimit(db, today) : undefined,
         ]);
       if (!current) return;
       setError(generated ? null : ui.recurring.generateError);
-      setData({ goals, spending, last, investments, archived, limit });
+      setData({
+        goals,
+        spending,
+        last,
+        investments,
+        archived,
+        accounts,
+        limit,
+      });
     }
     load().catch(() => current && setError(ui.loadError));
     return () => {
@@ -434,7 +446,11 @@ export function GoalsScreen(props: {
           title={depositing.name}
           today={today}
           load={() => listDeposits(db, depositing.id)}
-          onAdd={(deposit) => addDeposit(db, depositing.id, deposit, today)}
+          stays
+          accounts={accountOptions(data?.accounts ?? [])}
+          onAdd={(deposit, accountId) =>
+            addDeposit(db, depositing.id, deposit, today, accountId)
+          }
           onDelete={(id) => deleteDeposit(db, id, depositing.id, today)}
           onChanged={reload}
           onClose={() => setDepositing(null)}

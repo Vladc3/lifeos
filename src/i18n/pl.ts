@@ -48,8 +48,8 @@ export const pl = (currency: string): Texts => ({
     checkinTime: (name: string) => `${name}: godzina`,
     checkinHint:
       "Powiadomienie przyjdzie tylko wtedy, gdy aplikacja działa (może być ukryta w zasobniku).",
-    budget: `Łączny budżet miesięczny (${currency})`,
-    budgetHint: "Puste = budżet nieustawiony.",
+    budget: `Ile najwyżej chcę wydać w miesiącu (${currency})`,
+    budgetHint: "Nieobowiązkowe. Jeśli nie chcesz pułapu, zostaw puste.",
     budgetSaved: "Zapisano.",
     budgetError:
       "Budżet musi być kwotą dodatnią, najwyżej 2 miejsca po przecinku.",
@@ -101,20 +101,40 @@ export const pl = (currency: string): Texts => ({
     byCategory: "Wydatki według kategorii",
     noMonthData: "W tym miesiącu nie ma jeszcze żadnych transakcji.",
     day: (day: number) => `Dzień ${day}`,
-    canSpendToday: "Dziś możesz wydać",
-    setBudget: "Ustaw budżet",
-    noBudget: "Bez budżetu miesięcznego nie ma dziennego limitu.",
-    split: { spent: "Wydane", reserved: "Zarezerwowane", free: "Zostaje" },
     lastDays: "Ostatnie 7 dni",
     lastDaysTotal: (amount: string) => `Wydatki z ostatnich 7 dni: ${amount}`,
-    howComputed: "Jak to jest liczone",
-    limitFormula: (
-      budget: string,
-      spent: string,
-      reserved: string,
-      count: number,
-    ) =>
-      `(${budget} − ${spent} wydane − ${reserved} zarezerwowane) ÷ ${count} ${plural(count, days)}`,
+    moneyToday: {
+      title: "Na dziś masz",
+      over: "Dziś ponad",
+      short: "Do wypłaty brakuje",
+      shortMonth: "Do końca miesiąca brakuje",
+      ceilingOver: "Ponad miesięczny pułap",
+      untilPayday: (date: string, days: number) =>
+        `Wypłata ${date}, ${plural(days, ["został", "zostały", "zostało"])} ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
+      untilMonthEnd: (days: number) =>
+        `Do końca miesiąca ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
+      tomorrow: (amount: string) => `Od jutra wychodzi ${amount} na dzień.`,
+      ceilingDecides: "Decyduje twój miesięczny pułap, na kontach jest więcej.",
+      ceilingOnly:
+        "Liczone tylko z miesięcznego pułapu. Uzupełnij salda kont, a policzymy z pieniędzy, które naprawdę masz.",
+      empty:
+        "Uzupełnij, ile masz na kontach, i zobacz, ile jest na każdy dzień.",
+      fill: "Uzupełnij konta",
+      addPay:
+        "Dodaj wypłatę lub inny stały przychód w Ustawienia → Płatności cykliczne, a liczenie będzie szło do wypłaty.",
+      someUnknown: "Jedno z kont na co dzień nie ma salda, więc się nie liczy.",
+      how: "Jak to jest liczone",
+      accounts: "Na kontach na co dzień",
+      bills: "Do zapłacenia",
+      setAside: "Odłożone na cele",
+      free: "Wolne",
+      ceilingFree: "Zostaje do pułapu",
+      ceiling: "Miesięczny pułap",
+      spent: "Wydane do tej pory",
+      reserved: "Rachunki i cele",
+      perDay: (days: number) =>
+        `Na dzień, razem ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
+    },
     spentTodayNote: (amount: string) => `Dziś wydano ${amount}`,
     previousMonth: "Poprzedni miesiąc",
     nextMonth: "Następny miesiąc",
@@ -162,6 +182,11 @@ export const pl = (currency: string): Texts => ({
     balance: `Ile jest na nim teraz (${currency})`,
     balanceHint:
       "Jeśli kwota różni się od banku, nadpisz ją. Zapisane transakcje się nie zmienią.",
+    everyday: "Licz to konto do pieniędzy na dzień",
+    everydayHint: "Wyłącz dla oszczędności, podatków lub pieniędzy firmowych.",
+    lies: "Gdzie leżą te pieniądze",
+    liesHint:
+      "Odłożenie nie przenosi pieniędzy między kontami. Jeśli je przeniesiesz, zapisz w Finansach też przelew.",
     total: "Pieniądze razem",
     totalSoFar: "Na razie razem",
     onAccounts: (amount: string) => `na kontach ${amount}`,
@@ -294,7 +319,7 @@ export const pl = (currency: string): Texts => ({
     valueHint:
       "Zapisanie zmienionej wartości nadpisze ją, dotychczasowe wpłaty już w niej są.",
     monthlyDeposit: `Miesięczna wpłata (${currency})`,
-    monthlyDepositHint: "O tę kwotę zmniejszy się dzienny limit.",
+    monthlyDepositHint: "Tyle co miesiąc odkładamy na ten cel.",
     perMonth: (amount: string) => `${amount} miesięcznie`,
     remaining: (amount: string) =>
       `W tym miesiącu zostało do wpłacenia ${amount}`,
@@ -398,7 +423,11 @@ export const pl = (currency: string): Texts => ({
     noHabits: "Na dziś nie masz zaplanowanych nawyków.",
     habits: (count: number) =>
       `Dziś masz ${count} ${plural(count, ["nawyk", "nawyki", "nawyków"])}.`,
-    limit: (amount: string) => `Dziś możesz wydać ${amount}.`,
+    money: (amount: string) => `Na dziś masz ${amount}.`,
+    moneyShort: (amount: string) =>
+      `Do następnego przychodu brakuje ${amount}.`,
+    ceilingOver: (amount: string) =>
+      `Miesięczny pułap przekroczony o ${amount}.`,
     spent: (amount: string) => `Dziś wydano ${amount}.`,
     review: "Jest niedziela, wypełnij przegląd tygodnia.",
     journal: "Napisz kilka słów w dzienniku.",
@@ -436,7 +465,7 @@ export const pl = (currency: string): Texts => ({
     titles: {
       language: "Witaj",
       overview: "Co gdzie jest",
-      budget: "Budżet",
+      budget: "Pieniądze",
       habits: "Nawyki",
       goal: "Pierwszy cel",
       end: "Gotowe",
@@ -447,7 +476,7 @@ export const pl = (currency: string): Texts => ({
       overview:
         "Siedem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
       budget:
-        "Ile możesz wydać w miesiącu? Z tego liczony jest dzienny limit. Limity kategorii są opcjonalne, 0 = bez limitu. Ten krok można pominąć.",
+        "Ile masz na kontach, kiedy przychodzą pieniądze i co płacisz regularnie. Z tego aplikacja policzy, ile masz na każdy dzień. Pułap i limity kategorii są nieobowiązkowe.",
       habits:
         "Wybierz najwyżej 3 nawyki, które chcesz budować. Kolejny dodasz, gdy któryś się utrwali.",
       goal: "Na co oszczędzasz? Cel możesz dodać też później w module Cele.",
@@ -673,7 +702,7 @@ export const pl = (currency: string): Texts => ({
       },
       goals: {
         what: "Na co oszczędzasz i co chcesz ograniczyć.",
-        how: "Cele idą według priorytetu, a to, co odkładasz, najpierw odejmuje się od limitu dziennego. Inwestycje są pod nimi.",
+        how: "Najważniejszy cel jest na górze. Co odłożysz, nie liczy się do pieniędzy na dzień. Inwestycje są niżej.",
       },
       review: {
         what: "Krótkie spojrzenie na miniony tydzień.",
@@ -685,7 +714,7 @@ export const pl = (currency: string): Texts => ({
       },
       settings: {
         what: "Budżet, konta, kategorie, płatności cykliczne, kalendarz i kopie zapasowe.",
-        how: "Najpierw ustaw miesięczny budżet, z niego liczy się limit dzienny. Od czasu do czasu zrób kopię, danych nie ma nigdzie indziej.",
+        how: "Aktualizuj konta i płatności cykliczne, z nich liczą się pieniądze na dzień. Od czasu do czasu zrób kopię, danych nie ma nigdzie indziej.",
       },
     },
   },

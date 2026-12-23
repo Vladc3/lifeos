@@ -45,8 +45,8 @@ export const en = (currency: string) => ({
     checkinTime: (name: string) => `${name}: time`,
     checkinHint:
       "You only get the notification if the app is running at that moment (hidden in the tray is fine).",
-    budget: `Total monthly budget (${currency})`,
-    budgetHint: "Empty = no budget set.",
+    budget: `Most I want to spend in a month (${currency})`,
+    budgetHint: "Optional. Leave it empty if you do not want a ceiling.",
     budgetSaved: "Saved.",
     budgetError:
       "The budget must be a positive amount with at most 2 decimal places.",
@@ -99,20 +99,42 @@ export const en = (currency: string) => ({
     byCategory: "Expenses by category",
     noMonthData: "No transactions this month yet.",
     day: (day: number) => `Day ${day}`,
-    canSpendToday: "You can spend today",
-    setBudget: "Set a budget",
-    noBudget: "Without a monthly budget there is no daily limit.",
-    split: { spent: "Spent", reserved: "Reserved", free: "Left" },
     lastDays: "Last 7 days",
     lastDaysTotal: (amount: string) => `Expenses in the last 7 days: ${amount}`,
-    howComputed: "How this is calculated",
-    limitFormula: (
-      budget: string,
-      spent: string,
-      reserved: string,
-      days: number,
-    ) =>
-      `(${budget} − ${spent} spent − ${reserved} reserved) ÷ ${days} ${plural(days, "day")}`,
+    moneyToday: {
+      title: "You have for today",
+      over: "Over for today",
+      short: "Missing until payday",
+      shortMonth: "Missing until the end of the month",
+      ceilingOver: "Over your monthly ceiling",
+      untilPayday: (date: string, days: number) =>
+        `Payday ${date}, ${days} ${plural(days, "day")} to go`,
+      untilMonthEnd: (days: number) =>
+        `${days} ${plural(days, "day")} to the end of the month`,
+      tomorrow: (amount: string) =>
+        `From tomorrow it comes to ${amount} a day.`,
+      ceilingDecides:
+        "Your monthly ceiling decides here, there is more in your accounts.",
+      ceilingOnly:
+        "Counted from your monthly ceiling only. Add account balances to count from the money you really have.",
+      empty:
+        "Fill in how much is in your accounts and see how much there is for each day.",
+      fill: "Fill in accounts",
+      addPay:
+        "Add your pay or other regular income in Settings → Recurring payments and this will count to payday.",
+      someUnknown:
+        "An everyday account has no balance yet, so it is not counted.",
+      how: "How this is calculated",
+      accounts: "In your everyday accounts",
+      bills: "Still to pay",
+      setAside: "Put aside for goals",
+      free: "Free",
+      ceilingFree: "Left of the ceiling",
+      ceiling: "Monthly ceiling",
+      spent: "Spent so far",
+      reserved: "Bills and goals",
+      perDay: (days: number) => `A day, for ${days} ${plural(days, "day")}`,
+    },
     spentTodayNote: (amount: string) => `Spent today: ${amount}`,
     previousMonth: "Previous month",
     nextMonth: "Next month",
@@ -160,6 +182,11 @@ export const en = (currency: string) => ({
     balance: `How much is there now (${currency})`,
     balanceHint:
       "If the amount differs from your bank, overwrite it. Your transactions won't change.",
+    everyday: "Count this account into the money for each day",
+    everydayHint: "Turn it off for savings, tax or business money.",
+    lies: "Where the money lies",
+    liesHint:
+      "Putting money aside does not move it between accounts. If you moved it, add a transfer in Finance too.",
     total: "Total money",
     totalSoFar: "Total so far",
     onAccounts: (amount: string) => `${amount} in accounts`,
@@ -290,7 +317,7 @@ export const en = (currency: string) => ({
     valueHint:
       "Saving a changed value overwrites it. Deposits so far are already included.",
     monthlyDeposit: `Monthly deposit (${currency})`,
-    monthlyDepositHint: "This amount lowers your daily limit.",
+    monthlyDepositHint: "This much is kept aside for it every month.",
     perMonth: (amount: string) => `${amount} a month`,
     remaining: (amount: string) => `${amount} left to deposit this month`,
     done: "This month's deposit is done",
@@ -393,7 +420,10 @@ export const en = (currency: string) => ({
     noHabits: "No habits planned for today.",
     habits: (count: number) =>
       `You have ${count} ${plural(count, "habit")} today.`,
-    limit: (amount: string) => `You can spend ${amount} today.`,
+    money: (amount: string) => `You have ${amount} for today.`,
+    moneyShort: (amount: string) => `${amount} is missing until your next pay.`,
+    ceilingOver: (amount: string) =>
+      `You are ${amount} over your monthly ceiling.`,
     spent: (amount: string) => `Spent today: ${amount}.`,
     review: "It's Sunday, write your weekly review.",
     journal: "Write a few words in your diary.",
@@ -431,7 +461,7 @@ export const en = (currency: string) => ({
     titles: {
       language: "Welcome",
       overview: "What is where",
-      budget: "Budget",
+      budget: "Money",
       habits: "Habits",
       goal: "First goal",
       end: "Done",
@@ -442,7 +472,7 @@ export const en = (currency: string) => ({
       overview:
         "Seven screens. Each one introduces itself again when you first open it.",
       budget:
-        "How much can you spend in a month? Your daily limit comes from it. Category limits are optional, 0 = no limit. You can skip this step.",
+        "How much is in your accounts, when your pay comes and what you pay regularly. From that the app counts how much you have for each day. The ceiling and category limits are optional.",
       habits:
         "Pick up to 3 habits you want to build. You can add another once one of them sticks.",
       goal: "What are you saving for? You can also add a goal later in Goals.",
@@ -667,7 +697,7 @@ export const en = (currency: string) => ({
       },
       goals: {
         what: "What you are saving for and what you want to limit.",
-        how: "Goals go by priority: what you put aside is taken off your daily limit first. Investments are below.",
+        how: "Goals go by priority. What you put aside is not counted into the money for each day. Investments are below.",
       },
       review: {
         what: "A short look back at the week.",
@@ -679,7 +709,7 @@ export const en = (currency: string) => ({
       },
       settings: {
         what: "Budget, accounts, categories, recurring payments, calendar and backups.",
-        how: "Set the monthly budget first, the daily limit comes from it. Make a backup now and then, your data has no other copy.",
+        how: "Keep accounts and recurring payments up to date, the money for each day comes from them. Make a backup now and then, your data has no other copy.",
       },
     },
   },

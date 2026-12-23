@@ -140,10 +140,11 @@ export async function addDeposit(
   goalId: number,
   input: DepositInput,
   today: string,
+  accountId: number | null = null, // where the money lies (CALC-14)
 ): Promise<void> {
   await db.execute(
-    "INSERT INTO goal_deposits (goal_id, date, amount) VALUES ($1, $2, $3)",
-    [goalId, input.date, input.amount],
+    "INSERT INTO goal_deposits (goal_id, date, amount, account_id) VALUES ($1, $2, $3, $4)",
+    [goalId, input.date, input.amount, accountId],
   );
   await syncAchieved(db, goalId, today);
 }

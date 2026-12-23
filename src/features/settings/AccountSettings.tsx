@@ -63,7 +63,17 @@ export function AccountSettings({ db, today }: { db: Db; today: string }) {
             <span
               className={`order-last min-w-20 text-right text-sm ${(account.balance ?? 0) < 0 ? "text-danger" : "text-text-muted"}`}
             >
-              {account.balance === null ? "?" : formatMoney(account.balance)}
+              {account.balance === null ? (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setEditing(account)}
+                >
+                  {t.fill}
+                </button>
+              ) : (
+                formatMoney(account.balance)
+              )}
             </span>
           )}
           <span className="quiet flex gap-1">
@@ -155,6 +165,7 @@ export function AccountSettings({ db, today }: { db: Db; today: string }) {
           db={db}
           today={today}
           account={editing === "new" ? null : editing}
+          focusBalance={editing !== "new" && editing.balance === null}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);

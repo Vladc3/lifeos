@@ -3,7 +3,7 @@ import { ui } from "../../i18n";
 import { formatDay } from "../../lib/dates";
 import { CalendarCard } from "../calendar";
 import { JournalEditor } from "../journal/JournalEditor";
-import { DailyLimitCard } from "./DailyLimitCard";
+import { MoneyCard } from "./MoneyCard";
 import { GoalCard } from "./GoalCard";
 import { HabitsCard } from "./HabitsCard";
 import { ReviewCard } from "./ReviewCard";
@@ -14,7 +14,7 @@ interface Props {
   today: string;
   dataVersion: number; // bumped after every save and on focus, so cards reload
   onNewExpense: () => void;
-  onOpenSettings: () => void;
+  onOpenFinance: () => void;
   onOpenGoals: () => void;
   onOpenReview: () => void;
 }
@@ -48,11 +48,11 @@ export function TodayScreen(props: Props) {
       />
       {/* The limit is the one thing to see first, so it gets the whole row. */}
       <div className="stagger grid gap-4 md:grid-cols-2">
-        <DailyLimitCard
+        <MoneyCard
           db={db}
           today={today}
           dataVersion={dataVersion}
-          onOpenSettings={props.onOpenSettings}
+          onOpenFinance={props.onOpenFinance}
         />
         <HabitsCard db={db} today={today} dataVersion={dataVersion} />
         <div className="stagger flex flex-col gap-4">

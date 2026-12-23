@@ -249,7 +249,7 @@ function Shell({ db }: { db: Db }) {
               today={today}
               dataVersion={dataVersion}
               onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
-              onOpenSettings={() => setActive("settings")}
+              onOpenFinance={() => setActive("finance")}
               onOpenGoals={() => setActive("goals")}
               onOpenReview={() => setActive("review")}
             />

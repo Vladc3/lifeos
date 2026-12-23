@@ -14,9 +14,11 @@ import { monthOf, todayLocal } from "../../lib/dates";
 import { HABIT_TEMPLATES, validateHabitForm } from "../../lib/habitForm";
 import { GoalDialog } from "../goals/GoalDialog";
 import { HabitDialog } from "../habits/HabitDialog";
+import { AccountSettings } from "../settings/AccountSettings";
 import { BudgetSetting } from "../settings/BudgetSetting";
 import { CategorySettings } from "../settings/CategorySettings";
 import { LanguageSetting } from "../settings/LanguageSetting";
+import { RecurringSettings } from "../settings/RecurringSettings";
 import { CheckinSettings } from "../settings/SettingsScreen";
 import { GoalLabel, HabitLabel } from "../CategoryIcon";
 import { ScreenList } from "../ScreenIntro";
@@ -73,6 +75,8 @@ export function Onboarding(props: {
       {current === "overview" && <ScreenList />}
       {current === "budget" && (
         <div className="space-y-4">
+          <AccountSettings db={db} today={today} />
+          <RecurringSettings db={db} today={today} />
           <BudgetSetting db={db} />
           <CategorySettings db={db} today={today} />
         </div>

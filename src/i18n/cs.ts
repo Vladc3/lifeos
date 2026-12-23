@@ -45,8 +45,8 @@ export const cs = (currency: string): Texts => ({
     checkinTime: (name: string) => `${name}: čas`,
     checkinHint:
       "Notifikace přijde, jen když app v tu chvíli běží (i schovaná v liště).",
-    budget: `Celkový měsíční rozpočet (${currency})`,
-    budgetHint: "Prázdné = rozpočet nenastavený.",
+    budget: `Kolik chci za měsíc utratit nejvýš (${currency})`,
+    budgetHint: "Nepovinné. Když strop nechceš, nech pole prázdné.",
     budgetSaved: "Uloženo.",
     budgetError: "Rozpočet musí být kladná částka, nejvýš 2 desetinná místa.",
     categories: "Kategorie",
@@ -97,20 +97,40 @@ export const cs = (currency: string): Texts => ({
     byCategory: "Výdaje podle kategorií",
     noMonthData: "V tomto měsíci zatím nejsou žádné transakce.",
     day: (day: number) => `${day}. den`,
-    canSpendToday: "Dnes můžeš utratit",
-    setBudget: "Nastav rozpočet",
-    noBudget: "Bez měsíčního rozpočtu se denní limit nepočítá.",
-    split: { spent: "Utraceno", reserved: "Rezervováno", free: "Zbývá" },
     lastDays: "Posledních 7 dní",
     lastDaysTotal: (amount: string) => `Výdaje za posledních 7 dní: ${amount}`,
-    howComputed: "Jak se to počítá",
-    limitFormula: (
-      budget: string,
-      spent: string,
-      reserved: string,
-      days: number,
-    ) =>
-      `(${budget} − ${spent} utraceno − ${reserved} rezervováno) ÷ ${days} d.`,
+    moneyToday: {
+      title: "Na dnešek máš",
+      over: "Dnes přes",
+      short: "Do výplaty chybí",
+      shortMonth: "Do konce měsíce chybí",
+      ceilingOver: "Přes měsíční strop",
+      untilPayday: (date: string, days: number) =>
+        `Výplata ${date}, zbývá ${days} ${plural(days, ["den", "dny", "dní"])}`,
+      untilMonthEnd: (days: number) =>
+        `Do konce měsíce ${days} ${plural(days, ["den", "dny", "dní"])}`,
+      tomorrow: (amount: string) => `Od zítřka vychází ${amount} na den.`,
+      ceilingDecides: "Rozhoduje tvůj měsíční strop, na účtech je víc.",
+      ceilingOnly:
+        "Počítá se jen z měsíčního stropu. Doplň zůstatky účtů a bude se počítat z peněz, které opravdu máš.",
+      empty: "Doplň, kolik máš na účtech, a uvidíš, kolik je na každý den.",
+      fill: "Doplnit účty",
+      addPay:
+        "Přidej výplatu nebo jiný pravidelný příjem v Nastavení → Opakované platby a bude se počítat do výplaty.",
+      someUnknown:
+        "Některý účet na běžné utrácení nemá zůstatek, proto se nepočítá.",
+      how: "Jak se to počítá",
+      accounts: "Na účtech na běžné utrácení",
+      bills: "Ještě odejde",
+      setAside: "Stranou na cíle",
+      free: "Volné",
+      ceilingFree: "Zbývá do stropu",
+      ceiling: "Měsíční strop",
+      spent: "Zatím utraceno",
+      reserved: "Platby a cíle",
+      perDay: (days: number) =>
+        `Na den, celkem ${days} ${plural(days, ["den", "dny", "dní"])}`,
+    },
     spentTodayNote: (amount: string) => `Dnes utraceno ${amount}`,
     previousMonth: "Předchozí měsíc",
     nextMonth: "Další měsíc",
@@ -158,6 +178,11 @@ export const cs = (currency: string): Texts => ({
     balance: `Kolik na něm teď je (${currency})`,
     balanceHint:
       "Když se částka liší od banky, přepiš ji. Zapsané transakce se nezmění.",
+    everyday: "Počítat tento účet do peněz na den",
+    everydayHint: "Vypni u spoření, peněz na daně nebo firemních.",
+    lies: "Kde ty peníze leží",
+    liesHint:
+      "Odložením se peníze mezi účty nepřesunou. Když je přesuneš, zapiš ve Financích i převod.",
     total: "Celkem peněz",
     totalSoFar: "Celkem zatím",
     onAccounts: (amount: string) => `na účtech ${amount}`,
@@ -288,7 +313,7 @@ export const cs = (currency: string): Texts => ({
     valueHint:
       "Uložením změněné hodnoty ji přepíšeš, dosavadní vklady v ní jsou.",
     monthlyDeposit: `Měsíční vklad (${currency})`,
-    monthlyDepositHint: "O tuto částku se sníží denní limit.",
+    monthlyDepositHint: "Tolik se na ni každý měsíc nechá stranou.",
     perMonth: (amount: string) => `${amount} měsíčně`,
     remaining: (amount: string) => `Tento měsíc zbývá vložit ${amount}`,
     done: "Vklad tohoto měsíce je hotový",
@@ -390,7 +415,9 @@ export const cs = (currency: string): Texts => ({
     noHabits: "Dnes nemáš naplánovaný žádný návyk.",
     habits: (count: number) =>
       `Dnes máš ${count} ${plural(count, ["návyk", "návyky", "návyků"])}.`,
-    limit: (amount: string) => `Dnes můžeš utratit ${amount}.`,
+    money: (amount: string) => `Na dnešek máš ${amount}.`,
+    moneyShort: (amount: string) => `Do dalšího příjmu chybí ${amount}.`,
+    ceilingOver: (amount: string) => `Měsíční strop je překročený o ${amount}.`,
     spent: (amount: string) => `Dnes utraceno ${amount}.`,
     review: "Je neděle, vyplň týdenní review.",
     journal: "Napiš pár slov do deníku.",
@@ -428,7 +455,7 @@ export const cs = (currency: string): Texts => ({
     titles: {
       language: "Vítej",
       overview: "Kde co je",
-      budget: "Rozpočet",
+      budget: "Peníze",
       habits: "Návyky",
       goal: "První cíl",
       end: "Hotovo",
@@ -439,7 +466,7 @@ export const cs = (currency: string): Texts => ({
       overview:
         "Sedm obrazovek. Každá se ti ještě představí, až ji poprvé otevřeš.",
       budget:
-        "Kolik můžeš za měsíc utratit? Z toho se počítá denní limit. Limity kategorií jsou volitelné, 0 = bez limitu. Krok jde přeskočit.",
+        "Kolik máš na účtech, kdy ti chodí peníze a co pravidelně platíš. Z toho appka spočítá, kolik máš na každý den. Strop a limity kategorií jsou nepovinné.",
       habits:
         "Vyber si nejvýš 3 návyky, které chceš budovat. Další přidáš, až se některý zaběhne.",
       goal: "Na co šetříš? Cíl jde přidat i později v modulu Cíle.",
@@ -662,7 +689,7 @@ export const cs = (currency: string): Texts => ({
       },
       goals: {
         what: "Na co šetříš a co chceš omezit.",
-        how: "Cíle jdou podle priority a to, co si odkládáš, se nejdřív odečte z denního limitu. Investice jsou pod nimi.",
+        how: "Cíle jdou podle priority. Co si odložíš, se do peněz na den nepočítá. Investice jsou pod nimi.",
       },
       review: {
         what: "Krátké ohlédnutí za týdnem.",
@@ -674,7 +701,7 @@ export const cs = (currency: string): Texts => ({
       },
       settings: {
         what: "Rozpočet, účty, kategorie, opakované platby, kalendář a zálohy.",
-        how: "Nejdřív nastav měsíční rozpočet, počítá se z něj denní limit. Občas si udělej zálohu, data nikde jinde nejsou.",
+        how: "Udržuj účty a opakované platby aktuální, počítají se z nich peníze na den. Občas si udělej zálohu, data nikde jinde nejsou.",
       },
     },
   },

@@ -7,6 +7,7 @@ import {
   demoGoals,
   demoHabits,
   demoInvestments,
+  demoJournal,
   demoReviews,
   demoTasks,
   demoRecurring,
@@ -342,6 +343,14 @@ describe("demoReviews (PUB-04, REV-03)", () => {
   });
 });
 
+describe("demoJournal (PUB-04, DEN-01)", () => {
+  it("is past days, one entry each, today stays free", () => {
+    const dates = demoJournal("2026-12-23").map((e) => e.date);
+    expect(dates[0]).toBe("2026-12-22");
+    expect(new Set(dates).size).toBe(dates.length);
+  });
+});
+
 describe("englishDemo (PUB-04, NFR-09: screenshots in English)", () => {
   const today = "2026-12-23";
   const categories = [
@@ -358,6 +367,7 @@ describe("englishDemo (PUB-04, NFR-09: screenshots in English)", () => {
     investments: demoInvestments(),
     recurring: demoRecurring(today, categories),
     reviews: demoReviews(today),
+    journal: demoJournal(today),
     tasks: demoTasks(today),
     transactions: demoTransactions(today, categories),
   };

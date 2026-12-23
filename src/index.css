@@ -36,6 +36,28 @@ h3 {
   outline-offset: 2px;
 }
 
+/* Windows: our own title bar over a window that the system blurs behind (acrylic).
+   The tint keeps text readable over a white window too. */
+:root {
+  --bar: 0px;
+  --window: var(--color-bg);
+  --pane: #0c0f13;
+}
+:root[data-os="windows"] {
+  --bar: 2.25rem;
+  --window: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  --pane: rgb(12 15 19 / 0.45);
+}
+:root[data-os="windows"] body {
+  background: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-os="windows"] {
+    --window: var(--color-bg);
+    --pane: var(--color-surface);
+  }
+}
+
 /* Native controls (date picker, select popup, scrollbars) in dark too. */
 :root {
   color-scheme: dark;
@@ -66,12 +88,15 @@ h3 {
   --sun: #8d9bb0;
   --sky: #141f30;
 }
+.ambient {
+  padding-top: var(--bar);
+}
 .ambient::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--sky-light), var(--color-bg);
+  background: var(--sky-light), var(--window);
 }
 .ambient::after {
   content: "";
@@ -127,7 +152,7 @@ h3 {
         )
         fixed,
       var(--sky-light) fixed,
-      #0c0f13;
+      var(--pane);
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.07),
       inset 0 1px 0 rgb(255 255 255 / 0.13),
@@ -154,6 +179,18 @@ h3 {
   }
   :is(.glass, .panel, .list):hover::before {
     opacity: 1;
+  }
+  .dialog {
+    --pane: #0c0f13; /* over other content, so never see-through */
+  }
+  .screen {
+    height: calc(100vh - var(--bar));
+  }
+  .titlebar {
+    @apply fixed inset-x-0 top-0 z-10 flex h-(--bar) items-center bg-text/5 select-none;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      inset 0 -1px 0 rgb(255 255 255 / 0.07);
   }
   .panel {
     @apply p-5;

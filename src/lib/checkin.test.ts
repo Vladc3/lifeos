@@ -157,3 +157,31 @@ describe("checkinContent (CALC-12)", () => {
     }
   });
 });
+
+describe("DEN-01 in the evening check-in (CALC-12)", () => {
+  const input = {
+    habits: [],
+    limit: null,
+    spentToday: 0,
+    reviewDue: false,
+    journalDue: true,
+  };
+
+  it("asks for the missing entry in the evening only", () => {
+    expect(checkinContent({ ...input, kind: "evening" }).body).toContain(
+      "deník",
+    );
+    expect(checkinContent({ ...input, kind: "morning" }).body).not.toContain(
+      "deník",
+    );
+    expect(
+      checkinContent({ ...input, kind: "evening", journalDue: false }).body,
+    ).not.toContain("deník");
+  });
+
+  it("a locked app does not mention it (NFR-06)", () => {
+    expect(
+      checkinContent({ ...input, kind: "evening", locked: true }).body,
+    ).not.toContain("deník");
+  });
+});

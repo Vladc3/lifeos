@@ -8,6 +8,8 @@ const paths: Record<ModuleId, string> = {
   goals:
     "M12 3a9 9 0 1 0 9 9M12 7.5a4.5 4.5 0 1 0 4.5 4.5M12 12l8-8M16.5 4v3.5H20",
   review: "M5 4h14v16H5zM8.5 9h7M8.5 12.5h7M8.5 16h4",
+  journal:
+    "M6 3.5h12v17H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5zM8.5 3.5v17M12 8.5h3M12 12h3",
   settings: "M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h9M17 17h3M15 15v4",
 };
 

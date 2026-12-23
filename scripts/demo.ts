@@ -11,6 +11,7 @@ import {
   demoHabits,
   demoInvestments,
   demoRecurring,
+  demoJournal,
   demoReviews,
   demoTasks,
   demoTransactions,
@@ -204,6 +205,12 @@ try {
   );
   for (const r of inLanguage(demoReviews(today)))
     addReview.run(r.week_start, r.went_well, r.went_badly, r.change_next);
+  db.exec("DELETE FROM journal_entries");
+  const addEntry = db.prepare(
+    "INSERT INTO journal_entries (date, text, mood, energy) VALUES (?, ?, ?, ?)",
+  );
+  for (const e of inLanguage(demoJournal(today)))
+    addEntry.run(e.date, e.text, e.mood, e.energy);
   // ONB-01: demo data is a used DB, the wizard would only be in the way.
   db.exec(
     "INSERT INTO settings (key, value) VALUES ('onboarding_done', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value",

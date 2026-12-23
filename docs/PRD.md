@@ -1,6 +1,6 @@
 # Life OS – PRD
 
-Verze 1.2 · 2026-12-23 · vlastník: Vova
+Verze 1.3 · 2026-12-23 · vlastník: Vova
 
 ## 1. Přehled
 
@@ -93,6 +93,14 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | REV-02 | Přehled týdne v review | Konzistence každého návyku za týden + celkové výdaje týdne podle kategorií |
 | REV-03 | Historie review | Seznam minulých review, řazeno od nejnovějšího |
 
+**Deník**
+
+| ID | Požadavek | Akceptační kritérium |
+| --- | --- | --- |
+| DEN-01 | Denní zápis: volný text, nálada a energie 1–5. Karta „Jaký byl den?“ na Dnes a stejné pole v modulu Deník | Jeden zápis na den, každé pole je nepovinné. Ukládá se sám po dopsání, při odchodu z pole, dne i modulu. Úplně prázdný zápis se smaže. Minulé dny jde doplnit a upravit, budoucí ne |
+| DEN-02 | Pohled na den: zápis, úkoly, návyky a útrata vybraného dne pohromadě | Čte se z existujících tabulek, nic se nekopíruje. Návyk, který ten den nebyl na plánu nebo byl pozastavený, chybí. U „X× týdně“ se minulý den bez záznamu neukazuje, není to výpadek |
+| DEN-03 | Seznam zapsaných dní od nejnovějšího a hledání v textu | Nezáleží na velikosti písmen ani diakritice |
+
 ## 5. Finance a finanční cíle
 
 | ID | Požadavek | Akceptační kritérium |
@@ -138,7 +146,7 @@ Všechny výpočty jsou čisté funkce v `src/lib`, každé pravidlo má vlastn�
 
 **Systém**
 
-- **CALC-12 Obsah check-inu.** Vstup: dnešek, druh (ranní / večerní), data. Výstup: titulek a text notifikace. Ranní: počet dnešních naplánovaných návyků a hodnota „Dnes můžeš utratit“ (CALC-07, bez nastaveného rozpočtu se vynechá). Večerní: názvy dnešních naplánovaných návyků bez záznamu a dnešní útrata celkem. V neděli bez vyplněného review navíc výzva k review (REV-01). Zamčená app (NFR-06) pošle jen výzvu k odemčení, bez údajů. Když jsou všechny návyky zapsané, večerní text jen shrne den. Automatický návyk HAB-10 se do počtu ani do seznamu nepočítá (nejde zapsat). Funkce je čistá v `src/lib`, časovač a odeslání notifikace jsou mimo ni.
+- **CALC-12 Obsah check-inu.** Vstup: dnešek, druh (ranní / večerní), data. Výstup: titulek a text notifikace. Ranní: počet dnešních naplánovaných návyků a hodnota „Dnes můžeš utratit“ (CALC-07, bez nastaveného rozpočtu se vynechá). Večerní: názvy dnešních naplánovaných návyků bez záznamu a dnešní útrata celkem. Kdo má aspoň jeden zápis v deníku a dnešní mu chybí, dostane výzvu k zápisu (DEN-01), text zápisu ani nálada se v notifikaci neukážou. V neděli bez vyplněného review navíc výzva k review (REV-01). Zamčená app (NFR-06) pošle jen výzvu k odemčení, bez údajů. Když jsou všechny návyky zapsané, večerní text jen shrne den. Automatický návyk HAB-10 se do počtu ani do seznamu nepočítá (nejde zapsat). Funkce je čistá v `src/lib`, časovač a odeslání notifikace jsou mimo ni.
 
 ## 7. Datový model
 
@@ -161,19 +169,21 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | investment\_deposits | investment\_id, date, amount, account\_id | Id se nepoužije znovu (AUTOINCREMENT). account\_id null = peníze nešly z účtu v app |
 | accounts | name, icon, opening\_balance, archived\_at | opening\_balance null = zůstatek ještě nedoplněný. Název je mezi aktivními jedinečný |
 | transfers | date, amount, from\_account\_id, to\_account\_id, note | amount > 0, účty různé |
+| journal\_entries | date, text, mood, energy | PRIMARY KEY(date), mood a energy 1–5 nebo NULL |
 | settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání) a další |
 
 ## 8. UI a design
 
-**Navigace:** levý sidebar s moduly Dnes, Návyky, Finance, Cíle, Review, Nastavení. Layout je navržený pro okno od 1024 × 680 px, ale okno minimální velikost nevynucuje: tiling na Hyprlandu by jinak obsah roztáhl a rozmazal. Menší okno nesmí rozbít layout.
+**Navigace:** levý sidebar s moduly Dnes, Návyky, Finance, Cíle, Review, Deník, Nastavení. Layout je navržený pro okno od 1024 × 680 px, ale okno minimální velikost nevynucuje: tiling na Hyprlandu by jinak obsah roztáhl a rozmazal. Menší okno nesmí rozbít layout.
 
 | Obrazovka | Obsah |
 | --- | --- |
-| Dnes | DNE-01 až DNE-06 v mřížce karet |
+| Dnes | DNE-01 až DNE-06 a DEN-01 v mřížce karet |
 | Návyky | Měsíční matice (HAB-03), nahoře konzistence měsíce v kroužku a trend, vpravo top návyky. Tlačítko „Přidat návyk“ |
 | Finance | Celkem peněz a účty (FIN-13, FIN-15), rozpočet po kategoriích (FIN-04), měsíční přehled (FIN-09), seznam transakcí (FIN-02) |
 | Cíle | Přehled financí (FIN-11), karty cílů seřazené podle priority, progress kruh, příspěvek měsíce, tlačítko vkladu, investice (FIN-12) |
 | Review | Aktuální týdenní review + historie |
+| Deník | Vlevo zapsané dny a hledání, vpravo vybraný den (DEN-01, DEN-02) |
 | Nastavení | Celkový rozpočet, kategorie, opakované platby, check-iny a autostart, archiv, záloha, PIN |
 
 **Design tokeny**
@@ -195,6 +205,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 
 **Sklo a světlo**
 
+- Windows: okno má vlastní skleněnou lištu a je průhledné, systém rozostří, co je za ním (`docs/plans/UI-okno-windows.md`). Linux má okno neprůhledné a bez vlastní lišty.
 - Obsah leží na panelech z matného skla. Sklo nikdy není ve skle. Matice návyků je neprůhledná, protože pod sloupcem názvů projíždějí dny.
 - Za sklem je jedno světlo: slunce, v noci měsíc. Poloha a barva se řídí hodinou (`src/lib/ambient.ts`). Jiné pozadí ani obrázky appka nemá.
 - Matnost je namalovaná gradientem, ne přes `backdrop-filter`: WebKitGTK ho bez DMABUF nekreslí.
@@ -213,7 +224,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | --- | --- |
 | Ctrl+N | Nová transakce (FIN-01) |
 | Ctrl+Shift+N | Nový návyk |
-| Ctrl+1 až Ctrl+6 | Přepnutí modulu |
+| Ctrl+1 až Ctrl+7 | Přepnutí modulu |
 | Esc | Zavřít dialog |
 
 ## 9. Nefunkční požadavky a tech stack
@@ -268,7 +279,9 @@ Každá fáze končí spustitelnou verzí, zelenými testy a tagem verze.
 | 5 Dnes | 0.5.0 | ONB-01 až ONB-05, DNE-01 až DNE-06, HAB-07, HAB-10, CALC-12 |
 | 6 Dokončení | 1.0.0 | HAB-08, REV-01 až REV-03, NFR-05, NFR-06, release build Windows + Linux. Plán: `docs/plans/F6-dokonceni.md` |
 | Účty a aktualizace | 1.1.0 | FIN-13 až FIN-15, CALC-13, SYS-04. Plány: `docs/plans/FIN-13-ucty.md`, `docs/plans/SYS-04-aktualizace.md` |
-| Cíle na účtech | 1.2.0 | Druhá část plánu `docs/plans/FIN-13-ucty.md` |
+| Jazyky a měny | 1.2.0 | NFR-09. Plán: `docs/plans/NFR-09-jazyky.md` |
+| Deník | 1.3.0 | DEN-01 až DEN-03. Plán: `docs/plans/DEN-01-denik.md` |
+| Cíle na účtech | po 2.0.0 | Druhá část plánu `docs/plans/FIN-13-ucty.md` |
 
 **Výchozí kategorie** (limit nastaví uživatel v ONB-02):
 
@@ -311,6 +324,15 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.3
+
+Podle plánu `docs/plans/DEN-01-denik.md`:
+
+- Nové DEN-01 až DEN-03 (deník, pohled na den, hledání), modul Deník a migrace 0011.
+- CALC-12: večerní check-in připomene chybějící zápis tomu, kdo si deník vede.
+- Kap. 8: skleněná lišta a průhledné okno ve Windows.
+- Zkratky modulů jdou do Ctrl+7, Nastavení se posunulo z Ctrl+6 na Ctrl+7.
 
 ## Změny ve verzi 1.2
 

@@ -29,7 +29,7 @@ export function LockScreen(props: { hash: string; onUnlock: () => void }) {
   }
 
   return (
-    <main className="grid h-screen place-items-center p-8">
+    <main className="screen grid place-items-center p-8">
       <form
         onSubmit={(e) => void submit(e)}
         className="panel w-80 space-y-4 p-8"

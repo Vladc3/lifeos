@@ -19,6 +19,10 @@ export async function setSetting(
   );
 }
 
+export async function deleteSetting(db: Db, key: string): Promise<void> {
+  await db.execute("DELETE FROM settings WHERE key = $1", [key]);
+}
+
 /**
  * HAB-07 (plan F5, F5): claim today's check-in before it is shown. Only the
  * write that changes the row wins, so two ticks or a failed write never send

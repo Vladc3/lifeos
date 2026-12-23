@@ -60,9 +60,10 @@ async function checkinInput(db: Db, kind: CheckinKind, today: string) {
 /**
  * HAB-07 (plan F5, E1): Rust ticks every 30 s, this decides. The clock is read
  * fresh on every tick; the day is claimed before the notification is shown.
- * A click on the notification makes Rust show the window and emit open-today.
+ * A click on the notification makes Rust show the window and emit open-today
+ * (App.tsx). A locked app sends no data (NFR-06).
  */
-export function useCheckins(db: Db | null, openToday: () => void) {
+export function useCheckins(db: Db | null, locked: boolean) {
   useEffect(() => {
     if (!db) return;
     let busy = false; // a slow DB must not let two ticks overlap
@@ -92,7 +93,10 @@ export function useCheckins(db: Db | null, openToday: () => void) {
         });
         if (!kind) return;
         // Content first: a failed read must not leave the day claimed and lost.
-        const content = checkinContent(await checkinInput(db, kind, today));
+        const content = checkinContent({
+          ...(await checkinInput(db, kind, today)),
+          locked,
+        });
         if (!(await claimCheckin(db, kind, today))) return;
         const allowed =
           (await isPermissionGranted()) ||
@@ -105,12 +109,7 @@ export function useCheckins(db: Db | null, openToday: () => void) {
       }
     }
     const ignore = () => undefined; // not in Tauri (npm run dev in a browser)
-    const stops = [
-      listen("checkin-tick", () => void tick(db)),
-      listen("open-today", openToday),
-    ];
-    return () => {
-      for (const stop of stops) void stop.then((fn) => fn(), ignore);
-    };
-  }, [db, openToday]);
+    const stop = listen("checkin-tick", () => void tick(db));
+    return () => void stop.then((fn) => fn(), ignore);
+  }, [db, locked]);
 }

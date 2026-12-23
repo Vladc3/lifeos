@@ -48,6 +48,7 @@ export interface CheckinInput {
   limit: number | null; // CALC-07 shown value in haléře, null = no budget
   spentToday: number; // haléře
   reviewDue: boolean; // REV-01, see stats.ts
+  locked?: boolean; // NFR-06: a locked app shows no data, not even here
 }
 
 function habitsWord(count: number) {
@@ -60,6 +61,9 @@ export function checkinContent(input: CheckinInput): {
   title: string;
   body: string;
 } {
+  const title = input.kind === "morning" ? "Dobré ráno" : "Večerní check-in";
+  if (input.locked)
+    return { title, body: "Odemkni Life OS a podívej se na dnešek." };
   const habits = input.habits.filter((h) => !h.auto);
   if (input.kind === "morning") {
     const count = habits.length;
@@ -70,14 +74,14 @@ export function checkinContent(input: CheckinInput): {
     ];
     if (input.limit !== null)
       parts.push(`Dnes můžeš utratit ${formatMoney(input.limit)}.`);
-    return { title: "Dobré ráno", body: parts.join(" ") };
+    return { title, body: parts.join(" ") };
   }
   const missing = habits.filter((h) => !h.logged).map((h) => h.name);
   const spent =
     `Dnes utraceno ${formatMoney(input.spentToday)}.` +
     (input.reviewDue ? " Je neděle, vyplň týdenní review." : "");
   return {
-    title: "Večerní check-in",
+    title,
     body:
       missing.length > 0
         ? `Bez záznamu: ${missing.join(", ")}. ${spent}`

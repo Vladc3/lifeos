@@ -1,9 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { openDb } from "./db";
 import type { Habit } from "./db/habits";
 import { shouldOnboard } from "./db/onboarding";
+import { getSetting } from "./db/settings";
 import type { Db } from "./db/types";
 import { FinanceScreen } from "./features/finance/FinanceScreen";
 import {
@@ -15,6 +16,7 @@ import { HabitDialog } from "./features/habits/HabitDialog";
 import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { ReviewScreen } from "./features/review/ReviewScreen";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { LockScreen } from "./features/lock/LockScreen";
 import { Onboarding } from "./features/onboarding/Onboarding";
 import { TodayScreen } from "./features/today/TodayScreen";
 import { useCheckins } from "./features/today/useCheckins";
@@ -28,10 +30,49 @@ import {
   type ModuleId,
 } from "./lib/shortcuts";
 
+/**
+ * The gate: opens the DB and, with a PIN set (NFR-06), shows nothing else until
+ * it is entered. Check-ins run here, so they come from a locked app too.
+ */
 export default function App() {
-  const [active, setActive] = useState<ModuleId>("today");
   const [db, setDb] = useState<Db | null>(null);
   const [dbError, setDbError] = useState<string | null>(null);
+  // null = no lock, undefined = not known yet, so nothing is shown.
+  const [pinHash, setPinHash] = useState<string | null | undefined>(undefined);
+
+  // openDb() is cached, so every caller gets the same instance.
+  useEffect(() => {
+    openDb()
+      .then(async (db) => {
+        setPinHash(await getSetting(db, "pin_hash"));
+        setDb(db);
+      })
+      .catch((error: unknown) => setDbError(String(error)));
+  }, []);
+
+  useCheckins(db, typeof pinHash === "string");
+
+  if (dbError)
+    return (
+      <main className="p-8">
+        <div
+          role="alert"
+          className="rounded-md border border-danger p-4 text-danger"
+        >
+          <p className="font-semibold">{cs.dbError}</p>
+          <p className="mt-1 text-sm text-text-muted">{dbError}</p>
+        </div>
+      </main>
+    );
+  if (!db) return null;
+  if (pinHash)
+    return <LockScreen hash={pinHash} onUnlock={() => setPinHash(null)} />;
+  return <Shell db={db} />;
+}
+
+/** The app itself: navigation, screens, dialogs and shortcuts. */
+function Shell({ db }: { db: Db }) {
+  const [active, setActive] = useState<ModuleId>("today");
   const [dialog, setDialog] = useState<TransactionDialogState | null>(null);
   // HAB-01 new habit ("new") or HAB-02 edit (the habit), null = closed.
   const [habitDialog, setHabitDialog] = useState<Habit | "new" | null>(null);
@@ -40,15 +81,10 @@ export default function App() {
   // Read on every render: a window left open overnight gets the new day.
   const today = todayLocal(new Date());
 
-  // openDb() is cached, so every caller gets the same instance.
-  useEffect(() => {
-    openDb().then(setDb, (error: unknown) => setDbError(String(error)));
-  }, []);
-
   // ONB-01: the wizard only for an empty DB (R2); null = not known yet.
   const [onboarding, setOnboarding] = useState<boolean | null>(null);
   useEffect(() => {
-    if (db) shouldOnboard(db).then(setOnboarding, () => setOnboarding(false));
+    shouldOnboard(db).then(setOnboarding, () => setOnboarding(false));
   }, [db]);
 
   useEffect(() => {
@@ -103,13 +139,20 @@ export default function App() {
     return () => window.removeEventListener("focus", refresh);
   }, []);
 
-  // HAB-07: check-ins; a click on one opens Dnes.
-  const openToday = useCallback(() => setActive("today"), []);
-  useCheckins(db, openToday);
+  // HAB-07: a click on a check-in makes Rust show the window and emit this.
+  useEffect(() => {
+    const unlisten = listen("open-today", () => setActive("today"));
+    return () =>
+      void unlisten.then(
+        (stop) => stop(),
+        () => undefined, // not in Tauri
+      );
+  }, []);
 
   const changed = () => setDataVersion((v) => v + 1);
 
-  if (db && onboarding)
+  if (onboarding === null) return null; // one short read, no flash of Dnes
+  if (onboarding)
     return (
       <main className="h-screen overflow-auto">
         <Onboarding
@@ -147,58 +190,43 @@ export default function App() {
         ))}
       </nav>
       <main className="overflow-auto p-8">
-        {dbError && (
-          <div
-            role="alert"
-            className="mb-6 rounded-md border border-danger p-4 text-danger"
-          >
-            <p className="font-semibold">{cs.dbError}</p>
-            <p className="mt-1 text-sm text-text-muted">{dbError}</p>
-          </div>
-        )}
         <h1 className="mb-6 text-4xl font-semibold">{cs.modules[active]}</h1>
         {active === "today" ? (
-          db && (
-            <TodayScreen
-              db={db}
-              today={today}
-              dataVersion={dataVersion}
-              onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
-              onOpenSettings={() => setActive("settings")}
-              onOpenGoals={() => setActive("goals")}
-              onOpenReview={() => setActive("review")}
-            />
-          )
+          <TodayScreen
+            db={db}
+            today={today}
+            dataVersion={dataVersion}
+            onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
+            onOpenSettings={() => setActive("settings")}
+            onOpenGoals={() => setActive("goals")}
+            onOpenReview={() => setActive("review")}
+          />
         ) : active === "finance" ? (
-          db && (
-            <FinanceScreen
-              db={db}
-              today={today}
-              dataVersion={dataVersion}
-              onNew={() => setDialog({ mode: "new", kind: "expense" })}
-              onEdit={(transaction) => setDialog({ mode: "edit", transaction })}
-              onChanged={changed}
-              onOpenSettings={() => setActive("settings")}
-            />
-          )
+          <FinanceScreen
+            db={db}
+            today={today}
+            dataVersion={dataVersion}
+            onNew={() => setDialog({ mode: "new", kind: "expense" })}
+            onEdit={(transaction) => setDialog({ mode: "edit", transaction })}
+            onChanged={changed}
+            onOpenSettings={() => setActive("settings")}
+          />
         ) : active === "habits" ? (
-          db && (
-            <HabitsScreen
-              db={db}
-              dataVersion={dataVersion}
-              onAdd={() => setHabitDialog("new")}
-              onEdit={(habit) => setHabitDialog(habit)}
-            />
-          )
+          <HabitsScreen
+            db={db}
+            dataVersion={dataVersion}
+            onAdd={() => setHabitDialog("new")}
+            onEdit={(habit) => setHabitDialog(habit)}
+          />
         ) : active === "goals" ? (
-          db && <GoalsScreen db={db} today={today} dataVersion={dataVersion} />
+          <GoalsScreen db={db} today={today} dataVersion={dataVersion} />
         ) : active === "review" ? (
-          db && <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
+          <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
         ) : (
           <SettingsScreen db={db} today={today} />
         )}
       </main>
-      {habitDialog && db && (
+      {habitDialog && (
         <HabitDialog
           key={habitDialog === "new" ? "new" : `edit-${habitDialog.id}`}
           db={db}
@@ -210,7 +238,7 @@ export default function App() {
           }}
         />
       )}
-      {dialog && db && (
+      {dialog && (
         <TransactionDialog
           key={dialog.mode === "edit" ? `edit-${dialog.transaction.id}` : "new"}
           db={db}

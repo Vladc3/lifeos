@@ -1,4 +1,6 @@
+mod backup;
 mod migrations;
+mod pin;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -35,6 +37,49 @@ fn take_new_expense(requested: State<NewExpenseRequested>) -> bool {
     requested.take()
 }
 
+/// NFR-06. Async: Argon2 is slow on purpose and must not freeze the window.
+#[tauri::command(async)]
+fn hash_pin(pin: String) -> Result<String, String> {
+    pin::hash(&pin)
+}
+
+#[tauri::command(async)]
+fn verify_pin(pin: String, hash: String) -> bool {
+    pin::verify(&pin, &hash)
+}
+
+/// NFR-05: on success the app restarts with the backup, so only a refusal returns.
+#[tauri::command]
+async fn restore_backup(app: AppHandle, path: String) -> Result<(), &'static str> {
+    let dir = app
+        .path()
+        .app_config_dir()
+        .map_err(|_| backup::Refusal::Failed.code())?;
+    backup::prepare(&dir, path.as_ref(), migrations::migrations())
+        .await
+        .map_err(|refusal| refusal.code())?;
+    app.request_restart();
+    Ok(())
+}
+
+/// Swaps a prepared backup in. A plugin, because plugins start before any
+/// window exists, so nothing can have the DB open yet.
+fn restore_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("restore")
+        .setup(|app, _| {
+            let dir = app.path().app_config_dir()?;
+            if let Err(error) = backup::apply_pending(&dir) {
+                // The old DB is back in place; the next start tries again.
+                eprintln!("restore failed: {error}");
+                if !dir.join("life-os.db").exists() {
+                    return Err(error.into());
+                }
+            }
+            Ok(())
+        })
+        .build()
+}
+
 /// Relative to the app config dir, which differs between dev and release
 /// identifiers, so dev never touches real data (PUB-03).
 const DB_URL: &str = "sqlite:life-os.db";
@@ -55,6 +100,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             show_main_window(app)
         }))
+        .plugin(restore_plugin()) // after single-instance: only one process may swap
         .plugin(
             tauri_plugin_sql::Builder::default()
                 .add_migrations(DB_URL, migrations::migrations())
@@ -62,8 +108,14 @@ pub fn run() {
         )
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(NewExpenseRequested::default())
-        .invoke_handler(tauri::generate_handler![take_new_expense])
+        .invoke_handler(tauri::generate_handler![
+            take_new_expense,
+            hash_pin,
+            verify_pin,
+            restore_backup
+        ])
         .setup(|app| {
             // The only UI strings outside src/i18n/cs.ts: the tray menu is native
             // (Rust). Exception from NFR-09 until English is added (PRD v0.6, B4).

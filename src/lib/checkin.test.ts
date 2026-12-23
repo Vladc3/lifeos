@@ -141,4 +141,19 @@ describe("checkinContent (CALC-12)", () => {
       checkinContent({ ...input, kind: "evening", reviewDue: false }).body,
     ).not.toContain("review");
   });
+
+  it("NFR-06 (G8): a locked app gives away nothing", () => {
+    for (const kind of ["morning", "evening"] as const) {
+      const { body } = checkinContent({
+        kind,
+        habits: [habit("Čtení")],
+        limit: 26539,
+        spentToday: 75900,
+        reviewDue: true,
+        locked: true,
+      });
+      expect(body).toContain("Odemkni");
+      expect(body).not.toMatch(/Čtení|Kč|\d/);
+    }
+  });
 });

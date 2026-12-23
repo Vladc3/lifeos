@@ -10,6 +10,8 @@ import {
   demoHabits,
   demoInvestments,
   demoRecurring,
+  demoReviews,
+  demoTasks,
   demoTransactions,
   devDbPath,
 } from "../src/lib/demo.ts";
@@ -150,6 +152,27 @@ try {
     for (const log of logs)
       addLog.run(lastInsertRowid, log.date, log.status, log.value);
   }
+  // HAB-10 (plan F5, T9): its days are computed from the demo expenses.
+  db.prepare(
+    `INSERT INTO habits (name, icon, type, frequency, start_date, auto_rule)
+     VALUES ('Den bez utrácení', '💸', 'check', 'daily', date(?, '-30 days'), 'no_spend')`,
+  ).run(today);
+  db.exec("DELETE FROM daily_tasks");
+  const addTask = db.prepare(
+    "INSERT INTO daily_tasks (date, title, done, position) VALUES (?, ?, ?, ?)",
+  );
+  for (const t of demoTasks(today))
+    addTask.run(t.date, t.title, t.done ? 1 : 0, t.position);
+  db.exec("DELETE FROM weekly_reviews");
+  const addReview = db.prepare(
+    "INSERT INTO weekly_reviews (week_start, went_well, went_badly, change_next) VALUES (?, ?, ?, ?)",
+  );
+  for (const r of demoReviews(today))
+    addReview.run(r.week_start, r.went_well, r.went_badly, r.change_next);
+  // ONB-01: demo data is a used DB, the wizard would only be in the way.
+  db.exec(
+    "INSERT INTO settings (key, value) VALUES ('onboarding_done', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  );
   db.exec("COMMIT");
 } catch (error) {
   db.exec("ROLLBACK");

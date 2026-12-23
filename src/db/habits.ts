@@ -1,5 +1,6 @@
 import { addDays } from "../lib/dates";
 import {
+  noSpendLogs,
   reachesEstablished,
   type Frequency,
   type HabitLog,
@@ -30,6 +31,8 @@ export interface Habit extends HabitInput {
   phase: "building" | "established";
   start_date: string;
   archived_at: string | null;
+  /** HAB-10: computed from transactions, never logged by hand. */
+  auto_rule: "no_spend" | null;
 }
 
 export type StoredLog = HabitLog & { habit_id: number };
@@ -38,14 +41,14 @@ export type StoredPause = Pause & { habit_id: number };
 const COLUMNS =
   "name, icon, identity, type, target_value, unit, frequency, days_mask, weekly_target, anchor, min_version, min_value";
 
-// CALC-06: active (not archived, not paused) habits in the building phase.
+// CALC-06: active (not archived, not paused) manual habits in the building phase.
 const BUILDING_COUNT = `(SELECT count(*) FROM habits h
-  WHERE h.phase = 'building' AND h.archived_at IS NULL
+  WHERE h.phase = 'building' AND h.archived_at IS NULL AND h.auto_rule IS NULL
   AND NOT EXISTS (SELECT 1 FROM habit_pauses p WHERE p.habit_id = h.id AND p.end_date IS NULL))`;
 
 export function listHabits(db: Db): Promise<Habit[]> {
   return db.select<Habit[]>(
-    `SELECT id, ${COLUMNS}, phase, start_date, archived_at FROM habits ORDER BY id`,
+    `SELECT id, ${COLUMNS}, phase, start_date, archived_at, auto_rule FROM habits ORDER BY id`,
   );
 }
 
@@ -81,11 +84,47 @@ export async function createHabit(
   return result.rowsAffected === 0 ? "limit" : (result.lastInsertId as number);
 }
 
-/** All logs: a "never twice" streak can reach back to the habit's start. */
-export function listLogs(db: Db): Promise<StoredLog[]> {
-  return db.select<StoredLog[]>(
-    "SELECT habit_id, date, status, value FROM habit_logs ORDER BY habit_id, date",
+/** HAB-10: the automatic habit, outside the limit (CALC-06). Only one, ever. */
+export async function createNoSpendHabit(
+  db: Db,
+  today: string,
+): Promise<number | "exists"> {
+  const result = await db.execute(
+    `INSERT INTO habits (name, icon, type, frequency, start_date, auto_rule)
+     SELECT 'Den bez utrácení', '💸', 'check', 'daily', $1, 'no_spend'
+     WHERE NOT EXISTS (SELECT 1 FROM habits WHERE auto_rule = 'no_spend')`,
+    [today],
   );
+  return result.rowsAffected === 0 ? "exists" : (result.lastInsertId as number);
+}
+
+/**
+ * All logs: a "never twice" streak can reach back to the habit's start.
+ * HAB-10 (plan F3): the automatic habit's logs are computed here from manual
+ * expenses (CALC-10), so the matrix, streaks and Dnes read them like any other.
+ */
+export async function listLogs(db: Db, today: string): Promise<StoredLog[]> {
+  const [stored, auto] = await Promise.all([
+    db.select<StoredLog[]>(
+      "SELECT habit_id, date, status, value FROM habit_logs ORDER BY habit_id, date",
+    ),
+    db.select<{ id: number; start_date: string }[]>(
+      "SELECT id, start_date FROM habits WHERE auto_rule = 'no_spend'",
+    ),
+  ]);
+  const habit = auto[0];
+  if (!habit) return stored;
+  const spend = await db.select<{ date: string }[]>(
+    `SELECT DISTINCT t.date FROM transactions t JOIN categories c ON c.id = t.category_id
+     WHERE c.kind = 'expense' AND t.recurring_id IS NULL AND t.date >= $1`,
+    [habit.start_date],
+  );
+  const computed = noSpendLogs(
+    spend.map((row) => row.date),
+    habit.start_date,
+    today,
+  ).map((log) => ({ ...log, habit_id: habit.id }));
+  return [...stored, ...computed];
 }
 
 export function listPauses(db: Db): Promise<StoredPause[]> {
@@ -105,8 +144,14 @@ export async function setLog(
   status: LogStatus | null,
   value: number | null,
   today: string,
-): Promise<"ok" | "past_rest"> {
+): Promise<"ok" | "past_rest" | "auto"> {
   if (status === "rest" && date < today) return "past_rest";
+  // HAB-10: never by hand. One user, so a read before the write is enough.
+  const [habit] = await db.select<{ auto_rule: string | null }[]>(
+    "SELECT auto_rule FROM habits WHERE id = $1",
+    [habitId],
+  );
+  if (habit?.auto_rule) return "auto";
   if (status === null) {
     await db.execute(
       "DELETE FROM habit_logs WHERE habit_id = $1 AND date = $2",
@@ -123,8 +168,9 @@ export async function setLog(
 }
 
 // CALC-06 for one habit ($1 = its id): it may come back when it is
-// established or fewer than 3 other active habits are building.
-const MAY_RETURN = `((SELECT phase FROM habits WHERE id = $1) = 'established' OR ${BUILDING_COUNT} < 3)`;
+// established, automatic (HAB-10) or fewer than 3 other active habits are building.
+const MAY_RETURN = `((SELECT phase = 'established' OR auto_rule IS NOT NULL FROM habits WHERE id = $1)
+  OR ${BUILDING_COUNT} < 3)`;
 
 /** HAB-02. The type never changes (PRD v0.7, C6): old values would mean nothing. */
 export async function updateHabit(
@@ -241,12 +287,14 @@ export async function restoreHabit(
 export async function syncPhases(db: Db, today: string): Promise<string[]> {
   const [habits, logs, pauses] = await Promise.all([
     listHabits(db),
-    listLogs(db),
+    listLogs(db, today),
     listPauses(db),
   ]);
   const changed: string[] = [];
   for (const habit of habits) {
-    if (habit.phase !== "building" || habit.archived_at) continue;
+    // HAB-10 never changes phase (plan F5: outside CALC-05).
+    if (habit.phase !== "building" || habit.archived_at || habit.auto_rule)
+      continue;
     const own = <T extends { habit_id: number }>(rows: T[]) =>
       rows.filter((row) => row.habit_id === habit.id);
     if (!reachesEstablished(habit, own(pauses), own(logs), today)) continue;

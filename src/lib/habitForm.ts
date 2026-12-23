@@ -39,7 +39,7 @@ export const emptyHabitForm: HabitFormValues = {
   minValue: "",
 };
 
-/** HAB-09: templates from PRD kap. 10 ("Den bez utrácení" comes with HAB-10). */
+/** HAB-09: templates from PRD kap. 10 ("Den bez utrácení" is HabitDialog's auto option, HAB-10). */
 export const HABIT_TEMPLATES: (HabitFormValues & { name: string })[] = [
   {
     ...emptyHabitForm,

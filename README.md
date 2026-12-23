@@ -16,11 +16,24 @@ It also answers one question every morning: how much can I spend today?
 
 ## Status
 
-Phase 4 (finance and goals, 0.4.0): recurring payments that fill in by themselves, saving, limit and no-spend goals with priorities, investment accounts, a daily spending limit that reserves goals and upcoming payments, and monthly charts. Phase 3 brought habits with a monthly matrix, streaks and the "never miss twice" rule. Phase 2 brought quick expense entry (Ctrl+N or the tray), transactions and budget bars. The Today screen comes next. The UI is Czech for now; English is planned after 1.0.
+1.0.0, feature complete for the original spec:
 
-![Finance screen with demo data](docs/screenshots/finance.png)
+- **Today**: three main tasks, one-click habit logging, how much you can spend today, your top goal. A first-run wizard sets it up.
+- **Habits**: monthly matrix, streaks with "never miss twice", at most three habits being built at once, monthly consistency, trend, top habits and identity votes. A "no-spend day" habit fills itself in from your expenses.
+- **Finance**: quick entry (Ctrl+N or the tray), category budgets, recurring payments, monthly charts.
+- **Goals**: saving, limit and no-spend goals with priorities, investment accounts.
+- **Review**: a short weekly review next to the week's habits and spending, offered every Sunday.
+- **System**: morning and evening check-ins, start on login, backup and restore, optional PIN lock.
 
-_Screenshot from made-up demo data (`npm run demo`)._
+The UI is Czech; English is planned.
+
+| Today                                    | Habits                                        |
+| ---------------------------------------- | --------------------------------------------- |
+| ![Today](docs/screenshots/today.png)     | ![Habits](docs/screenshots/habits.png)        |
+| **Finance**                              | **Weekly review**                             |
+| ![Finance](docs/screenshots/finance.png) | ![Weekly review](docs/screenshots/review.png) |
+
+_Screenshots from made-up demo data (`npm run demo`)._
 
 - Spec (Czech): [docs/PRD.md](docs/PRD.md)
 - Roadmap: phases 0.1.0 → 1.0.0 in chapter 10 of the spec, plans in [docs/plans](docs/plans)
@@ -39,6 +52,22 @@ npm run lint && npm test
 
 Development and real data never mix: the default config uses the identifier `io.github.vladc3.lifeos.dev` ("Life OS Dev"), and only `npm run build:release` builds `io.github.vladc3.lifeos` ("Life OS"). The database lives in the app config folder (`~/.config/<identifier>` on Linux, `%APPDATA%\<identifier>` on Windows).
 
+### Install
+
+Pushing a version tag builds a Windows installer, an AppImage and a `.deb` in GitHub Actions ([release.yml](.github/workflows/release.yml)). They appear under Releases once a version is published. On Arch, `npm run build:release` and running the binary works too. The installers are not signed, so Windows SmartScreen asks before the first start.
+
+A plain binary from `npm run build:release` shows Windows check-in notifications under a generic app name. The installer fixes that.
+
+### Backup and PIN
+
+- **Settings → Systém → Exportovat zálohu** saves everything as one `.db` file. It is not encrypted.
+- **Obnovit ze zálohy** checks the file first, then restarts the app with it. The replaced data stays next to the database as `life-os-before-restore-….db`.
+- The PIN is a screen lock on start, not encryption. Forgotten it? Quit the app and remove it from the database:
+
+  ```bash
+  sqlite3 ~/.config/io.github.vladc3.lifeos/life-os.db "DELETE FROM settings WHERE key = 'pin_hash'"
+  ```
+
 ### Linux / Hyprland notes
 
 - Blank window: run with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
@@ -46,6 +75,7 @@ Development and real data never mix: the default config uses the identifier `io.
 - "Start after login" writes `~/.config/autostart/<name>.desktop`. Hyprland only runs it when the session supports XDG autostart (for example via uwsm). Otherwise add `exec-once` with the binary path to your Hyprland config.
 - Closing the window hides Life OS to the tray; quit from the tray menu.
 - On Linux the tray menu opens on right click (two-finger tap on a touchpad). Left click does nothing, Tauri's tray can't receive it there.
+- Check-in notifications need a running notification daemon (Omarchy's shell or mako). With "Do not disturb" on, Omarchy closes them at once and a click can't open the app.
 - Date fields show dates in your system's format (WebKitGTK follows the OS locale, e.g. `10/26/2026` with `LANG=en_US`). The app stores and lists dates the same way either way.
 
 ## License

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { listCategories, updateCategory } from "./categories";
 import {
   createTransaction,
+  expensesBetween,
+  spentOn,
   deleteTransaction,
   listTransactions,
   monthExpenses,
@@ -119,6 +121,50 @@ describe("monthExpenses (FIN-04)", () => {
     expect(await monthExpenses(db, "2026-10")).toEqual({
       total: 0,
       byCategory: {},
+    });
+  });
+});
+
+describe("spentOn (CALC-12 evening: today's spending in total)", () => {
+  it("sums the day's expenses, recurring included, incomes left out", async () => {
+    const categories = await listCategories(db);
+    const expense = must(categories.find((c) => c.kind === "expense")).id;
+    const income = must(categories.find((c) => c.kind === "income")).id;
+    const add = (date: string, amount: number, category_id: number) =>
+      createTransaction(db, { date, amount, category_id, note: null });
+    await add("2026-11-12", 50000, expense);
+    await add("2026-11-12", 25900, expense);
+    await add("2026-11-12", 100000, income);
+    await add("2026-11-11", 9900, expense);
+    await db.execute(
+      "INSERT INTO recurring (name, amount, category_id, day_of_month, first_month) VALUES ('Nájem', 1000, $1, 12, '2026-11')",
+      [expense],
+    );
+    await db.execute(
+      "INSERT INTO transactions (date, amount, category_id, recurring_id) VALUES ('2026-11-12', 1000, $1, 1)",
+      [expense],
+    );
+    expect(await spentOn(db, "2026-11-12")).toBe(76900);
+    expect(await spentOn(db, "2026-11-13")).toBe(0);
+  });
+});
+
+describe("expensesBetween (REV-02: the week by category)", () => {
+  it("takes both ends, across a month, without incomes", async () => {
+    const categories = await listCategories(db);
+    const [food, out] = categories.filter((c) => c.kind === "expense");
+    const income = must(categories.find((c) => c.kind === "income"));
+    const add = (date: string, amount: number, category_id: number) =>
+      createTransaction(db, { date, amount, category_id, note: null });
+    await add("2026-10-25", 100, food.id); // Sunday before
+    await add("2026-10-26", 200, food.id);
+    await add("2026-11-01", 300, food.id);
+    await add("2026-10-31", 50, out.id);
+    await add("2026-10-31", 9999, income.id);
+    await add("2026-11-02", 100, food.id); // Monday after
+    expect(await expensesBetween(db, "2026-10-26", "2026-11-01")).toEqual({
+      total: 550,
+      byCategory: { [food.id]: 500, [out.id]: 50 },
     });
   });
 });

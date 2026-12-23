@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import {
   createHabit,
+  createNoSpendHabit,
   listHabits,
   listPauses,
   syncPhases,
@@ -28,6 +29,7 @@ export async function limitMessage(db: Db, today: string): Promise<string> {
     (h) =>
       h.phase === "building" &&
       !h.archived_at &&
+      !h.auto_rule &&
       !pauses.some((p) => p.habit_id === h.id && p.end_date === null),
   );
   const nearest = nearestToEstablish(building, today);
@@ -36,6 +38,12 @@ export async function limitMessage(db: Db, today: string): Promise<string> {
     ? t.limitNearest(nearest.name, nearest.gap, nearest.weeks)
     : t.limitConsistency(nearest.name);
 }
+
+const autoForm: HabitFormValues = {
+  ...emptyHabitForm,
+  name: "Den bez utrácení",
+  icon: "💸",
+};
 
 const formOf = (h: Habit): HabitFormValues => ({
   name: h.name,
@@ -66,6 +74,9 @@ export function HabitDialog(props: {
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // HAB-10: the automatic habit has only a name and an icon to set.
+  const [autoPicked, setAutoPicked] = useState(false);
+  const isAuto = habit ? habit.auto_rule !== null : autoPicked;
   // P5: a frequency change recalculates the past, so it is confirmed once.
   const [confirmFrequency, setConfirmFrequency] = useState(false);
 
@@ -75,6 +86,23 @@ export function HabitDialog(props: {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (saving) return;
+    if (isAuto && !habit) {
+      setSaving(true);
+      try {
+        const saved = await createNoSpendHabit(
+          props.db,
+          todayLocal(new Date()),
+        );
+        if (saved === "exists") {
+          setError(t.autoExists);
+          setSaving(false);
+        } else props.onSaved();
+      } catch {
+        setError(cs.saveError);
+        setSaving(false);
+      }
+      return;
+    }
     const result = validateHabitForm(values);
     if (!result.ok) {
       setError(t.errors[result.error]);
@@ -132,8 +160,10 @@ export function HabitDialog(props: {
             data-autofocus={habit ? undefined : true}
             defaultValue=""
             onChange={(e) => {
+              const auto = e.target.value === "auto";
               const template = HABIT_TEMPLATES[Number(e.target.value)];
-              setValues(template ?? emptyHabitForm);
+              setAutoPicked(auto);
+              setValues(auto ? autoForm : (template ?? emptyHabitForm));
               setError(null);
             }}
             className="field"
@@ -144,14 +174,18 @@ export function HabitDialog(props: {
                 {template.icon} {template.name}
               </option>
             ))}
+            <option value="auto">{t.autoTemplate}</option>
           </select>
         </label>
+
+        {isAuto && <p className="text-sm text-text-muted">{t.autoHint}</p>}
 
         <div className="flex gap-3">
           <label className="block w-20">
             <span className="label">{t.icon}</span>
             <input
               value={values.icon}
+              disabled={isAuto && !habit}
               onChange={(e) => set({ icon: e.target.value })}
               className="field"
             />
@@ -161,6 +195,7 @@ export function HabitDialog(props: {
             <input
               data-autofocus={habit ? true : undefined}
               value={values.name}
+              disabled={isAuto && !habit}
               maxLength={40}
               onChange={(e) => set({ name: e.target.value })}
               className="field"
@@ -168,129 +203,135 @@ export function HabitDialog(props: {
           </label>
         </div>
 
-        <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
-          <legend className="label mb-1">{t.type}</legend>
-          {(["check", "count", "duration"] as const).map((type) => (
-            <label key={type} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="habit-type"
-                checked={values.type === type}
-                disabled={habit !== null}
-                onChange={() => set({ type })}
-                className="accent-text"
-              />
-              {t.types[type]}
-            </label>
-          ))}
-          {habit && (
-            <span className="w-full text-sm text-text-muted">
-              {t.typeLocked}
-            </span>
-          )}
-        </fieldset>
-
-        {measured && (
-          <div className="flex gap-3">
-            <label className="block flex-1">
-              <span className="label">{t.target}</span>
-              <input
-                inputMode="numeric"
-                value={values.target}
-                onChange={(e) => set({ target: e.target.value })}
-                className="field"
-              />
-            </label>
-            <label className="block flex-1">
-              <span className="label">{t.unit}</span>
-              <input
-                value={values.unit}
-                onChange={(e) => set({ unit: e.target.value })}
-                className="field"
-              />
-            </label>
-            <label className="block flex-1">
-              <span className="label">{t.minValue}</span>
-              <input
-                inputMode="numeric"
-                value={values.minValue}
-                onChange={(e) => set({ minValue: e.target.value })}
-                className="field"
-              />
-            </label>
-          </div>
-        )}
-
-        <fieldset className="space-y-2">
-          <legend className="label mb-1">{t.frequency}</legend>
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            {(["daily", "days", "weekly_count"] as const).map((frequency) => (
-              <label key={frequency} className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="habit-frequency"
-                  checked={values.frequency === frequency}
-                  onChange={() => set({ frequency })}
-                  className="accent-text"
-                />
-                {t.frequencies[frequency]}
-              </label>
-            ))}
-          </div>
-          {values.frequency === "days" && (
-            <div className="flex flex-wrap gap-3">
-              {t.weekdays.map((day, bit) => (
-                <label key={day} className="flex items-center gap-1">
+        {!isAuto && (
+          <>
+            <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
+              <legend className="label mb-1">{t.type}</legend>
+              {(["check", "count", "duration"] as const).map((type) => (
+                <label key={type} className="flex items-center gap-2">
                   <input
-                    type="checkbox"
-                    checked={((values.daysMask >> bit) & 1) === 1}
-                    onChange={() =>
-                      set({ daysMask: values.daysMask ^ (1 << bit) })
-                    }
+                    type="radio"
+                    name="habit-type"
+                    checked={values.type === type}
+                    disabled={habit !== null}
+                    onChange={() => set({ type })}
                     className="accent-text"
                   />
-                  {day}
+                  {t.types[type]}
                 </label>
               ))}
-            </div>
-          )}
-          {values.frequency === "weekly_count" && (
-            <label className="block w-40">
-              <span className="label">{t.weeklyTarget}</span>
+              {habit && (
+                <span className="w-full text-sm text-text-muted">
+                  {t.typeLocked}
+                </span>
+              )}
+            </fieldset>
+
+            {measured && (
+              <div className="flex gap-3">
+                <label className="block flex-1">
+                  <span className="label">{t.target}</span>
+                  <input
+                    inputMode="numeric"
+                    value={values.target}
+                    onChange={(e) => set({ target: e.target.value })}
+                    className="field"
+                  />
+                </label>
+                <label className="block flex-1">
+                  <span className="label">{t.unit}</span>
+                  <input
+                    value={values.unit}
+                    onChange={(e) => set({ unit: e.target.value })}
+                    className="field"
+                  />
+                </label>
+                <label className="block flex-1">
+                  <span className="label">{t.minValue}</span>
+                  <input
+                    inputMode="numeric"
+                    value={values.minValue}
+                    onChange={(e) => set({ minValue: e.target.value })}
+                    className="field"
+                  />
+                </label>
+              </div>
+            )}
+
+            <fieldset className="space-y-2">
+              <legend className="label mb-1">{t.frequency}</legend>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {(["daily", "days", "weekly_count"] as const).map(
+                  (frequency) => (
+                    <label key={frequency} className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="habit-frequency"
+                        checked={values.frequency === frequency}
+                        onChange={() => set({ frequency })}
+                        className="accent-text"
+                      />
+                      {t.frequencies[frequency]}
+                    </label>
+                  ),
+                )}
+              </div>
+              {values.frequency === "days" && (
+                <div className="flex flex-wrap gap-3">
+                  {t.weekdays.map((day, bit) => (
+                    <label key={day} className="flex items-center gap-1">
+                      <input
+                        type="checkbox"
+                        checked={((values.daysMask >> bit) & 1) === 1}
+                        onChange={() =>
+                          set({ daysMask: values.daysMask ^ (1 << bit) })
+                        }
+                        className="accent-text"
+                      />
+                      {day}
+                    </label>
+                  ))}
+                </div>
+              )}
+              {values.frequency === "weekly_count" && (
+                <label className="block w-40">
+                  <span className="label">{t.weeklyTarget}</span>
+                  <input
+                    inputMode="numeric"
+                    value={values.weeklyTarget}
+                    onChange={(e) => set({ weeklyTarget: e.target.value })}
+                    className="field"
+                  />
+                </label>
+              )}
+            </fieldset>
+
+            <label className="block">
+              <span className="label">{t.minVersion}</span>
               <input
-                inputMode="numeric"
-                value={values.weeklyTarget}
-                onChange={(e) => set({ weeklyTarget: e.target.value })}
+                value={values.minVersion}
+                onChange={(e) => set({ minVersion: e.target.value })}
                 className="field"
               />
             </label>
-          )}
-        </fieldset>
-
-        <label className="block">
-          <span className="label">{t.minVersion}</span>
-          <input
-            value={values.minVersion}
-            onChange={(e) => set({ minVersion: e.target.value })}
-            className="field"
-          />
-        </label>
-        <label className="block">
-          <span className="label">{t.identity}</span>
-          <input
-            value={values.identity}
-            onChange={(e) => set({ identity: e.target.value })}
-            className="field"
-          />
-        </label>
-        <label className="block">
-          <span className="label">{t.anchor}</span>
-          <input
-            value={values.anchor}
-            onChange={(e) => set({ anchor: e.target.value })}
-            className="field"
-          />
-        </label>
+            <label className="block">
+              <span className="label">{t.identity}</span>
+              <input
+                value={values.identity}
+                onChange={(e) => set({ identity: e.target.value })}
+                className="field"
+              />
+            </label>
+            <label className="block">
+              <span className="label">{t.anchor}</span>
+              <input
+                value={values.anchor}
+                onChange={(e) => set({ anchor: e.target.value })}
+                className="field"
+              />
+            </label>
+          </>
+        )}
 
         {confirmFrequency && (
           <p role="alert" className="text-warning">

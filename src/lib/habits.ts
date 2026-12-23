@@ -25,7 +25,7 @@ export interface HabitLog {
   value: number | null;
 }
 
-const isSuccess = (status: DayStatus) =>
+export const isSuccess = (status: DayStatus) =>
   status === "done" || status === "minimum";
 
 function isPaused(pauses: Pause[], date: string): boolean {
@@ -130,7 +130,7 @@ const judgeDay = (status: DayStatus): Judged =>
  * week, the week of the start and a week with a pause count only when done
  * (PRD v0.7, P6): otherwise they are skipped, not missed.
  */
-function weekResults(
+export function weekResults(
   habit: HabitRule,
   pauses: Pause[],
   logs: HabitLog[],
@@ -230,21 +230,24 @@ export function statusForValue(
   return min !== null && value >= min ? "minimum" : "missed";
 }
 
+export interface Units {
+  done: number;
+  planned: number;
+}
+
 /**
- * CALC-04: successful scheduled days ÷ scheduled days in the window, up to
- * yesterday (today only once it is a success), rest days left out, rounded
- * to whole %. null when there is no such day ("–").
+ * CALC-04: successful scheduled days and scheduled days in the window, up to
+ * yesterday (today only once it is a success), rest days left out.
  */
-export function consistency(
+export function dayUnits(
   habit: HabitRule,
   pauses: Pause[],
   logs: HabitLog[],
   from: string,
   to: string,
   today: string,
-): number | null {
-  let scheduled = 0;
-  let successes = 0;
+): Units {
+  const units = { done: 0, planned: 0 };
   for (const [date, status] of dayStatuses(
     habit,
     pauses,
@@ -255,10 +258,18 @@ export function consistency(
   )) {
     if (date > today || status === "rest" || status === "unscheduled") continue;
     if (date === today && !isSuccess(status)) continue;
-    scheduled++;
-    if (isSuccess(status)) successes++;
+    units.planned++;
+    if (isSuccess(status)) units.done++;
   }
-  return scheduled === 0 ? null : Math.round((successes / scheduled) * 100);
+  return units;
+}
+
+/** CALC-04 in whole %, null when there is no such day ("–"). */
+export function consistency(
+  ...args: Parameters<typeof dayUnits>
+): number | null {
+  const { done, planned } = dayUnits(...args);
+  return planned === 0 ? null : Math.round((done / planned) * 100);
 }
 
 const ESTABLISH_DAYS = 66;
@@ -327,4 +338,72 @@ export function nearestToEstablish(
     if (!nearest || inDays(candidate) < inDays(nearest)) nearest = candidate;
   }
   return nearest;
+}
+
+/**
+ * HAB-10, CALC-10 (plan F5, F3): the automatic habit's logs, computed from
+ * transactions and never stored. A past day without a manual expense is done;
+ * a past day with one has no log, which dayStatuses already reads as missed.
+ * Today stays pending. `spendDates` leave out recurring payments and incomes.
+ */
+export function noSpendLogs(
+  spendDates: string[],
+  startDate: string,
+  today: string,
+): HabitLog[] {
+  const spent = new Set(spendDates);
+  const result: HabitLog[] = [];
+  for (let date = startDate; date < today; date = addDays(date, 1))
+    if (!spent.has(date)) result.push({ date, status: "done", value: null });
+  return result;
+}
+
+/** What a cell click needs to know about its habit. */
+export interface ClickableHabit extends HabitRule {
+  type: string; // "check" | "count" | "duration"
+  target_value: number | null;
+  min_value: number | null;
+  min_version: string | null;
+}
+
+/**
+ * HAB-03 matrix and DNE-02 Dnes: the next log of one cell. Count/duration
+ * store the target for done and the minimum for minimum (PRD v0.7). On Dnes
+ * rest is skipped: it is set only in the matrix (plan F5, E7).
+ */
+export function cellClick(
+  habit: ClickableHabit,
+  current: LogStatus | null,
+  date: string,
+  today: string,
+  onToday = false,
+): { status: LogStatus | null; value: number | null } {
+  const when = date < today ? "past" : date === today ? "today" : "future";
+  const hasMinimum =
+    habit.type === "check"
+      ? habit.min_version !== null
+      : habit.min_value !== null;
+  let status = nextCellStatus(
+    current,
+    when,
+    hasMinimum,
+    habit.frequency === "weekly_count",
+  );
+  if (onToday && status === "rest") status = null;
+  const value =
+    status === "done"
+      ? habit.target_value
+      : status === "minimum"
+        ? habit.min_value
+        : null;
+  return { status, value };
+}
+
+/** DNE-02: successes (done or minimum) in today's week, Monday to Sunday. */
+export function weekSuccesses(logs: HabitLog[], today: string): number {
+  const monday = weekStart(today);
+  const sunday = addDays(monday, 6);
+  return logs.filter(
+    (l) => l.date >= monday && l.date <= sunday && isSuccess(l.status),
+  ).length;
 }

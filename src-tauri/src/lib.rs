@@ -1,11 +1,20 @@
+mod backup;
 mod migrations;
+mod pin;
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 use tauri::{
     AppHandle, Emitter, Manager, State, WindowEvent,
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
 };
+use tauri_plugin_notification::NotificationExt;
+
+/// HAB-07 (plan F5, E1): how often the frontend checks whether a check-in is due.
+/// The tick comes from Rust, because JS timers may be slowed in a hidden webview (Q7).
+/// The 2-minute window (R3) needs a tick at least every minute.
+const CHECKIN_TICK: Duration = Duration::from_secs(30);
 
 /// SYS-01 "Nový výdaj" (plan F2, E8). The click is stored, not only emitted:
 /// right after start the frontend may not listen yet and an event would be lost.
@@ -28,6 +37,60 @@ fn take_new_expense(requested: State<NewExpenseRequested>) -> bool {
     requested.take()
 }
 
+/// NFR-06. Async: Argon2 is slow on purpose and must not freeze the window.
+#[tauri::command(async)]
+fn hash_pin(pin: String) -> Result<String, String> {
+    pin::hash(&pin)
+}
+
+#[tauri::command(async)]
+fn verify_pin(pin: String, hash: String) -> bool {
+    pin::verify(&pin, &hash)
+}
+
+/// NFR-05: on success the app restarts with the backup, so only a refusal returns.
+#[tauri::command]
+async fn restore_backup(app: AppHandle, path: String) -> Result<(), &'static str> {
+    let dir = app
+        .path()
+        .app_config_dir()
+        .map_err(|_| backup::Refusal::Failed.code())?;
+    backup::prepare(&dir, path.as_ref(), migrations::migrations())
+        .await
+        .map_err(|refusal| refusal.code())?;
+    app.request_restart();
+    Ok(())
+}
+
+/// NFR-05: the last restore did not happen, the user must know. Read, not taken:
+/// StrictMode asks twice.
+#[derive(Default)]
+struct RestoreFailed(AtomicBool);
+
+#[tauri::command]
+fn restore_failed(failed: State<RestoreFailed>) -> bool {
+    failed.0.load(Ordering::SeqCst)
+}
+
+/// Swaps a prepared backup in. A plugin, because plugins start before any
+/// window exists, so nothing can have the DB open yet.
+fn restore_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("restore")
+        .setup(|app, _| {
+            let dir = app.path().app_config_dir()?;
+            if let Err(error) = backup::apply_pending(&dir) {
+                // The old DB is back in place; the frontend tells the user.
+                eprintln!("restore failed: {error}");
+                app.state::<RestoreFailed>().0.store(true, Ordering::SeqCst);
+                if !dir.join("life-os.db").exists() {
+                    return Err(error.into());
+                }
+            }
+            Ok(())
+        })
+        .build()
+}
+
 /// Relative to the app config dir, which differs between dev and release
 /// identifiers, so dev never touches real data (PUB-03).
 const DB_URL: &str = "sqlite:life-os.db";
@@ -48,14 +111,24 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             show_main_window(app)
         }))
+        .manage(RestoreFailed::default())
+        .plugin(restore_plugin()) // after single-instance: only one process may swap
         .plugin(
             tauri_plugin_sql::Builder::default()
                 .add_migrations(DB_URL, migrations::migrations())
                 .build(),
         )
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(NewExpenseRequested::default())
-        .invoke_handler(tauri::generate_handler![take_new_expense])
+        .invoke_handler(tauri::generate_handler![
+            take_new_expense,
+            hash_pin,
+            verify_pin,
+            restore_backup,
+            restore_failed
+        ])
         .setup(|app| {
             // The only UI strings outside src/i18n/cs.ts: the tray menu is native
             // (Rust). Exception from NFR-09 until English is added (PRD v0.6, B4).
@@ -84,6 +157,23 @@ pub fn run() {
                     _ => {}
                 })
                 .build(app)?;
+
+            // HAB-07: a click on a check-in opens Dnes. Registered before any
+            // notification is shown, otherwise its click would not be reported.
+            let handle = app.handle().clone();
+            app.notification().on_action(move |action| {
+                if action.action_id() == "tap" {
+                    show_main_window(&handle);
+                    let _ = handle.emit("open-today", ());
+                }
+            })?;
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                loop {
+                    std::thread::sleep(CHECKIN_TICK);
+                    let _ = handle.emit("checkin-tick", ());
+                }
+            });
             Ok(())
         })
         .on_window_event(|window, event| {

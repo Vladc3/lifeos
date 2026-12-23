@@ -175,6 +175,16 @@ describe("categories used by recurring payments (plan F4, E8)", () => {
     ).toBe("ok");
   });
 
+  it("G9: cannot archive it while a payment is active, then it can", async () => {
+    const { id } = await byName("Jídlo");
+    await createRecurring(db, payment(id), "2026-11-01");
+    expect(await archiveCategory(db, id, "2026-11-02")).toBe("archive_locked");
+    expect((await byName("Jídlo")).archived_at).toBeNull();
+    await archiveRecurring(db, 1, "2026-11-02");
+    expect(await archiveCategory(db, id, "2026-11-02")).toBe("ok");
+    expect((await byName("Jídlo")).archived_at).toBe("2026-11-02");
+  });
+
   it("an archived payment does not lock the kind", async () => {
     const category = await byName("Jídlo");
     await createRecurring(db, payment(category.id), "2026-11-01");
@@ -206,6 +216,14 @@ describe("categories used by goals (plan F4, E8)", () => {
     expect(await deleteCategory(db, id)).toBe("in_use");
     await archiveGoal(db, 1, "2026-11-01");
     expect(await deleteCategory(db, id)).toBe("in_use");
+  });
+
+  it("G9: cannot archive a category of an active limit goal", async () => {
+    const { id } = await byName("Jídlo");
+    await createGoal(db, limitGoal(id));
+    expect(await archiveCategory(db, id, "2026-11-01")).toBe("archive_locked");
+    await archiveGoal(db, 1, "2026-11-01");
+    expect(await archiveCategory(db, id, "2026-11-01")).toBe("ok");
   });
 
   it("locks the kind only while an active goal uses the category", async () => {

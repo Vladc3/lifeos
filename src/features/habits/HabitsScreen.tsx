@@ -32,13 +32,15 @@ import {
 import {
   dayStatuses,
   habitStreak,
+  cellClick,
   isLoggable,
-  nextCellStatus,
   statusForValue,
   type DayStatus,
 } from "../../lib/habits";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 import { limitMessage } from "./HabitDialog";
+import { habitRows } from "./habitRows";
+import { HabitStats } from "./HabitStats";
 
 const t = cs.habits;
 
@@ -91,7 +93,7 @@ export function HabitsScreen(props: {
       const names = await syncPhases(db, todayLocal(new Date()));
       const [habits, logs, pauses] = await Promise.all([
         listHabits(db),
-        listLogs(db),
+        listLogs(db, todayLocal(new Date())),
         listPauses(db),
       ]);
       // Before the current check: the phase is stored only once, so a cancelled
@@ -105,23 +107,35 @@ export function HabitsScreen(props: {
     };
   }, [db, dataVersion, version]);
 
+  // In a narrow window the end of the month is behind the edge: start at today.
+  const shown = data !== null;
+  useEffect(() => {
+    const day = grid.current?.querySelector<HTMLElement>("th[data-today]");
+    const box = grid.current?.parentElement;
+    if (day && box) box.scrollLeft = day.offsetLeft - box.clientWidth / 2;
+  }, [shown, month]);
+
   const first = `${month}-01`;
   const last = addDays(`${shiftMonth(month, 1)}-01`, -1);
   const days: string[] = [];
   for (let d = first; d <= last; d = addDays(d, 1)) days.push(d);
 
-  const habits = data?.habits.filter((h) => !h.archived_at) ?? [];
-  const rows = habits.map((habit) => {
-    const pauses = data?.pauses.filter((p) => p.habit_id === habit.id) ?? [];
-    const logs = data?.logs.filter((l) => l.habit_id === habit.id) ?? [];
-    return {
-      habit,
-      pauses,
-      logs,
-      statuses: dayStatuses(habit, pauses, logs, first, last, today),
-      ...habitStreak(habit, pauses, logs, today),
-    };
-  });
+  // With archived ones: archiving must not improve past months (plan F6, G2).
+  const all = habitRows(data);
+  const rows = all
+    .filter((row) => !row.habit.archived_at)
+    .map((row) => ({
+      ...row,
+      statuses: dayStatuses(
+        row.habit,
+        row.pauses,
+        row.logs,
+        first,
+        last,
+        today,
+      ),
+      ...habitStreak(row.habit, row.pauses, row.logs, today),
+    }));
 
   type Row = (typeof rows)[number];
 
@@ -145,6 +159,7 @@ export function HabitsScreen(props: {
   function openValue(row: Row, date: string) {
     if (
       row.habit.type === "check" ||
+      row.habit.auto_rule ||
       !isLoggable(row.habit, row.pauses, date, todayLocal(new Date()))
     )
       return;
@@ -172,26 +187,10 @@ export function HabitsScreen(props: {
     // "Today" at the moment of the click, not of the render (council F3).
     const now = todayLocal(new Date());
     const { habit } = row;
-    if (!isLoggable(habit, row.pauses, date, now)) return;
+    // HAB-10: computed from expenses, never by hand.
+    if (habit.auto_rule || !isLoggable(habit, row.pauses, date, now)) return;
     const current = row.logs.find((l) => l.date === date)?.status ?? null;
-    const when = date < now ? "past" : date === now ? "today" : "future";
-    const hasMinimum =
-      habit.type === "check"
-        ? habit.min_version !== null
-        : habit.min_value !== null;
-    const next = nextCellStatus(
-      current,
-      when,
-      hasMinimum,
-      habit.frequency === "weekly_count",
-    );
-    // Count/duration: done stores the target, minimum the minimum (PRD v0.7).
-    const value =
-      next === "done"
-        ? habit.target_value
-        : next === "minimum"
-          ? habit.min_value
-          : null;
+    const { status: next, value } = cellClick(habit, current, date, now);
     setNotice(null);
     try {
       const result = await setLog(db, habit.id, date, next, value, now);
@@ -267,11 +266,13 @@ export function HabitsScreen(props: {
         </p>
       )}
 
-      {data && habits.length === 0 && (
+      {data && rows.length === 0 && (
         <p className="text-text-muted">{t.empty}</p>
       )}
 
-      {habits.length > 0 && (
+      {all.length > 0 && <HabitStats rows={all} month={month} today={today} />}
+
+      {rows.length > 0 && (
         <div className="overflow-x-auto">
           <table
             ref={grid}
@@ -281,11 +282,12 @@ export function HabitsScreen(props: {
           >
             <thead>
               <tr>
-                <th />
+                <th className="sticky left-0 bg-bg" />
                 {days.map((day) => (
                   <th
                     key={day}
                     scope="col"
+                    data-today={day === today ? "" : undefined}
                     className={`w-7 text-xs font-normal ${day === today ? "text-text" : "text-text-muted"}`}
                   >
                     {Number(day.slice(8))}
@@ -315,6 +317,7 @@ export function HabitsScreen(props: {
                         <span className="text-success"> · {t.established}</span>
                       )}
                       {isPaused(row) && <span> · {t.paused}</span>}
+                      {row.habit.auto_rule && <span> · {t.auto}</span>}
                     </span>
                     <span className="flex gap-2 text-sm">
                       <button
@@ -383,7 +386,8 @@ export function HabitsScreen(props: {
                             formatDate(day),
                             t.status[status],
                           )}
-                          className={`size-7 rounded text-sm ${look.className} ${day === today ? "ring-1 ring-text-muted" : ""}`}
+                          aria-disabled={row.habit.auto_rule ? true : undefined}
+                          className={`size-7 rounded text-sm ${look.className} ${day === today ? "ring-1 ring-text-muted" : ""} ${row.habit.auto_rule ? "cursor-default" : ""}`}
                         >
                           {look.symbol}
                         </button>

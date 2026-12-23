@@ -44,7 +44,13 @@ interface Data {
   limit: DailyLimitData | null | undefined; // null = no budget, undefined = failed
 }
 
-function ProgressRing({ percent, over }: { percent: number; over: boolean }) {
+export function ProgressRing({
+  percent,
+  over,
+}: {
+  percent: number;
+  over: boolean;
+}) {
   const radius = 20;
   const circumference = 2 * Math.PI * radius;
   return (
@@ -79,7 +85,11 @@ function ProgressRing({ percent, over }: { percent: number; over: boolean }) {
 }
 
 /** What a card shows, by goal type (CALC-08, CALC-09, CALC-10). */
-function goalView(goal: Goal, data: Data, today: string) {
+export function goalView(
+  goal: Goal,
+  data: { spending: GoalSpending; last: GoalSpending },
+  today: string,
+) {
   const month = monthOf(today);
   const lastMonth = shiftMonth(month, -1);
   const target = goal.target_amount ?? 0;
@@ -269,7 +279,8 @@ export function GoalsScreen(props: {
           </button>
         </span>
         <ProgressRing percent={view.percent} over={view.over} />
-        <div className="min-w-0 flex-1">
+        {/* basis: when the buttons don't fit beside a readable text, they wrap */}
+        <div className="min-w-0 flex-1 basis-64">
           <p className="font-semibold">
             {goal.icon} {goal.name}
           </p>

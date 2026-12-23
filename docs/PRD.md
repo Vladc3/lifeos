@@ -1,6 +1,6 @@
 # Life OS – PRD
 
-Verze 0.8 · 2026-10-31 · vlastník: Vova
+Verze 1.0 · 2026-12-23 · vlastník: Vova
 
 ## 1. Přehled
 
@@ -58,7 +58,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 
 | ID | Požadavek | Akceptační kritérium |
 | --- | --- | --- |
-| ONB-01 | Při prázdné DB se spustí průvodce ve 3 krocích: rozpočet → návyky → první cíl | Po dokončení nebo přeskočení se už nezobrazí |
+| ONB-01 | Při prázdné DB se spustí průvodce ve 3 krocích: rozpočet → návyky → první cíl, pak závěr ONB-05 | Po dokončení nebo přeskočení se už nezobrazí. Prázdná DB = chybí `onboarding_done` a nejsou transakce, opakované platby, návyky, cíle, investice, `monthly_budget` ani limit kategorie (výchozí kategorie se nepočítají). Jinak se `onboarding_done` tiše nastaví. Rozdělaný průvodce (`onboarding_started`) se při dalším spuštění ukáže znovu |
 | ONB-02 | Krok rozpočet: celkový měsíční rozpočet (kolik můžu za měsíc utratit) a volitelně limity jednotlivých výdajových kategorií (kap. 10) | Celkový rozpočet jde přeskočit. Limit kategorie 0 = kategorie bez limitu |
 | ONB-03 | Krok návyky: výběr z šablon nebo vlastní, max 3 | 4. výběr nejde označit, zobrazí se důvod (CALC-06) |
 | ONB-04 | Krok cíl: volitelně první finanční cíl | Jde přeskočit |
@@ -68,11 +68,11 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 
 | ID | Požadavek | Akceptační kritérium |
 | --- | --- | --- |
-| DNE-01 | 3 hlavní úkoly dne: přidat, odškrtnout, smazat | Max 3 úkoly na den. Nehotové úkoly z včerejška se nabídnou k přesunu na dnes jedním klikem |
-| DNE-02 | Dnešní naplánované návyky s rychlým zápisem | Jeden klik = splnil, druhá akce = minimum. Změna se hned promítne do matice |
+| DNE-01 | 3 hlavní úkoly dne: přidat, odškrtnout, smazat | Max 3 úkoly na den. Nehotové úkoly z včerejška se nabídnou k přesunu na dnes jedním klikem: přesunou se v pořadí, kolik se vejde do 3, zbytek zůstane ve včerejšku |
+| DNE-02 | Dnešní naplánované návyky s rychlým zápisem | Jeden klik = splnil, druhá akce = minimum (když ho návyk má), další = prázdné. Volno jen v matici. Zobrazí se návyky, které jde dnes zapsat, i „X× týdně“ s počtem úspěchů v týdnu. Automatický návyk HAB-10 ne. Změna se hned promítne do matice |
 | DNE-03 | Karta „Dnes můžeš utratit“ | Hodnota podle CALC-07. Pod 0 červeně. Když celkový rozpočet není nastavený, karta místo čísla nabídne „Nastav rozpočet“ |
 | DNE-04 | Varování „Nikdy dvakrát“ | Zobrazí se pro každý návyk ve stavu v ohrožení (CALC-03) |
-| DNE-05 | Nejdůležitější finanční cíl | Cíl s nejvyšší prioritou, progress v % a měsíční příspěvek (CALC-08) |
+| DNE-05 | Nejdůležitější finanční cíl | První cíl podle priority, který není pozastavený ani splněný, jakéhokoli typu. Progress jako na Cílech, měsíční příspěvek (CALC-08) u spořicího. Bez cíle karta nabídne „Přidat cíl“ |
 | DNE-06 | Tlačítko rychlého zápisu výdaje | Otevře FIN-01 |
 
 ## 4. Návyky a týdenní review
@@ -85,7 +85,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | HAB-04 | Série (streak) u každého návyku | Podle CALC-02 a CALC-03. Stav „v ohrožení“ je vizuálně odlišený |
 | HAB-05 | Limit 3 návyků ve fázi budování | Podle CALC-06. Při pokusu o 4. se zobrazí důvod a nejmenší počet dní, který nejbližšímu návyku zbývá do zaběhnutí (66 − stáří návyku ve dnech). Když nejbližší návyk má ≥ 66 dní, ale konzistenci pod 80 %, místo čísla text o chybějící konzistenci; u `weekly_count` v týdnech do 9 |
 | HAB-06 | Fáze návyku: budování → zaběhnutý | Podle CALC-05. Přechod se uživateli oznámí |
-| HAB-07 | Ranní a večerní check-in: systémová notifikace ve 2 nastavených časech (výchozí 7:30 a 21:00) | Obsah podle CALC-12. Každý check-in jde v Nastavení vypnout. Klik na notifikaci otevře Dnes. Max 1 ranní a 1 večerní za den. Když app v daný čas neběžela, check-in se dodatečně neposílá. Funguje na Windows i Linuxu |
+| HAB-07 | Ranní a večerní check-in: systémová notifikace ve 2 nastavených časech (výchozí 7:30 a 21:00) | Obsah podle CALC-12. Každý check-in jde v Nastavení vypnout. Klik na notifikaci otevře Dnes. Max 1 ranní a 1 večerní za den. Když app v daný čas neběžela, check-in se dodatečně neposílá: posílá se jen v okně [čas, čas + 2 min). Nechodí před dokončením průvodce. Funguje na Windows i Linuxu |
 | HAB-08 | Statistiky | Konzistence měsíce v % (CALC-04), trend konzistence po dnech, top 5 návyků, hlasy pro identitu (počet úspěšných dní na identitu za měsíc) |
 | HAB-09 | Šablony návyků | Při vytváření jde vybrat šablonu z kap. 10 a upravit ji |
 | HAB-10 | Automatický návyk „Den bez utrácení“ | Stav se počítá z transakcí podle CALC-10 a ručně nejde změnit |
@@ -106,7 +106,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-07 | Vklady do spořicího cíle | Vklad není výdaj, datum nejde v budoucnu, vklad jde smazat. Snižuje zbývající příspěvek měsíce (CALC-08). Splnění se počítá ze všech vkladů včetně tohoto měsíce a nastane hned po dosažení cílové částky. Smazání vkladu nebo zvýšení cílové částky ho může zrušit |
 | FIN-08 | Priorita cílů | Řazení přetažením i tlačítky. Volné peníze = B − S − rezervace investic − `U` − vklady cílů tento měsíc (CALC-07). Cíle podle priority: když se zbylý příspěvek nevejde, cíl se označí a přeskočí, další menší se může vejít. Pozastavené cíle a cíle bez zbylého příspěvku se neoznačují. Bez rozpočtu se neoznačuje nic |
 | FIN-09 | Měsíční přehled | Graf příjmů a výdajů po dnech, rozdělení výdajů podle kategorií, součty měsíce |
-| FIN-10 | Denní limit | Výpočet podle CALC-07, zobrazení ve Finance, od fáze 5 v DNE-03 |
+| FIN-10 | Denní limit | Výpočet podle CALC-07, zobrazení na Dnes (DNE-03) |
 | FIN-11 | Grafický přehled financí | Na obrazovce Cíle: útrata měsíce proti rozpočtu, spořicí cíle a jejich plnění, součet hodnoty investic a vklady měsíce |
 | FIN-12 | Investice | Účet: název, ikona, aktuální hodnota, měsíční vklad. Přidat, upravit, archivovat. Vklad není výdaj, zvýší hodnotu a jde smazat. Hodnotu jde přepsat, dosavadní vklady pak v ní jsou a jejich smazání ji nezmění |
 
@@ -119,10 +119,10 @@ Všechny výpočty jsou čisté funkce v `src/lib`, každé pravidlo má vlastn�
 - **CALC-01 Naplánovaný den.** `daily` = každý den. `days` = den, jehož den v týdnu je v `days_mask`. `weekly_count` = vyhodnocuje se po týdnech (viz níže). Dny před `start_date` (lokální datum založení) a dny v pozastavení nejsou naplánované.
 - **CALC-02 Úspěch a série.** Úspěch = stav `done` nebo `minimum`. U typu počet/čas je `done`, když `value ≥ target_value`, a `minimum`, když `min_value ≤ value < target_value`. Menší hodnota (nebo chybějící `min_value`) není úspěch. Série = počet úspěšných naplánovaných dní v řadě, končící dnes (pokud je dnes úspěch), jinak včera. Stav `rest` sérii nepřeruší ani nezvýší. `rest` jde nastavit jen dopředu, tj. pro dnešek nebo budoucí naplánovaný den. Minulý den na `rest` změnit nejde (vynechání nejde zpětně omluvit). Naplánovaný den v minulosti bez záznamu = `missed`. Dnešek bez záznamu = `pending` a nepočítá se.
 - **CALC-03 Nikdy dvakrát.** Jeden `missed` sérii nepřeruší, jen ji nezvýší a návyk je ve stavu `at_risk`, dokud nepřijde další úspěch. Dva naplánované dny `missed` za sebou (nepočítají se `rest` a nenaplánované dny mezi nimi) = série 0. Příklad: ✓ ✓ ✗ ✓ = série 3, ✓ ✓ ✗ ✗ = série 0. `at_risk` platí jen při sérii větší než 0.
-- **CALC-04 Konzistence.** Úspěšné naplánované dny ÷ naplánované dny v období do včerejška včetně (dnes jen když už je úspěch) × 100, zaokrouhleno na celá %. Dny `rest` se nepočítají do jmenovatele. 0 naplánovaných dní = „–“.
+- **CALC-04 Konzistence.** Úspěšné naplánované dny ÷ naplánované dny v období do včerejška včetně (dnes jen když už je úspěch) × 100, zaokrouhleno na celá %. Dny `rest` se nepočítají do jmenovatele. 0 naplánovaných dní = „–“. „X× týdně“ se počítá po týdnech: naplánováno = cíl týdne, splněno = úspěchy nejvýš do cíle. Týden patří do období, ve kterém končí. Běžící nebo neúplný týden se počítá, jen když je splněný. V trendu po dnech tyto návyky nejsou.
 - **weekly\_count.** Týden je úspěšný, když má ≥ `weekly_target` úspěchů. Série a CALC-03 se počítají v týdnech, probíhající týden je `pending`. Konzistence týdne = min(úspěchy, cíl) ÷ cíl. Neúplný týden (týden založení, týden s pauzou) se počítá jen, když je splněný; nesplněný není `missed`.
 - **CALC-05 Fáze.** Návyk je `building`, dokud neplatí zároveň: od `start_date` uplynulo ≥ 66 dní a konzistence za posledních 66 dní je ≥ 80 %. Pak je `established`. U `weekly_count` místo toho: od `start_date` uplynulo ≥ 9 celých ISO týdnů a průměrná konzistence týdne za posledních 9 celých týdnů je ≥ 80 %. Přechod je jednosměrný, proto se uloží do `habits.phase` ve chvíli, kdy podmínka poprvé platí.
-- **CALC-06 Limit budování.** Aktivních (ne pozastavených, ne archivovaných) návyků ve fázi `building` může být max 3. Vytvoření, obnovení nebo zrušení pozastavení 4. je zablokované. Automatický návyk HAB-10 se do limitu nepočítá.
+- **CALC-06 Limit budování.** Aktivních (ne pozastavených, ne archivovaných) návyků ve fázi `building` může být max 3. Vytvoření, obnovení nebo zrušení pozastavení 4. je zablokované. Automatický návyk HAB-10 se do limitu nepočítá a jde vždy obnovit i zrušit jeho pozastavení.
 
 **Finance** (všechny částky v haléřích)
 
@@ -134,7 +134,7 @@ Všechny výpočty jsou čisté funkce v `src/lib`, každé pravidlo má vlastn�
 
 **Systém**
 
-- **CALC-12 Obsah check-inu.** Vstup: dnešek, druh (ranní / večerní), data. Výstup: titulek a text notifikace. Ranní: počet dnešních naplánovaných návyků a hodnota „Dnes můžeš utratit“ (CALC-07, bez nastaveného rozpočtu se vynechá). Večerní: názvy dnešních naplánovaných návyků bez záznamu a dnešní útrata celkem. V neděli bez vyplněného review navíc výzva k review. Když jsou všechny návyky zapsané, večerní text jen shrne den. Funkce je čistá v `src/lib`, časovač a odeslání notifikace jsou mimo ni.
+- **CALC-12 Obsah check-inu.** Vstup: dnešek, druh (ranní / večerní), data. Výstup: titulek a text notifikace. Ranní: počet dnešních naplánovaných návyků a hodnota „Dnes můžeš utratit“ (CALC-07, bez nastaveného rozpočtu se vynechá). Večerní: názvy dnešních naplánovaných návyků bez záznamu a dnešní útrata celkem. V neděli bez vyplněného review navíc výzva k review (REV-01). Zamčená app (NFR-06) pošle jen výzvu k odemčení, bez údajů. Když jsou všechny návyky zapsané, večerní text jen shrne den. Automatický návyk HAB-10 se do počtu ani do seznamu nepočítá (nejde zapsat). Funkce je čistá v `src/lib`, časovač a odeslání notifikace jsou mimo ni.
 
 ## 7. Datový model
 
@@ -145,7 +145,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | habits | name, start\_date, icon, identity, type (`check` / `count` / `duration`), target\_value, unit, frequency (`daily` / `days` / `weekly_count`), days\_mask, weekly\_target, anchor, min\_version, min\_value, auto\_rule (`null` / `no_spend`, od fáze 5), phase (`building` / `established`), archived\_at | days\_mask = bitová maska Po–Ne. phase se mění jen podle CALC-05 |
 | habit\_pauses | habit\_id, start\_date, end\_date | Pro CALC-01, end\_date null = stále pozastaveno |
 | habit\_logs | habit\_id, date, value, status (`done` / `minimum` / `missed` / `rest`), note | UNIQUE(habit\_id, date). Automatický návyk sem nezapisuje (CALC-10) |
-| daily\_tasks | date, title, done, position | Max 3 na date |
+| daily\_tasks | date, title (1–80 znaků), done, position (1–3) | UNIQUE(date, position) = max 3 na date přímo v DB |
 | weekly\_reviews | week\_start, went\_well, went\_badly, change\_next | UNIQUE(week\_start) |
 | categories | name, icon, color, kind (`expense` / `income`), monthly\_budget, archived\_at | monthly\_budget 0 = bez limitu, u `income` vždy 0 |
 | transactions | date, amount, category\_id, note, recurring\_id (od fáze 4, FIN-05) | amount > 0. Typ (příjem / výdaj) se neukládá, je to `kind` kategorie (JOIN) |
@@ -155,7 +155,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | goal\_deposits | goal\_id, date, amount | Jen pro `saving` |
 | investments | name, icon, base\_value, base\_deposit\_id, monthly\_deposit, archived\_at | Hodnota = base\_value + vklady s id > base\_deposit\_id |
 | investment\_deposits | investment\_id, date, amount | Id se nepoužije znovu (AUTOINCREMENT) |
-| settings | key, value | onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, prázdné = vypnuto) a další |
+| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání) a další |
 
 ## 8. UI a design
 
@@ -165,7 +165,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | --- | --- |
 | Dnes | DNE-01 až DNE-06 v mřížce karet |
 | Návyky | Měsíční matice (HAB-03), nahoře konzistence měsíce v kroužku a trend, vpravo top návyky. Tlačítko „Přidat návyk“ |
-| Finance | Denní limit (FIN-10, do fáze 5), rozpočet po kategoriích (FIN-04), měsíční přehled (FIN-09), seznam transakcí (FIN-02) |
+| Finance | Rozpočet po kategoriích (FIN-04), měsíční přehled (FIN-09), seznam transakcí (FIN-02) |
 | Cíle | Přehled financí (FIN-11), karty cílů seřazené podle priority, progress kruh, příspěvek měsíce, tlačítko vkladu, investice (FIN-12) |
 | Review | Aktuální týdenní review + historie |
 | Nastavení | Celkový rozpočet, kategorie, opakované platby, check-iny a autostart, archiv, záloha, PIN |
@@ -203,8 +203,8 @@ Velká čísla (procenta, částky) mají 32–48 px. Žádné tapety ani obráz
 | NFR-02 | Plně offline. Žádná síťová volání, žádná telemetrie |
 | NFR-03 | Data jen v Tauri app config dir, kam DB ukládá tauri-plugin-sql (Linux `~/.config/<identifier>`, Windows `%APPDATA%\<identifier>`), žádné cesty natvrdo |
 | NFR-04 | Start aplikace do 2 s, zápis transakce nebo návyku do 5 s od otevření formuláře |
-| NFR-05 | Záloha: Nastavení → Exportovat zálohu (`VACUUM INTO` do zvolené složky, ne kopie otevřeného souboru) a Obnovit ze zálohy |
-| NFR-06 | Volitelný PIN zámek při spuštění. Ukládá se jen hash PINu (Argon2 nebo bcrypt) v settings, nikdy plain text. PIN je zámek obrazovky, ne šifrování. DB se nešifruje (kap. 2) |
+| NFR-05 | Záloha: Nastavení → Exportovat zálohu (`VACUUM INTO` do zvolené složky, ne kopie otevřeného souboru) a Obnovit ze zálohy. Obnova soubor nejdřív zkontroluje, data vymění až při restartu, původní DB nechá vedle a zachová současný PIN |
+| NFR-06 | Volitelný PIN zámek při spuštění. Ukládá se jen hash PINu (Argon2 nebo bcrypt) v settings, nikdy plain text. 4–12 číslic, změna a vypnutí chtějí současný PIN. PIN je zámek obrazovky, ne šifrování. DB se nešifruje (kap. 2) |
 | NFR-07 | Veškeré SQL parametrizované, vstupy validované na hranici UI → DB |
 | NFR-08 | Ovládatelné klávesnicí, viditelný fokus |
 | NFR-09 | Všechny texty UI v jednom souboru (`src/i18n/cs.ts`), žádné texty natvrdo v komponentách. Čísla, částky a data formátuje `Intl` s `cs-CZ`. Po 1.0 tak jde přidat angličtina bez přepisování komponent |
@@ -224,6 +224,8 @@ Velká čísla (procenta, částky) mají 32–48 px. Žádné tapety ani obráz
 | Jedna instance | tauri-plugin-single-instance (SYS-03) |
 | Notifikace | tauri-plugin-notification, jen okamžité odeslání. Na desktopu plánování neumí, čas hlídá vlastní časovač v app |
 | Autostart | tauri-plugin-autostart (nová závislost, zdůvodnit v plánu fáze 1) |
+| Výběr souboru | tauri-plugin-dialog (záloha, NFR-05) |
+| PIN | argon2 (NFR-06) |
 | Testy | Vitest (TS), cargo test (Rust) |
 | Kvalita | ESLint, Prettier, clippy, rustfmt |
 | CI | GitHub Actions: lint + testy na každém PR, build pro Windows a Linux přes tauri-action při vydání |
@@ -241,7 +243,7 @@ Každá fáze končí spustitelnou verzí, zelenými testy a tagem verze.
 | 3 Návyky | 0.3.0 | HAB-01 až HAB-06, HAB-09, CALC-01 až CALC-06. Plán: `docs/plans/F3-navyky.md` |
 | 4 Finance a cíle | 0.4.0 | FIN-05 až FIN-12, CALC-07 až CALC-11. Plán: `docs/plans/F4-finance-cile.md` |
 | 5 Dnes | 0.5.0 | ONB-01 až ONB-05, DNE-01 až DNE-06, HAB-07, HAB-10, CALC-12 |
-| 6 Dokončení | 1.0.0 | HAB-08, REV-01 až REV-03, NFR-05, NFR-06, release build Windows + Linux |
+| 6 Dokončení | 1.0.0 | HAB-08, REV-01 až REV-03, NFR-05, NFR-06, release build Windows + Linux. Plán: `docs/plans/F6-dokonceni.md` |
 
 **Výchozí kategorie** (limit nastaví uživatel v ONB-02):
 
@@ -273,18 +275,37 @@ Repo je veřejné od prvního commitu. Veřejný je kód a postup, nikdy vlastn�
 
 ## 12. Otevřené otázky
 
-Rozhodnout před fází, ve které se používají. Do té doby se neimplementují.
+Žádné.
 
-| # | Otázka | Fáze | Návrh |
-| --- | --- | --- | --- |
-| Q6 | Jak dělat atomické zápisy pro zálohy (NFR-05)? tauri-plugin-sql má pool spojení, takže `BEGIN`/`COMMIT` v oddělených `execute()` nejsou bezpečné | 6 | Rozhodnout v plánu fáze 6. CALC-11 vyřešeno triggerem ve v0.8 |
-| Q7 | Kde běží časovač check-inů (HAB-07)? Skrytý webview může brzdit JS časovače | 5 | Rozhodnout v plánu fáze 5 (JS vs. Rust) |
+Vyřešené ve v1.0: Q6 záloha je jeden příkaz `VACUUM INTO`, transakci nepotřebuje. Obnova vymění soubory při startu, dřív než se DB otevře.
+
+Vyřešené ve v0.9: Q7 Rust každých 30 s pošle událost `checkin-tick`, frontend podle lokálního času a odeslaných dnů rozhodne (CALC-12 v `src/lib`), den zabere podmíněným zápisem a notifikaci ukáže plugin. Klik na notifikaci otevře Dnes.
 
 Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se nesníží. Q9 investice jsou účet s ruční hodnotou a měsíčním vkladem (FIN-12).
 
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.0
+
+Podle plánu fáze 6 (`docs/plans/F6-dokonceni.md`, G1–G11):
+
+- Q6 vyřešená (G5, G6). NFR-05 a NFR-06 upřesněné (G6–G8).
+- CALC-04 (G1): konzistence návyků „X× týdně“. Statistiky a review počítají i později archivované návyky (G2).
+- FIN-03 (G9): kategorii s aktivní opakovanou platbou nebo limitovým cílem nejde archivovat.
+- NFR-02 (G10): síť blokuje i CSP, nejen pravidlo v kódu.
+
+## Změny ve verzi 0.9
+
+Podle schváleného plánu fáze 5 (`docs/plans/F5-dnes.md`, E1–E8):
+
+- Q7 vyřešená (E1): Rust tiká, TypeScript rozhodne, okno 2 minuty, max 1 za den díky `checkin_sent_*`.
+- ONB-01 (E2, E8): přesná definice prázdné DB, 3 kroky + závěr ONB-05.
+- CALC-05, CALC-06, CALC-12 (E3): automatický návyk mimo fázi, limit i obsah check-inu. Check-iny až po průvodci, výzva k review ve fázi 6.
+- Kap. 7 (E4): `daily_tasks.position` 1–3 a UNIQUE(date, position).
+- Kap. 8 (E5): denní limit je jen na Dnes (DNE-03), Finance kartu nemá.
+- DNE-01, DNE-02, DNE-05 (E6, E7): upřesněný přesun úkolů, týdenní návyky na Dnes, výběr hlavního cíle.
 
 ## Změny ve verzi 0.8
 

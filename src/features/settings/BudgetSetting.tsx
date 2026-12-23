@@ -21,8 +21,8 @@ export function BudgetSetting({ db }: { db: Db }) {
     );
   }, [db]);
 
-  async function save(event: FormEvent) {
-    event.preventDefault();
+  async function save(event?: FormEvent) {
+    event?.preventDefault();
     const halere = parseOptionalAmount(value);
     if (halere === null) {
       setStatus("error");
@@ -45,6 +45,8 @@ export function BudgetSetting({ db }: { db: Db }) {
             inputMode="decimal"
             autoComplete="off"
             value={value}
+            // ONB-02: moving on (e.g. "Další" in the wizard) must not lose it.
+            onBlur={() => value.trim() && void save()}
             onChange={(e) => {
               setValue(e.target.value);
               setStatus(null);

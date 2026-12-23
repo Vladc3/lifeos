@@ -305,6 +305,7 @@ export function demoHabits(today: string): DemoHabit[] {
       habit: {
         ...base,
         name: "Čtení",
+        identity: "Jsem čtenář",
         icon: "📖",
         type: "count",
         target_value: 10,
@@ -325,6 +326,7 @@ export function demoHabits(today: string): DemoHabit[] {
       habit: {
         ...base,
         name: "Trénink",
+        identity: "Jsem sportovec",
         icon: "🏋️",
         type: "duration",
         target_value: 45,
@@ -363,6 +365,7 @@ export function demoHabits(today: string): DemoHabit[] {
       habit: {
         ...base,
         name: "Učení",
+        identity: "Jsem čtenář",
         icon: "🎓",
         type: "duration",
         target_value: 90,
@@ -379,4 +382,48 @@ export function demoHabits(today: string): DemoHabit[] {
       ),
     },
   ];
+}
+
+/** PUB-04 tasks (plan F5, K2): two undone from yesterday to carry over. */
+export function demoTasks(
+  today: string,
+): { date: string; title: string; done: boolean; position: number }[] {
+  const yesterday = shift(today, -1);
+  return [
+    { date: yesterday, title: "Zavolat do banky", done: false, position: 1 },
+    { date: yesterday, title: "Odeslat fakturu", done: true, position: 2 },
+    { date: yesterday, title: "Koupit dárek", done: false, position: 3 },
+    { date: today, title: "Projít rozpočet", done: false, position: 1 },
+  ];
+}
+
+/** PUB-04 reviews (REV-03): the last three weeks, this one stays to be written. */
+export function demoReviews(today: string) {
+  const texts = [
+    [
+      "Učení každý den, dva tréninky.",
+      "Pozdě do postele.",
+      "Telefon v 22:00 pryč.",
+    ],
+    [
+      "Čtení skoro denně.",
+      "Moc jídla venku.",
+      "Uvařit si v neděli na dva dny.",
+    ],
+    [
+      "Založený rozpočet a první návyky.",
+      "Vynechaný trénink.",
+      "Trénovat hned po škole.",
+    ],
+  ];
+  const monday = shift(
+    today,
+    -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7),
+  );
+  return texts.map(([went_well, went_badly, change_next], i) => ({
+    week_start: shift(monday, -7 * (i + 1)),
+    went_well,
+    went_badly,
+    change_next,
+  }));
 }

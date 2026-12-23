@@ -55,25 +55,42 @@ export function listTransactions(
   );
 }
 
-export interface MonthExpenses {
+export interface ExpenseTotals {
   total: number;
   byCategory: Record<number, number>;
 }
 
-/** FIN-04: expenses of a month (YYYY-MM) per category and in total, in haléře. */
-export async function monthExpenses(
+/** Expenses from day to day (both included) per category and in total, in haléře. */
+export async function expensesBetween(
   db: Db,
-  month: string,
-): Promise<MonthExpenses> {
+  from: string,
+  to: string,
+): Promise<ExpenseTotals> {
   const rows = await db.select<{ category_id: number; spent: number }[]>(
     `SELECT t.category_id, sum(t.amount) AS spent
      FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND substr(t.date, 1, 7) = $1
+     WHERE c.kind = 'expense' AND t.date BETWEEN $1 AND $2
      GROUP BY t.category_id`,
-    [month],
+    [from, to],
   );
   return {
     total: rows.reduce((sum, row) => sum + row.spent, 0),
     byCategory: Object.fromEntries(rows.map((r) => [r.category_id, r.spent])),
   };
+}
+
+/** FIN-04: expenses of a month (YYYY-MM). */
+export function monthExpenses(db: Db, month: string): Promise<ExpenseTotals> {
+  return expensesBetween(db, `${month}-01`, `${month}-31`); // text order, any month length
+}
+
+/** CALC-12 evening: all expenses of one day in haléře, recurring included. */
+export async function spentOn(db: Db, date: string): Promise<number> {
+  const [row] = await db.select<{ total: number }[]>(
+    `SELECT coalesce(sum(t.amount), 0) AS total
+     FROM transactions t JOIN categories c ON c.id = t.category_id
+     WHERE c.kind = 'expense' AND t.date = $1`,
+    [date],
+  );
+  return row?.total ?? 0;
 }

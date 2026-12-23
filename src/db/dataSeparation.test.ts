@@ -27,3 +27,11 @@ it("only build:release applies the release config", () => {
   );
   expect(usingRelease.map(([name]) => name)).toEqual(["build:release"]);
 });
+
+it("the version is the same everywhere (release.yml checks it against the tag)", () => {
+  const { version } = readJson("package.json");
+  const cargo = readFileSync(join(root, "src-tauri/Cargo.toml"), "utf8");
+  expect(devConfig.version).toBe(version);
+  // By lines: Git on Windows checks the file out with CRLF.
+  expect(cargo.split(/\r?\n/)).toContain(`version = "${version}"`);
+});

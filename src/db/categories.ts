@@ -53,6 +53,12 @@ export async function createCategory(
   return result.lastInsertId as number;
 }
 
+// An active recurring payment or limit goal needs the category as it is.
+const ACTIVELY_USED = `(
+  EXISTS (SELECT 1 FROM recurring r WHERE r.category_id = categories.id AND r.archived_at IS NULL)
+  OR EXISTS (SELECT 1 FROM goals g WHERE g.category_id = categories.id AND g.archived_at IS NULL)
+)`;
+
 // Plan F4, E8: an active recurring expense must not silently become income, and
 // a limit goal would show 0 spent.
 async function kindLocked(
@@ -61,11 +67,7 @@ async function kindLocked(
   kind: CategoryKind,
 ): Promise<boolean> {
   const rows = await db.select<unknown[]>(
-    `SELECT 1 FROM categories c
-     WHERE c.id = $1 AND c.kind <> $2 AND (
-       EXISTS (SELECT 1 FROM recurring r WHERE r.category_id = c.id AND r.archived_at IS NULL)
-       OR EXISTS (SELECT 1 FROM goals g WHERE g.category_id = c.id AND g.archived_at IS NULL)
-     )`,
+    `SELECT 1 FROM categories WHERE id = $1 AND kind <> $2 AND ${ACTIVELY_USED}`,
     [id, kind],
   );
   return rows.length > 0;
@@ -94,15 +96,20 @@ export async function countTransactions(db: Db, id: number): Promise<number> {
   return row.n;
 }
 
+/**
+ * Plan F6, G9: refused while an active payment or limit goal uses it, otherwise
+ * payments would keep landing in a category the user no longer sees.
+ */
 export async function archiveCategory(
   db: Db,
   id: number,
   today: string,
-): Promise<void> {
-  await db.execute("UPDATE categories SET archived_at = $1 WHERE id = $2", [
-    today,
-    id,
-  ]);
+): Promise<"ok" | "archive_locked"> {
+  const result = await db.execute(
+    `UPDATE categories SET archived_at = $1 WHERE id = $2 AND NOT ${ACTIVELY_USED}`,
+    [today, id],
+  );
+  return result.rowsAffected > 0 ? "ok" : "archive_locked";
 }
 
 export async function restoreCategory(

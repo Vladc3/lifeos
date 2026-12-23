@@ -12,7 +12,6 @@ export const cs = {
     review: "Review",
     settings: "Nastavení",
   } satisfies Record<ModuleId, string>,
-  placeholder: "Tenhle modul přijde v některé z dalších fází.",
   dbError: "Databázi se nepodařilo otevřít.",
   settings: {
     tabs: {
@@ -22,6 +21,11 @@ export const cs = {
     },
     autostart: "Spouštět po přihlášení",
     autostartError: "Spouštění po přihlášení teď nejde zjistit ani změnit.",
+    checkins: "Check-iny",
+    checkin: { morning: "Ranní check-in", evening: "Večerní check-in" },
+    checkinTime: (name: string) => `${name}: čas`,
+    checkinHint:
+      "Notifikace přijde, jen když app v tu chvíli běží (i schovaná v liště).",
     budget: "Celkový měsíční rozpočet (Kč)",
     budgetHint: "Prázdné = rozpočet nenastavený.",
     budgetSaved: "Uloženo.",
@@ -54,6 +58,8 @@ export const cs = {
         "Kategorii používají transakce, opakované platby nebo cíle, smazat ji nejde. Můžeš ji archivovat.",
       kindLocked:
         "Kategorii používá aktivní opakovaná platba nebo cíl, typ změnit nejde. Nejdřív je archivuj.",
+      archiveLocked:
+        "Kategorii používá aktivní opakovaná platba nebo cíl. Nejdřív je archivuj, jinak by platby chodily do skryté kategorie.",
     },
     kindChange: (count: number) =>
       `Změní se i ${count} ${transactionsWord(count)} této kategorie. Pokračovat?`,
@@ -297,6 +303,141 @@ export const cs = {
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
     valueHint: "0 záznam smaže. Pravý klik nebo Shift+Enter na buňce.",
     valueError: "Zadej celé číslo 0 nebo větší.",
+    autoTemplate: "💸 Den bez utrácení (automatický)",
+    autoHint:
+      "Počítá se sám z výdajů: den bez ručního výdaje je splněný. Opakované platby se nepočítají. Do limitu 3 budovaných návyků se nepočítá.",
+    autoExists:
+      "Den bez utrácení už máš. Když je v archivu, obnov ho tlačítkem Obnovit.",
+    auto: "automaticky z výdajů",
+  },
+  today: {
+    tasks: "Hlavní úkoly dne",
+    taskTitle: "Nový úkol",
+    addTask: "Přidat",
+    tasksFull: "Na den jsou nejvýš 3 hlavní úkoly.",
+    taskError: "Úkol musí mít 1–80 znaků.",
+    noTasks: "Na dnešek zatím nemáš žádný úkol.",
+    deleteTask: (title: string) => `Smazat úkol ${title}`,
+    carryOver: (count: number) =>
+      `Ze včerejška ${count === 1 ? "zbyl" : "zbyly"} ${count} ${plural(count, ["nehotový úkol", "nehotové úkoly", "nehotových úkolů"])}.`,
+    carryOverButton: "Přesunout na dnes",
+    habits: "Dnešní návyky",
+    topGoal: "Hlavní cíl",
+    noGoal: "Zatím nemáš žádný aktivní cíl.",
+    addGoal: "Přidat cíl",
+    newExpense: "Nový výdaj (Ctrl+N)",
+    noHabits: "Na dnešek nemáš žádný návyk k zapsání.",
+    todayWord: "dnes",
+    weekProgress: (done: number, target: number) =>
+      `${done}/${target} tento týden`,
+    neverTwice: (name: string, weeks: boolean) =>
+      weeks
+        ? `Nikdy dvakrát: ${name} minulý týden nevyšel. Tenhle týden ho dotáhni.`
+        : `Nikdy dvakrát: ${name} minule nevyšel. Dnes ho nevynechej.`,
+  },
+  onboarding: {
+    step: (step: number, of: number) => `Krok ${step} z ${of}`,
+    titles: {
+      budget: "Rozpočet",
+      habits: "Návyky",
+      goal: "První cíl",
+      end: "Hotovo",
+    },
+    intros: {
+      budget:
+        "Kolik můžeš za měsíc utratit? Z toho se počítá denní limit. Limity kategorií jsou volitelné, 0 = bez limitu. Krok jde přeskočit.",
+      habits:
+        "Vyber si nejvýš 3 návyky, které chceš budovat. Další přidáš, až se některý zaběhne.",
+      goal: "Na co šetříš? Cíl jde přidat i později v modulu Cíle.",
+      end: "Poslední dvě věci. Obojí jde později změnit v Nastavení → Systém.",
+    },
+    next: "Další",
+    back: "Zpět",
+    finish: "Začít",
+    skipAll: "Přeskočit průvodce",
+    add: "Přidat",
+    added: "Přidáno",
+    customHabit: "Vlastní návyk…",
+    autoNote: "Do limitu 3 návyků se nepočítá.",
+    habitCount: (count: number) => `Vybráno ${count} ze 3.`,
+    habitLimit:
+      "Máš 3 budované návyky, víc najednou nejde (CALC-06). Další přidáš, až se některý zaběhne.",
+    addGoal: "Přidat cíl",
+  },
+  backup: {
+    heading: "Záloha",
+    hint: "Záloha je jeden soubor se všemi daty. Není šifrovaná, ulož ji někam, kam se dostaneš jen ty.",
+    export: "Exportovat zálohu",
+    exportTitle: "Kam zálohu uložit",
+    exported: (path: string) => `Záloha je uložená: ${path}`,
+    exportError: "Zálohu se nepodařilo uložit. Zkus jinou složku.",
+    restore: "Obnovit ze zálohy",
+    restoreTitle: "Vyber soubor zálohy",
+    fileType: "Záloha Life OS",
+    confirm: (file: string) =>
+      `Obnovit data ze souboru ${file}? Nahradí všechno, co je teď v aplikaci, a aplikace se restartuje. Současná data zůstanou jako soubor life-os-before-restore-….db ve složce s daty.`,
+    confirmButton: "Obnovit a restartovat",
+    cancel: "Zrušit",
+    restoreFailed:
+      "Obnova ze zálohy se nepovedla, máš původní data. Zkus to znovu v Nastavení → Systém.",
+    refusal: {
+      not_backup: "Tenhle soubor není záloha Life OS. Nic se nezměnilo.",
+      newer:
+        "Záloha je z novější verze Life OS. Nejdřív aktualizuj aplikaci. Nic se nezměnilo.",
+      damaged: "Záloha je poškozená, obnovit nejde. Nic se nezměnilo.",
+      current: "Tohle je databáze, kterou aplikace právě používá.",
+      failed: "Soubor se nepodařilo přečíst nebo zkopírovat. Nic se nezměnilo.",
+    },
+  },
+  pin: {
+    heading: "PIN",
+    hint: "Aplikace se na něj zeptá při spuštění. Je to zámek obrazovky, data nešifruje.",
+    on: "Zapnutý",
+    off: "Vypnutý",
+    set: "Nastavit PIN",
+    change: "Změnit PIN",
+    remove: "Vypnout PIN",
+    current: "Současný PIN",
+    new: "Nový PIN (4–12 číslic)",
+    repeat: "Nový PIN znovu",
+    saved: "Uloženo.",
+    errors: {
+      format: "PIN musí mít 4–12 číslic.",
+      mismatch: "PINy se neshodují.",
+      wrong: "Tenhle PIN nesedí.",
+    },
+    lockedTitle: "Life OS je zamčený",
+    enter: "PIN",
+    unlock: "Odemknout",
+  },
+  stats: {
+    heading: "Konzistence měsíce",
+    trend: "Trend po dnech",
+    trendHint: "Návyky „X× týdně“ v trendu nejsou, nemají pevné dny.",
+    top: "Nejlepší návyky",
+    votes: "Hlasy pro identitu",
+    vote: (count: number) =>
+      `${count} ${plural(count, ["hlas", "hlasy", "hlasů"])}`,
+    none: "–",
+    empty: "V tomhle měsíci zatím není co počítat.",
+  },
+  review: {
+    previousWeek: "Předchozí týden",
+    nextWeek: "Další týden",
+    thisWeek: "Tento týden",
+    went_well: "Co šlo",
+    went_badly: "Co nešlo",
+    change_next: "Co příští týden změním",
+    autosave: "Ukládá se samo.",
+    habits: "Návyky v týdnu",
+    noHabits: "V tomhle týdnu nebyl žádný návyk na plánu.",
+    spending: "Výdaje týdne",
+    noSpending: "V tomhle týdnu nejsou žádné výdaje.",
+    history: "Historie",
+    noHistory: "Zatím nemáš žádné review.",
+    dueTitle: "Je neděle: ohlédni se za týdnem",
+    dueText: "Tři krátké odpovědi: co šlo, co nešlo a co změníš.",
+    open: "Napsat review",
   },
   loadError: "Data se nepodařilo načíst.",
   saveError: "Uložení se nepovedlo.",

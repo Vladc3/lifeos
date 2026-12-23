@@ -31,16 +31,19 @@ body {
   color-scheme: dark;
 }
 
-/* Shared controls, so components don't repeat long class lists. */
-.btn {
-  @apply rounded-md border border-border px-3 py-1.5 hover:bg-border disabled:opacity-50;
-}
-.btn-primary {
-  @apply border-text bg-text text-bg hover:bg-text-muted;
-}
-.field {
-  @apply mt-1 block w-full rounded-md border border-border bg-bg px-3 py-2;
-}
-.label {
-  @apply text-sm text-text-muted;
+/* Shared controls, so components don't repeat long class lists. In a layer, so
+   a utility on the element (w-32) wins over them. */
+@layer components {
+  .btn {
+    @apply rounded-md border border-border px-3 py-1.5 hover:bg-border disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-text bg-text text-bg hover:bg-text-muted;
+  }
+  .field {
+    @apply mt-1 block w-full rounded-md border border-border bg-bg px-3 py-2;
+  }
+  .label {
+    @apply text-sm text-text-muted;
+  }
 }

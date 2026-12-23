@@ -43,6 +43,8 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
     try {
       const result = await action();
       if (result === "in_use") setNotice({ id, text: t.errors.inUse });
+      if (result === "archive_locked")
+        setNotice({ id, text: t.errors.archiveLocked });
       if (result === "name_taken") setNotice({ id, text: t.errors.nameTaken });
       reload();
     } catch {

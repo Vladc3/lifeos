@@ -14,6 +14,20 @@ Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 2. **Testy a app můžou běžet na jiné verzi stejné knihovny.** App používá SQLite 3.46 (zabalený v sqlx), testy 3.53 (Node). Zjištěno v `Cargo.lock`, proto se migrace ověřily i spuštěním app. A pozor na `NULL` v SQL: `CHECK (date(date) = date)` by pustil „26.10.2026“, protože `date()` vrátí NULL a CHECK NULL propustí. Proto `IS` (`src-tauri/migrations/0002_finance.sql`).
 3. **Událost se může ztratit, uložený stav ne.** Kliknutí na „Nový výdaj“ hned po startu by poslalo událost dřív, než ji JS poslouchá. Rust si proto kliknutí uloží a frontend si ho vyzvedne (`src-tauri/src/lib.rs`, `NewExpenseRequested`; `src/App.tsx`). Ověřeno kliknutím přes D-Bus 4,5 s po startu.
 
+## Fáze 6 – Dokončení (1.0.0)
+
+1. **Soubor pod běžící databází neměň.** Obnova zálohy nejdřív zkontroluje kopii, nechá ji připravenou, restartuje app a vymění ji dřív, než DB kdokoli otevře (`src-tauri/src/backup.rs`, `prepare` a `apply_pending`). Když se výměna přeruší v půlce, příští start ji dokončí. Je na to test.
+2. **PIN se neukládá, ukládá se jen důkaz.** Argon2id s náhodnou solí udělá z PINu hash, ze kterého se PIN nedá přečíst, a stejný PIN má pokaždé jiný hash (`src-tauri/src/pin.rs`). Je to ale jen zámek obrazovky: kdo má soubor DB, data přečte.
+3. **Závislost si před přidáním změř.** Nejnovější `tauri-plugin-dialog` by povýšil celé Tauri a přepsal přes tisíc řádků `Cargo.lock`. O verzi starší přidala 13 balíčků. Stačilo podívat se na `git diff --stat`.
+
+**Co zdrželo:** skutečné okno Tauri šlo dřív ověřit jen ručně. Teď běží v oddělené virtuální obrazovce (headless Sway, vlastní HOME a D-Bus) a jde řídit přes inspektor WebKitu. Tak se poprvé doložila i notifikace s kliknutím a obnova s restartem.
+
+## Fáze 5 – Dnes (0.5.0)
+
+1. **Napoj novou věc na existující zdroj pravdy, nepiš druhou logiku.** Automatický návyk „Den bez utrácení“ nemá vlastní výpočet sérií. `listLogs` mu vyrobí logy z výdajů (`noSpendLogs` v `src/lib/habits.ts`) a matice, série, varování na Dnes i check-in je čtou jako u každého jiného návyku (`src/db/habits.ts`, `listLogs`).
+2. **Podmíněný zápis jako zámek.** Check-in se pošle, jen když zápis „dnes odesláno“ opravdu změnil řádek (`claimCheckin` v `src/db/settings.ts`, `… DO UPDATE … WHERE value IS NOT excluded.value`). Tři ticky za sebou = jedna notifikace, ověřeno v prohlížeči.
+3. **Proklikání najde chyby, které testy nevidí.** Všech 653 testů prošlo, ale v průvodci se rozepsaný rozpočet bez „Uložit“ tiše ztratil a „Další“ bylo až pod dlouhým seznamem kategorií. Pomohl až průchod v prohlížeči nad prázdnou DB (`src/features/settings/BudgetSetting.tsx`, `onBlur`).
+
 ## Fáze 4 – Finance a cíle (0.4.0)
 
 1. **Mutace najdou díry, které zelené testy schovají.** U vkladů prošly všechny testy, ale kdyby `deleteDeposit` smazal všechny vklady, žádný by to nechytil. Testy doplněné v `src/db/goals.test.ts`. Pozor na mutace, které nic nezmění: `OR IGNORE` přežil jen proto, že pojistka `NOT EXISTS` zůstala v kódu.

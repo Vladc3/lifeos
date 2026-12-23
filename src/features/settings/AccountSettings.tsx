@@ -6,12 +6,12 @@ import {
   type Account,
 } from "../../db/accounts";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { formatMoney } from "../../lib/money";
 import { CategoryLabel } from "../CategoryIcon";
 import { AccountDialog } from "../finance/AccountDialog";
 
-const t = cs.accounts;
+const t = ui.accounts;
 const ERRORS = {
   not_empty: t.errors.notEmpty,
   in_use: t.errors.inUse,
@@ -30,7 +30,7 @@ export function AccountSettings({ db, today }: { db: Db; today: string }) {
 
   useEffect(() => {
     listAccounts(db, today).then(setAccounts, () =>
-      setNotice({ id: 0, text: cs.loadError }),
+      setNotice({ id: 0, text: ui.loadError }),
     );
   }, [db, today, version]);
 
@@ -46,7 +46,7 @@ export function AccountSettings({ db, today }: { db: Db; today: string }) {
       if (result !== "ok") setNotice({ id, text: ERRORS[result] });
       reload();
     } catch {
-      setNotice({ id, text: cs.saveError });
+      setNotice({ id, text: ui.saveError });
     }
   }
 

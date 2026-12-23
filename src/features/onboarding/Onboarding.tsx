@@ -9,20 +9,21 @@ import {
 } from "../../db/habits";
 import { setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { monthOf, todayLocal } from "../../lib/dates";
 import { HABIT_TEMPLATES, validateHabitForm } from "../../lib/habitForm";
 import { GoalDialog } from "../goals/GoalDialog";
 import { HabitDialog } from "../habits/HabitDialog";
 import { BudgetSetting } from "../settings/BudgetSetting";
 import { CategorySettings } from "../settings/CategorySettings";
+import { LanguageSetting } from "../settings/LanguageSetting";
 import { CheckinSettings } from "../settings/SettingsScreen";
 
-const t = cs.onboarding;
-const steps = ["budget", "habits", "goal", "end"] as const;
+const t = ui.onboarding;
+const steps = ["language", "budget", "habits", "goal", "end"] as const;
 
 /**
- * ONB-01 to ONB-05 (plan F9, E8): budget → habits → goal → end. Every step
+ * ONB-01 to ONB-05 (plan F9, E8): language → budget → habits → goal → end. Every step
  * reuses the forms from Settings, Návyky and Cíle, and saves on its own, so a
  * skipped step writes nothing. Done or skipped, it never shows again.
  */
@@ -45,7 +46,7 @@ export function Onboarding(props: {
       await setSetting(db, "onboarding_done", "1");
       props.onDone();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     }
   }
 
@@ -59,6 +60,7 @@ export function Onboarding(props: {
         <p className="text-text-muted">{t.intros[current]}</p>
       </header>
 
+      {current === "language" && <LanguageSetting db={db} renameDefaults />}
       {current === "budget" && (
         <div className="space-y-4">
           <BudgetSetting db={db} />
@@ -75,7 +77,7 @@ export function Onboarding(props: {
               checked={autostart}
               onChange={(e) => setAutostart(e.target.checked)}
             />
-            {cs.settings.autostart}
+            {ui.settings.autostart}
           </label>
           <CheckinSettings db={db} />
         </div>
@@ -124,7 +126,7 @@ function HabitsStep({ db }: { db: Db }) {
     let current = true;
     listHabits(db).then(
       (list) => current && setHabits(list),
-      () => current && setNotice(cs.loadError),
+      () => current && setNotice(ui.loadError),
     );
     return () => {
       current = false;
@@ -150,7 +152,7 @@ function HabitsStep({ db }: { db: Db }) {
           setNotice(t.habitLimit);
       }
     } catch {
-      setNotice(cs.saveError);
+      setNotice(ui.saveError);
     }
     setVersion((v) => v + 1);
   }
@@ -178,7 +180,7 @@ function HabitsStep({ db }: { db: Db }) {
         ))}
         <li className="row flex items-center gap-3 px-5 py-3">
           <span className="flex-1">
-            {cs.habits.autoTemplate}
+            {ui.habits.autoTemplate}
             <span className="block text-sm text-text-muted">{t.autoNote}</span>
           </span>
           <button

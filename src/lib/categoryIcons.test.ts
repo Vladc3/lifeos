@@ -31,8 +31,8 @@ describe("FIN-03 category icons", () => {
     expect(categoryIcon("🦄").id).toBe("📦");
   });
 
-  it("the picker offers no icon, name or drawing twice", () => {
-    for (const key of ["id", "name", "path"] as const)
+  it("the picker offers no icon or drawing twice", () => {
+    for (const key of ["id", "path"] as const)
       expect(new Set(CATEGORY_ICONS.map((i) => i[key])).size).toBe(
         CATEGORY_ICONS.length,
       );
@@ -70,6 +70,6 @@ describe("FIN-03 category icons", () => {
           return n === 0 ? count > 0 : count === 0 || count % n > 0;
         }),
     );
-    expect(broken.map((i) => i.name)).toEqual([]);
+    expect(broken.map((i) => i.id)).toEqual([]);
   });
 });

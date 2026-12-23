@@ -1,10 +1,10 @@
 import type { Account } from "../../db/accounts";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { moneyTotals } from "../../lib/accounts";
 import { formatMoney } from "../../lib/money";
 import { CategoryIcon } from "../CategoryIcon";
 
-const t = cs.accounts;
+const t = ui.accounts;
 
 /** FIN-15: all the money, FIN-13: the accounts. A click shows only one of them. */
 export function AccountsPanel(props: {

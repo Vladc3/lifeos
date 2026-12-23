@@ -6,14 +6,14 @@ import {
   type Account,
 } from "../../db/accounts";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { parseBalance } from "../../lib/accounts";
 import { ACCOUNT_ICONS } from "../../lib/categoryIcons";
 import { formatAmountInput } from "../../lib/money";
 import { IconPicker } from "../CategoryIcon";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
-const t = cs.accounts;
+const t = ui.accounts;
 
 /** FIN-13: a new account, or its name, icon and today's balance. */
 export function AccountDialog(props: {
@@ -66,7 +66,7 @@ export function AccountDialog(props: {
         await setAccountBalance(db, account.id, halere, today);
       props.onSaved();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
       setSaving(false);
     }
   }
@@ -113,10 +113,10 @@ export function AccountDialog(props: {
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={props.onClose} className="btn">
-            {cs.transactionDialog.cancel}
+            {ui.transactionDialog.cancel}
           </button>
           <button type="submit" disabled={saving} className="btn btn-primary">
-            {cs.transactionDialog.save}
+            {ui.transactionDialog.save}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import type { HabitInput, HabitType } from "../db/habits";
+import { ui } from "../i18n";
 import type { Frequency } from "./habits";
 
 /** Habit dialog fields as typed (HAB-01). */
@@ -39,56 +40,58 @@ export const emptyHabitForm: HabitFormValues = {
   minValue: "",
 };
 
+const words = ui.habits.templates;
+
 /** HAB-09: templates from PRD kap. 10 ("Den bez utrácení" is HabitDialog's auto option, HAB-10). */
 export const HABIT_TEMPLATES: (HabitFormValues & { name: string })[] = [
   {
     ...emptyHabitForm,
-    name: "Spánek do 23:00",
+    name: words.sleep.name,
     icon: "😴",
-    minVersion: "do 23:30",
+    minVersion: words.sleep.min,
   },
   {
     ...emptyHabitForm,
-    name: "Trénink",
+    name: words.training.name,
     icon: "🏋️",
     type: "duration",
     target: "45",
     unit: "min",
     frequency: "weekly_count",
     weeklyTarget: "4",
-    minVersion: "10 minut pohybu",
+    minVersion: words.training.min,
     minValue: "10",
   },
   {
     ...emptyHabitForm,
-    name: "Učení",
+    name: words.study.name,
     icon: "🎓",
     type: "duration",
     target: "90",
     unit: "min",
     frequency: "days",
     daysMask: 0b0001111, // Po–Čt
-    minVersion: "15 minut",
+    minVersion: words.study.min,
     minValue: "15",
   },
   {
     ...emptyHabitForm,
-    name: "Čtení",
+    name: words.reading.name,
     icon: "📖",
     type: "count",
     target: "10",
-    unit: "stran",
-    minVersion: "1 strana",
+    unit: words.reading.unit,
+    minVersion: words.reading.min,
     minValue: "1",
   },
   {
     ...emptyHabitForm,
-    name: "Pitný režim",
+    name: words.water.name,
     icon: "💧",
     type: "count",
     target: "8",
-    unit: "sklenic",
-    minVersion: "4 sklenice",
+    unit: words.water.unit,
+    minVersion: words.water.min,
     minValue: "4",
   },
 ];

@@ -9,7 +9,7 @@ import {
   type Recurring,
 } from "../../db/recurring";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { accountOptions } from "../../lib/accounts";
 import { formatAmountInput, formatMoney } from "../../lib/money";
 import {
@@ -21,7 +21,7 @@ import { CategoryLabel } from "../CategoryIcon";
 import { AccountSelect } from "../finance/AccountSelect";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
-const t = cs.recurring;
+const t = ui.recurring;
 
 /** FIN-05: add, edit and archive recurring payments. */
 export function RecurringSettings({ db, today }: { db: Db; today: string }) {
@@ -43,7 +43,7 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
         setPayments(recurring);
         setCategories(list);
       },
-      () => setError(cs.loadError),
+      () => setError(ui.loadError),
     );
   }, [db, today, version]);
 
@@ -55,7 +55,7 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
       await archiveRecurring(db, id, today);
       reload();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     }
   }
 
@@ -194,7 +194,7 @@ function RecurringDialog(props: {
       else await createRecurring(db, input, today);
       props.onSaved();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     }
   }
 
@@ -220,7 +220,7 @@ function RecurringDialog(props: {
           />
         </label>
         <label className="block">
-          <span className="label">{cs.transactionDialog.amount}</span>
+          <span className="label">{ui.transactionDialog.amount}</span>
           <input
             inputMode="decimal"
             autoComplete="off"
@@ -230,7 +230,7 @@ function RecurringDialog(props: {
           />
         </label>
         <fieldset className="flex gap-6">
-          <legend className="label mb-1">{cs.transactionDialog.kind}</legend>
+          <legend className="label mb-1">{ui.transactionDialog.kind}</legend>
           {(["expense", "income"] as const).map((kind) => (
             <label key={kind} className="flex items-center gap-2">
               <input
@@ -240,12 +240,12 @@ function RecurringDialog(props: {
                 onChange={() => set({ kind, categoryId: "" })}
                 className="accent-text"
               />
-              {cs.money[kind]}
+              {ui.money[kind]}
             </label>
           ))}
         </fieldset>
         <label className="block">
-          <span className="label">{cs.transactionDialog.category}</span>
+          <span className="label">{ui.transactionDialog.category}</span>
           <select
             value={values.categoryId}
             onChange={(e) => set({ categoryId: e.target.value })}
@@ -261,7 +261,7 @@ function RecurringDialog(props: {
         </label>
         {choice.length > 1 && (
           <AccountSelect
-            label={cs.accounts.account}
+            label={ui.accounts.account}
             accounts={choice}
             value={accountId}
             onChange={setAccountId}
@@ -287,10 +287,10 @@ function RecurringDialog(props: {
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={props.onClose} className="btn">
-            {cs.transactionDialog.cancel}
+            {ui.transactionDialog.cancel}
           </button>
           <button type="submit" className="btn btn-primary">
-            {cs.transactionDialog.save}
+            {ui.transactionDialog.save}
           </button>
         </div>
       </form>

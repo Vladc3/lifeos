@@ -1,5 +1,5 @@
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { formatDay } from "../../lib/dates";
 import { DailyLimitCard } from "./DailyLimitCard";
 import { GoalCard } from "./GoalCard";
@@ -25,7 +25,7 @@ export function TodayScreen(props: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <h1 className="text-3xl font-semibold tracking-tight">
-            {cs.modules.today}
+            {ui.modules.today}
           </h1>
           <p className="text-lg text-text-muted">{formatDay(today)}</p>
         </div>
@@ -35,7 +35,7 @@ export function TodayScreen(props: Props) {
           className="btn btn-primary"
           onClick={props.onNewExpense}
         >
-          {cs.today.newExpense}
+          {ui.today.newExpense}
         </button>
       </div>
       <ReviewCard

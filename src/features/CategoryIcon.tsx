@@ -1,4 +1,4 @@
-import { cs } from "../i18n/cs";
+import { ui } from "../i18n";
 import { categoryIcon, type CategoryIconShape } from "../lib/categoryIcons";
 
 /** FIN-03: a category's icon in its colour. Decorative, the name stands beside it. */
@@ -43,16 +43,16 @@ export function IconPicker(props: {
 }) {
   return (
     <fieldset>
-      <legend className="label mb-1">{cs.settings.icon}</legend>
+      <legend className="label mb-1">{ui.settings.icon}</legend>
       <div className="grid grid-cols-8 gap-1.5">
         {props.icons.map((icon) => (
-          <label key={icon.id} title={icon.name}>
+          <label key={icon.id} title={ui.icons[icon.id]}>
             <input
               type="radio"
               name="icon"
               checked={categoryIcon(props.value).id === icon.id}
               onChange={() => props.onChange(icon.id)}
-              aria-label={icon.name}
+              aria-label={ui.icons[icon.id]}
               className="peer sr-only"
             />
             <span className="flex h-10 items-center justify-center rounded-md border border-transparent hover:bg-border peer-checked:border-text peer-checked:bg-border peer-focus-visible:outline-2 peer-focus-visible:outline-text">

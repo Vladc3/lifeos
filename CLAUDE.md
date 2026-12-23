@@ -13,7 +13,7 @@ Lokální desktop app (Tauri 2 + React + TypeScript + SQLite) pro návyky a osob
 
 - `npm run tauri dev` – spuštění aplikace (vývojová data, identifier `….dev`)
 - `npm run build:release` – verze pro reálné používání (reálná data)
-- `npm run demo` – smyšlená data do vývojové DB (PUB-04, reálné DB se nedotkne)
+- `npm run demo` – smyšlená data anglicky v EUR (`-- cs` česky v CZK) do vývojové DB (PUB-04, reálné DB se nedotkne)
 - `npm test` – Vitest
 - `npm run lint` – tsc + ESLint + Prettier check
 - `cd src-tauri && cargo test && cargo clippy -- -D warnings && cargo fmt --check`
@@ -22,6 +22,7 @@ Lokální desktop app (Tauri 2 + React + TypeScript + SQLite) pro návyky a osob
 
 - `src/lib/` – čistá byznys logika (`streaks.ts`, `dailyLimit.ts`, `goals.ts`), testy vedle jako `*.test.ts`
 - `src/features/<modul>/` – UI komponenty modulu (today, habits, finance, review, settings)
+- `src/i18n/` – všechny texty UI, `en.ts` je základ; nový text patří do všech 4 jazyků (NFR-09)
 - `src/db/` – přístup k SQLite (repozitáře)
 - `src-tauri/migrations/` – SQL migrace, číslované
 
@@ -29,7 +30,7 @@ Lokální desktop app (Tauri 2 + React + TypeScript + SQLite) pro návyky a osob
 
 - TypeScript strict, žádné `any`.
 - Výpočty z PRD sekce „Výpočty a pravidla“ jsou jen v `src/lib` jako čisté funkce. Dnešní datum se předává parametrem, nikdy `new Date()` uvnitř logiky.
-- Peníze jsou vždy celé číslo v haléřích (INTEGER), nikdy float. Formátování až v UI (`1 234 Kč`).
+- Peníze jsou vždy celé číslo v haléřích (INTEGER), nikdy float. Formátování až v UI podle jazyka a měny (`formatMoney`).
 - Data jako `YYYY-MM-DD` v lokálním čase, týden začíná pondělí.
 - Změna schématu = nová migrace. Existující migraci nikdy neupravuj.
 - SQL jen s parametry, nikdy skládáním stringů.

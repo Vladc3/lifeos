@@ -17,7 +17,7 @@ import {
 } from "../../db/reviews";
 import { expensesBetween, type ExpenseTotals } from "../../db/transactions";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { addDays, formatWeek, weekStart } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import { categoryShares } from "../../lib/overview";
@@ -25,7 +25,7 @@ import { weekResult } from "../../lib/stats";
 import { CategoryShares } from "../finance/MonthOverview";
 import { habitRows } from "../habits/habitRows";
 
-const t = cs.review;
+const t = ui.review;
 const FIELDS = ["went_well", "went_badly", "change_next"] as const;
 const EMPTY: ReviewText = { went_well: "", went_badly: "", change_next: "" };
 const SAVE_DELAY = 500;
@@ -55,7 +55,7 @@ export function ReviewScreen(props: {
       .then(() => listReviews(db))
       .then(
         (rows) => current && setReviews(rows),
-        () => current && setError(cs.loadError),
+        () => current && setError(ui.loadError),
       );
     return () => {
       current = false;
@@ -74,7 +74,7 @@ export function ReviewScreen(props: {
         () => {
           // Kept for the next flush, unless something newer waits already.
           unsaved.current ??= review;
-          setError(cs.saveError);
+          setError(ui.saveError);
         },
       );
   }, [db]);
@@ -252,7 +252,7 @@ function WeekOverview(props: {
   if (failed)
     return (
       <p role="alert" className="text-danger">
-        {cs.loadError}
+        {ui.loadError}
       </p>
     );
   if (data?.week !== week) return null; // never one week under another's title
@@ -282,7 +282,7 @@ function WeekOverview(props: {
                 <span className="text-text-muted">
                   {result.done}/{result.planned}
                 </span>{" "}
-                · {result.percent} %
+                · {ui.percent(result.percent)}
               </span>
             </li>
           ))}

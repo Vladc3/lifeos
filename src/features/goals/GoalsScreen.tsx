@@ -16,7 +16,7 @@ import {
 import { listInvestments, type Investment } from "../../db/investments";
 import { generateRecurring } from "../../db/recurring";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { formatDate, monthOf, shiftMonth } from "../../lib/dates";
 import {
   goalPlan,
@@ -34,7 +34,7 @@ import { FinanceOverview } from "./FinanceOverview";
 import { GoalDialog } from "./GoalDialog";
 import { InvestmentsSection } from "./InvestmentsSection";
 
-const t = cs.goals;
+const t = ui.goals;
 
 interface Data {
   goals: Goal[];
@@ -122,7 +122,7 @@ export function goalView(
     return {
       percent: limitProgress(spent, target),
       over: spent > target,
-      summary: cs.finance.spentOf(formatMoney(spent), formatMoney(target)),
+      summary: ui.finance.spentOf(formatMoney(spent), formatMoney(target)),
       status: started && result !== "open" ? t.lastMonth[result] : null,
     };
   }
@@ -146,7 +146,7 @@ export function goalView(
   return {
     percent: Math.floor((total / target) * 100),
     over: false,
-    summary: `${cs.finance.spentOf(formatMoney(total), formatMoney(target))} · ${t.until(formatDate(deadline))}`,
+    summary: `${ui.finance.spentOf(formatMoney(total), formatMoney(target))} · ${t.until(formatDate(deadline))}`,
     status: goal.achieved_at
       ? t.achieved
       : goal.paused_at
@@ -193,10 +193,10 @@ export function GoalsScreen(props: {
         generated ? loadDailyLimit(db, today) : undefined,
       ]);
       if (!current) return;
-      setError(generated ? null : cs.recurring.generateError);
+      setError(generated ? null : ui.recurring.generateError);
       setData({ goals, spending, last, investments, limit });
     }
-    load().catch(() => current && setError(cs.loadError));
+    load().catch(() => current && setError(ui.loadError));
     return () => {
       current = false;
     };
@@ -209,7 +209,7 @@ export function GoalsScreen(props: {
     try {
       await action();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     } finally {
       reload();
     }

@@ -1,3 +1,4 @@
+import { ui } from "../i18n";
 import { addDays } from "../lib/dates";
 import {
   noSpendLogs,
@@ -91,9 +92,9 @@ export async function createNoSpendHabit(
 ): Promise<number | "exists"> {
   const result = await db.execute(
     `INSERT INTO habits (name, icon, type, frequency, start_date, auto_rule)
-     SELECT 'Den bez utrácení', '💸', 'check', 'daily', $1, 'no_spend'
+     SELECT $2, '💸', 'check', 'daily', $1, 'no_spend'
      WHERE NOT EXISTS (SELECT 1 FROM habits WHERE auto_rule = 'no_spend')`,
-    [today],
+    [today, ui.habits.autoName],
   );
   return result.rowsAffected === 0 ? "exists" : (result.lastInsertId as number);
 }

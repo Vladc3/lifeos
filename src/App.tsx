@@ -24,7 +24,7 @@ import { LockScreen } from "./features/lock/LockScreen";
 import { Onboarding } from "./features/onboarding/Onboarding";
 import { TodayScreen } from "./features/today/TodayScreen";
 import { useCheckins } from "./features/today/useCheckins";
-import { cs } from "./i18n/cs";
+import { ui } from "./i18n";
 import { todayLocal } from "./lib/dates";
 import {
   MODULES,
@@ -71,7 +71,7 @@ function Gate() {
           role="alert"
           className="rounded-md border border-danger p-4 text-danger"
         >
-          <p className="font-semibold">{cs.dbError}</p>
+          <p className="font-semibold">{ui.dbError}</p>
           <p className="mt-1 text-sm text-text-muted">{dbError}</p>
         </div>
         <BackupSettings db={null} />
@@ -190,9 +190,9 @@ function Shell({ db }: { db: Db }) {
 
   return (
     <div className="grid h-screen grid-cols-[13.5rem_1fr]">
-      <nav aria-label={cs.nav} className="glass m-3 mr-0 p-3">
+      <nav aria-label={ui.nav} className="glass m-3 mr-0 p-3">
         <p className="px-3 pt-2 pb-4 font-semibold tracking-tight">
-          {cs.appName}
+          {ui.appName}
         </p>
         <div className="relative flex flex-col gap-1">
           {/* One light plate that slides to the open module. */}
@@ -212,7 +212,7 @@ function Shell({ db }: { db: Db }) {
               className="group relative flex h-10 items-center gap-3 rounded-md px-3 text-left text-text-muted transition-colors duration-150 hover:text-text aria-[current=page]:text-text"
             >
               <ModuleIcon module={module} />
-              <span className="flex-1">{cs.modules[module]}</span>
+              <span className="flex-1">{ui.modules[module]}</span>
               <kbd className="font-sans text-xs text-text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
                 Ctrl+{index + 1}
               </kbd>
@@ -228,14 +228,14 @@ function Shell({ db }: { db: Db }) {
               role="alert"
               className="mb-6 rounded-md border border-danger p-4 text-danger"
             >
-              {cs.backup.restoreFailed}
+              {ui.backup.restoreFailed}
             </p>
           )}
           <UpdateBanner updates={updates} />
           {/* Dnes has its own, with the date */}
           {active !== "today" && (
             <h1 className="mb-5 text-3xl font-semibold tracking-tight">
-              {cs.modules[active]}
+              {ui.modules[active]}
             </h1>
           )}
           {active === "today" ? (

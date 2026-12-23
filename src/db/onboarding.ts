@@ -15,6 +15,11 @@ const USED = `SELECT
   OR EXISTS (SELECT 1 FROM settings WHERE key = 'monthly_budget' AND CAST(value AS INTEGER) > 0)
   AS used`;
 
+export async function isUsed(db: Db): Promise<boolean> {
+  const [row] = await db.select<{ used: number }[]>(USED);
+  return Boolean(row?.used);
+}
+
 /**
  * ONB-01 (R2): the wizard only when onboarding_done is missing and the DB is
  * empty. A used DB without the key gets it silently, so it never asks later.
@@ -24,8 +29,7 @@ const USED = `SELECT
 export async function shouldOnboard(db: Db): Promise<boolean> {
   if (await getSetting(db, "onboarding_done")) return false;
   if (await getSetting(db, "onboarding_started")) return true;
-  const [row] = await db.select<{ used: number }[]>(USED);
-  if (!row?.used) {
+  if (!(await isUsed(db))) {
     await setSetting(db, "onboarding_started", "1");
     return true;
   }

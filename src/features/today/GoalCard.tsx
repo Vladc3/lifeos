@@ -6,12 +6,12 @@ import {
   type GoalSpending,
 } from "../../db/goals";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { monthOf, shiftMonth } from "../../lib/dates";
 import { topGoal } from "../../lib/goals";
 import { goalView, ProgressRing } from "../goals/GoalsScreen";
 
-const t = cs.today;
+const t = ui.today;
 
 interface Data {
   goal: Goal | undefined;
@@ -40,7 +40,7 @@ export function GoalCard(props: {
     ]).then(
       ([goals, spending, last]) =>
         current && setData({ goal: topGoal(goals), spending, last }),
-      () => current && setError(cs.loadError),
+      () => current && setError(ui.loadError),
     );
     return () => {
       current = false;
@@ -61,7 +61,9 @@ export function GoalCard(props: {
             over={view.over}
             className="size-20"
           >
-            <span className="text-lg font-semibold">{view.percent} %</span>
+            <span className="text-lg font-semibold">
+              {ui.percent(view.percent)}
+            </span>
           </ProgressRing>
           <div>
             <p className="text-lg font-semibold">

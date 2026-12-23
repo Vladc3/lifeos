@@ -10,15 +10,15 @@ import {
 } from "recharts";
 import type { Category } from "../../db/categories";
 import type { ExpenseTotals, Transaction } from "../../db/transactions";
-import { cs } from "../../i18n/cs";
+import { locale, ui } from "../../i18n";
 import { CategoryLabel } from "../CategoryIcon";
 import { formatMoney } from "../../lib/money";
 import { categoryShares, dailySeries, monthTotals } from "../../lib/overview";
 
-const t = cs.finance;
+const t = ui.finance;
 
 const crowns = (halere: number) =>
-  new Intl.NumberFormat("cs-CZ").format(Math.round(halere / 100));
+  new Intl.NumberFormat(locale.tag).format(Math.round(halere / 100));
 
 function Stat(props: { label: string; value: number; negative?: boolean }) {
   return (
@@ -46,7 +46,7 @@ export function CategoryShares({
           <div className="flex justify-between gap-4 text-sm">
             <CategoryLabel category={share} />
             <span className="text-text-muted">
-              {formatMoney(share.amount)} · {share.percent} %
+              {formatMoney(share.amount)} · {ui.percent(share.percent)}
             </span>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border">

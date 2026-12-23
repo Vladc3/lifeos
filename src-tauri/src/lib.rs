@@ -38,6 +38,17 @@ fn take_new_expense(requested: State<NewExpenseRequested>) -> bool {
     requested.take()
 }
 
+/// Open, New expense, Quit: the texts live in src/i18n, the menu here (NFR-09).
+struct TrayItems([MenuItem<tauri::Wry>; 3]);
+
+#[tauri::command]
+fn set_tray_labels(items: State<TrayItems>, labels: [String; 3]) -> Result<(), String> {
+    for (item, label) in items.0.iter().zip(labels) {
+        item.set_text(label).map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
 /// NFR-06. Async: Argon2 is slow on purpose and must not freeze the window.
 #[tauri::command(async)]
 fn hash_pin(pin: String) -> Result<String, String> {
@@ -126,6 +137,7 @@ pub fn run() {
         .manage(update::Pending::default())
         .invoke_handler(tauri::generate_handler![
             take_new_expense,
+            set_tray_labels,
             hash_pin,
             verify_pin,
             restore_backup,
@@ -140,13 +152,13 @@ pub fn run() {
                     .plugin(tauri_plugin_updater::Builder::new().build())?;
             }
 
-            // The only UI strings outside src/i18n/cs.ts: the tray menu is native
-            // (Rust). Exception from NFR-09 until English is added (PRD v0.6, B4).
-            let open = MenuItem::with_id(app, "open", "Otevřít", true, None::<&str>)?;
+            // English until the frontend knows the language (set_tray_labels, NFR-09).
+            let open = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
             let new_expense =
-                MenuItem::with_id(app, "new_expense", "Nový výdaj", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Ukončit", true, None::<&str>)?;
+                MenuItem::with_id(app, "new_expense", "New expense", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &new_expense, &quit])?;
+            app.manage(TrayItems([open, new_expense, quit]));
             let icon = app
                 .default_window_icon()
                 .cloned()

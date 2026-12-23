@@ -1,7 +1,10 @@
-import type { ModuleId } from "../lib/shortcuts";
+import type { Texts } from "./en";
+import { plural as forms } from "./plural";
 
-// All UI text lives here (NFR-09), so English can be added after 1.0.
-export const cs = {
+const plural = (count: number, words: [string, string, string]) =>
+  forms("cs", count, words);
+
+export const cs = (currency: string): Texts => ({
   appName: "Life OS",
   nav: "Moduly",
   modules: {
@@ -11,8 +14,17 @@ export const cs = {
     goals: "Cíle",
     review: "Review",
     settings: "Nastavení",
-  } satisfies Record<ModuleId, string>,
+  },
+  tray: { open: "Otevřít", newExpense: "Nový výdaj", quit: "Ukončit" },
+  percent: (value: number) => `${value} %`,
   dbError: "Databázi se nepodařilo otevřít.",
+  language: {
+    heading: "Jazyk a měna",
+    language: "Jazyk",
+    currency: "Měna",
+    hint: "Změna měny změní jen symbol. Částky se nepřepočítají a názvy, které už máš, zůstanou.",
+    error: "Změnu se nepodařilo uložit.",
+  },
   settings: {
     tabs: {
       finance: "Finance",
@@ -26,7 +38,7 @@ export const cs = {
     checkinTime: (name: string) => `${name}: čas`,
     checkinHint:
       "Notifikace přijde, jen když app v tu chvíli běží (i schovaná v liště).",
-    budget: "Celkový měsíční rozpočet (Kč)",
+    budget: `Celkový měsíční rozpočet (${currency})`,
     budgetHint: "Prázdné = rozpočet nenastavený.",
     budgetSaved: "Uloženo.",
     budgetError: "Rozpočet musí být kladná částka, nejvýš 2 desetinná místa.",
@@ -41,7 +53,7 @@ export const cs = {
     icon: "Ikona",
     color: "Barva",
     kind: "Typ",
-    limit: "Měsíční limit (Kč)",
+    limit: `Měsíční limit (${currency})`,
     limitHint: "Prázdné = bez limitu.",
     noLimit: "bez limitu",
     edit: "Upravit",
@@ -62,7 +74,7 @@ export const cs = {
         "Kategorii používá aktivní opakovaná platba nebo cíl. Nejdřív je archivuj, jinak by platby chodily do skryté kategorie.",
     },
     kindChange: (count: number) =>
-      `Změní se i ${count} ${transactionsWord(count)} této kategorie. Pokračovat?`,
+      `Změní se i ${count} ${plural(count, ["transakce", "transakce", "transakcí"])} této kategorie. Pokračovat?`,
     kindChangeConfirm: "Pokračovat",
   },
   money: {
@@ -117,7 +129,7 @@ export const cs = {
   transactionDialog: {
     titleNew: "Nová transakce",
     titleEdit: "Upravit transakci",
-    amount: "Částka (Kč)",
+    amount: `Částka (${currency})`,
     kind: "Typ",
     category: "Kategorie",
     date: "Datum",
@@ -136,7 +148,7 @@ export const cs = {
     newAccount: "Nový účet",
     editAccount: "Upravit účet",
     name: "Název",
-    balance: "Kolik na něm teď je (Kč)",
+    balance: `Kolik na něm teď je (${currency})`,
     balanceHint:
       "Když se částka liší od banky, přepiš ji. Zapsané transakce se nezmění.",
     total: "Celkem peněz",
@@ -212,7 +224,7 @@ export const cs = {
       "Zatím tu nemáš žádný cíl. Přidej si třeba dovolenou, na kterou chceš našetřit.",
     name: "Název",
     icon: "Ikona",
-    amount: "Cílová částka (Kč)",
+    amount: `Cílová částka (${currency})`,
     deadline: "Termín",
     edit: "Upravit",
     pause: "Pozastavit",
@@ -225,7 +237,7 @@ export const cs = {
       limit: "Limitový",
       no_spend: "Návykový",
     },
-    limitAmount: "Limit za měsíc (Kč)",
+    limitAmount: `Limit za měsíc (${currency})`,
     category: "Kategorie",
     days: "Dnů bez utrácení za měsíc",
     noSpendCount: (days: number, target: number) =>
@@ -267,10 +279,10 @@ export const cs = {
     empty: "Zatím tu nemáš žádnou investici.",
     name: "Název",
     icon: "Ikona",
-    value: "Aktuální hodnota (Kč)",
+    value: `Aktuální hodnota (${currency})`,
     valueHint:
       "Uložením změněné hodnoty ji přepíšeš, dosavadní vklady v ní jsou.",
-    monthlyDeposit: "Měsíční vklad (Kč)",
+    monthlyDeposit: `Měsíční vklad (${currency})`,
     monthlyDepositHint: "O tuto částku se sníží denní limit.",
     perMonth: (amount: string) => `${amount} měsíčně`,
     remaining: (amount: string) => `Tento měsíc zbývá vložit ${amount}`,
@@ -352,12 +364,33 @@ export const cs = {
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
     valueHint: "0 záznam smaže. Pravý klik nebo Shift+Enter na buňce.",
     valueError: "Zadej celé číslo 0 nebo větší.",
+    autoName: "Den bez utrácení",
     autoTemplate: "💸 Den bez utrácení (automatický)",
     autoHint:
       "Počítá se sám z výdajů: den bez ručního výdaje je splněný. Opakované platby se nepočítají. Do limitu 3 budovaných návyků se nepočítá.",
     autoExists:
       "Den bez utrácení už máš. Když je v archivu, obnov ho tlačítkem Obnovit.",
     auto: "automaticky z výdajů",
+    templates: {
+      sleep: { name: "Spánek do 23:00", min: "do 23:30" },
+      training: { name: "Trénink", min: "10 minut pohybu" },
+      study: { name: "Učení", min: "15 minut" },
+      reading: { name: "Čtení", unit: "stran", min: "1 strana" },
+      water: { name: "Pitný režim", unit: "sklenic", min: "4 sklenice" },
+    },
+  },
+  checkin: {
+    morning: "Dobré ráno",
+    evening: "Večerní check-in",
+    locked: "Odemkni Life OS a podívej se na dnešek.",
+    noHabits: "Dnes nemáš naplánovaný žádný návyk.",
+    habits: (count: number) =>
+      `Dnes máš ${count} ${plural(count, ["návyk", "návyky", "návyků"])}.`,
+    limit: (amount: string) => `Dnes můžeš utratit ${amount}.`,
+    spent: (amount: string) => `Dnes utraceno ${amount}.`,
+    review: "Je neděle, vyplň týdenní review.",
+    missing: (names: string) => `Bez záznamu: ${names}.`,
+    allDone: "Všechny návyky máš zapsané.",
   },
   today: {
     tasks: "Hlavní úkoly dne",
@@ -388,12 +421,15 @@ export const cs = {
   onboarding: {
     step: (step: number, of: number) => `Krok ${step} z ${of}`,
     titles: {
+      language: "Vítej",
       budget: "Rozpočet",
       habits: "Návyky",
       goal: "První cíl",
       end: "Hotovo",
     },
     intros: {
+      language:
+        "Vyber jazyk a měnu. Obojí jde později změnit v Nastavení → Systém.",
       budget:
         "Kolik můžeš za měsíc utratit? Z toho se počítá denní limit. Limity kategorií jsou volitelné, 0 = bez limitu. Krok jde přeskočit.",
       habits:
@@ -411,7 +447,7 @@ export const cs = {
     autoNote: "Do limitu 3 návyků se nepočítá.",
     habitCount: (count: number) => `Vybráno ${count} ze 3.`,
     habitLimit:
-      "Máš 3 budované návyky, víc najednou nejde (CALC-06). Další přidáš, až se některý zaběhne.",
+      "Máš 3 budované návyky, víc najednou nejde. Další přidáš, až se některý zaběhne.",
     addGoal: "Přidat cíl",
   },
   update: {
@@ -510,19 +546,37 @@ export const cs = {
     dueText: "Tři krátké odpovědi: co šlo, co nešlo a co změníš.",
     open: "Napsat review",
   },
+  icons: {
+    "🛒": "Nákup",
+    "🍽️": "Příbor",
+    "☕": "Káva",
+    "🏠": "Bydlení",
+    "🚌": "Autobus",
+    "🏍️": "Auto",
+    "⛽": "Palivo",
+    "✈️": "Cestování",
+    "🏋️": "Sport",
+    "💊": "Zdraví",
+    "✂️": "Kadeřník",
+    "👕": "Oblečení",
+    "🎓": "Škola",
+    "📖": "Knihy",
+    "🎮": "Hry",
+    "🎁": "Dárky",
+    "🐾": "Zvíře",
+    "📱": "Telefon",
+    "🔧": "Opravy",
+    "🔁": "Opakování",
+    "📦": "Ostatní",
+    "💼": "Práce",
+    "💰": "Peníze",
+    "🐷": "Spoření",
+    "💳": "Karta",
+    "💵": "Bankovka",
+    "🏦": "Banka",
+    "🔀": "Převod",
+    "📈": "Investice",
+  },
   loadError: "Data se nepodařilo načíst.",
   saveError: "Uložení se nepovedlo.",
-} as const;
-
-// "1 transakce", "3 transakce", "5 transakcí"
-function transactionsWord(count: number): string {
-  return new Intl.PluralRules("cs").select(count) === "other"
-    ? "transakcí"
-    : "transakce";
-}
-
-// Czech plural: forms for 1, 2–4 and 0 / 5 and more.
-function plural(count: number, [one, few, many]: [string, string, string]) {
-  const rule = new Intl.PluralRules("cs").select(count);
-  return rule === "one" ? one : rule === "few" ? few : many;
-}
+});

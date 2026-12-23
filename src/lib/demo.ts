@@ -51,6 +51,64 @@ export function devDbPath(
   throw new Error(`Systém ${platform} demo skript nepodporuje.`);
 }
 
+/** Demo texts in English (NFR-09). Default categories are translated by i18n/defaults. */
+export const DEMO_EN: Record<string, string> = {
+  Běžný: "Checking",
+  Hotovost: "Cash",
+  Spořicí: "Savings",
+  "měsíční jízdenka": "monthly ticket",
+  faktura: "invoice",
+  dárek: "gift",
+  Předplatné: "Subscriptions",
+  Dovolená: "Holiday",
+  Kurz: "Course",
+  Zábava: "Fun",
+  "Bez utrácení": "No spending",
+  Čtení: "Reading",
+  "Jsem čtenář": "I am a reader",
+  stran: "pages",
+  "1 strana": "1 page",
+  Trénink: "Workout",
+  "Jsem sportovec": "I am an athlete",
+  "10 minut pohybu": "10 minutes of movement",
+  "Spánek do 23:00": "Asleep by 23:00",
+  "do 23:30": "by 23:30",
+  Učení: "Study",
+  "15 minut": "15 minutes",
+  "Zavolat do banky": "Call the bank",
+  "Odeslat fakturu": "Send the invoice",
+  "Koupit dárek": "Buy a gift",
+  "Projít rozpočet": "Go through the budget",
+  "Učení každý den, dva tréninky.": "Studied every day, two workouts.",
+  "Pozdě do postele.": "Late to bed.",
+  "Telefon v 22:00 pryč.": "Phone away at 22:00.",
+  "Čtení skoro denně.": "Read almost every day.",
+  "Moc jídla venku.": "Ate out too often.",
+  "Uvařit si v neděli na dva dny.": "Cook for two days on Sunday.",
+  "Založený rozpočet a první návyky.": "Set up a budget and the first habits.",
+  "Vynechaný trénink.": "Skipped a workout.",
+  "Trénovat hned po škole.": "Train right after school.",
+};
+
+const MONEY = [
+  "amount",
+  "target_amount",
+  "base_value",
+  "monthly_deposit",
+  "opening_balance",
+];
+
+/** The same demo in English, with a tenth of the crowns as euros. */
+export function englishDemo<T>(data: T): T {
+  return JSON.parse(JSON.stringify(data), (key, value: unknown) =>
+    typeof value === "string"
+      ? (DEMO_EN[value] ?? value)
+      : typeof value === "number" && MONEY.includes(key)
+        ? value / 10
+        : value,
+  ) as T;
+}
+
 interface DemoCategory {
   id: number;
   name: string;

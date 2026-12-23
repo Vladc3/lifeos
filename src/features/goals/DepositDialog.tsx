@@ -1,14 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Account } from "../../db/accounts";
 import type { Deposit, DepositInput } from "../../db/goals";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { formatDate } from "../../lib/dates";
 import { validateDepositForm } from "../../lib/depositForm";
 import { formatMoney } from "../../lib/money";
 import { AccountSelect } from "../finance/AccountSelect";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
-const t = cs.goals;
+const t = ui.goals;
 
 /** FIN-07: add a deposit and delete earlier ones. Investments use it too (FIN-12). */
 export function DepositDialog(props: {
@@ -33,7 +33,7 @@ export function DepositDialog(props: {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    load().then(setDeposits, () => setError(cs.loadError));
+    load().then(setDeposits, () => setError(ui.loadError));
     // load is a new function on every parent render, the list follows version.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
@@ -46,7 +46,7 @@ export function DepositDialog(props: {
       setError(null);
       return true;
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
       return false;
     } finally {
       setVersion((v) => v + 1);
@@ -81,7 +81,7 @@ export function DepositDialog(props: {
           {t.depositTitle(props.title)}
         </h2>
         <label className="block">
-          <span className="label">{cs.transactionDialog.amount}</span>
+          <span className="label">{ui.transactionDialog.amount}</span>
           <input
             data-autofocus
             inputMode="decimal"
@@ -92,7 +92,7 @@ export function DepositDialog(props: {
           />
         </label>
         <label className="block">
-          <span className="label">{cs.transactionDialog.date}</span>
+          <span className="label">{ui.transactionDialog.date}</span>
           <input
             type="date"
             max={props.today}
@@ -103,10 +103,10 @@ export function DepositDialog(props: {
         </label>
         {props.accounts && (
           <AccountSelect
-            label={cs.accounts.from}
+            label={ui.accounts.from}
             accounts={props.accounts}
             value={accountId}
-            empty={cs.accounts.elsewhere}
+            empty={ui.accounts.elsewhere}
             onChange={setAccountId}
           />
         )}

@@ -10,7 +10,7 @@ import {
 } from "../../db/habits";
 import { ProgressRing } from "../goals/GoalsScreen";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { addDays, todayLocal } from "../../lib/dates";
 import {
   cellClick,
@@ -21,8 +21,8 @@ import {
   type DayStatus,
 } from "../../lib/habits";
 
-const t = cs.today;
-const h = cs.habits;
+const t = ui.today;
+const h = ui.habits;
 
 interface Data {
   habits: Habit[];
@@ -58,7 +58,7 @@ export function HabitsCard(props: {
     let current = true;
     Promise.all([listHabits(db), listLogs(db, today), listPauses(db)]).then(
       ([habits, logs, pauses]) => current && setData({ habits, logs, pauses }),
-      () => current && setError(cs.loadError),
+      () => current && setError(ui.loadError),
     );
     return () => {
       current = false;
@@ -101,7 +101,7 @@ export function HabitsCard(props: {
     try {
       await setLog(db, row.habit.id, now, next.status, next.value, now);
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     }
     setVersion((v) => v + 1);
   }

@@ -1,6 +1,6 @@
 [package]
 name = "life-os"
-version = "1.0.0"
+version = "1.2.0"
 description = "Life OS: lokální app pro návyky a osobní finance"
 authors = ["Vladc3"]
 license = "MIT"

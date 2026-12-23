@@ -119,15 +119,23 @@ pub async fn prepare(dir: &Path, source: &Path, known: Vec<Migration>) -> Result
     result
 }
 
+/// The connection is closed also after a refusal: a dropped one lets the file
+/// go a moment later, and Windows does not delete a file that is still open.
 async fn check(candidate: &Path, known: Vec<Migration>) -> Result<(), Refusal> {
     let options = SqliteConnectOptions::new().filename(candidate);
     let mut db = SqliteConnection::connect_with(&options)
         .await
         .map_err(|_| Refusal::NotBackup)?;
+    let result = inspect(&mut db, known).await;
+    let closed = db.close().await.map_err(|_| Refusal::Failed);
+    result.and(closed)
+}
+
+async fn inspect(db: &mut SqliteConnection, known: Vec<Migration>) -> Result<(), Refusal> {
     // Only a DB made by this app has its migrations, byte for byte.
     let applied: Vec<(i64, bool, Vec<u8>)> =
         sqlx::query_as("SELECT version, success, checksum FROM _sqlx_migrations ORDER BY version")
-            .fetch_all(&mut db)
+            .fetch_all(&mut *db)
             .await
             .map_err(|_| Refusal::NotBackup)?;
     let known: Vec<_> = known.into_iter().map(as_sqlx).collect();
@@ -145,17 +153,17 @@ async fn check(candidate: &Path, known: Vec<Migration>) -> Result<(), Refusal> {
         return Err(Refusal::NotBackup);
     }
     let healthy: String = sqlx::query_scalar("PRAGMA integrity_check(1)")
-        .fetch_one(&mut db)
+        .fetch_one(&mut *db)
         .await
         .map_err(|_| Refusal::Damaged)?;
     let orphans = sqlx::query("PRAGMA foreign_key_check")
-        .fetch_all(&mut db)
+        .fetch_all(&mut *db)
         .await
         .map_err(|_| Refusal::Damaged)?;
     if healthy != "ok" || !orphans.is_empty() {
         return Err(Refusal::Damaged);
     }
-    db.close().await.map_err(|_| Refusal::Failed)
+    Ok(())
 }
 
 /// None also when the live database is damaged: restoring is the way out then.
@@ -174,21 +182,27 @@ async fn keep_pin(live: &Path, candidate: &Path) -> sqlx::Result<()> {
     let pin = current_pin(live).await;
     let options = SqliteConnectOptions::new().filename(candidate);
     let mut db = SqliteConnection::connect_with(&options).await?;
+    let result = write_pin(&mut db, pin).await;
+    let closed = db.close().await; // always, see check()
+    result.and(closed)
+}
+
+async fn write_pin(db: &mut SqliteConnection, pin: Option<String>) -> sqlx::Result<()> {
     sqlx::query("DELETE FROM settings WHERE key = 'pin_hash'")
-        .execute(&mut db)
+        .execute(&mut *db)
         .await?;
     if let Some(pin) = pin {
         sqlx::query("INSERT INTO settings (key, value) VALUES ('pin_hash', $1)")
             .bind(pin)
-            .execute(&mut db)
+            .execute(&mut *db)
             .await?;
     }
     // The mode a new database gets from plugin-sql; VACUUM INTO does not keep it.
     // Closing the only connection writes the log back, so one file is left.
     sqlx::query("PRAGMA journal_mode = WAL")
-        .execute(&mut db)
+        .execute(&mut *db)
         .await?;
-    db.close().await
+    Ok(())
 }
 
 /// On start, before the DB is opened: swaps a prepared backup in. Returns

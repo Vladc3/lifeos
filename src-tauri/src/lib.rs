@@ -1,6 +1,7 @@
 mod backup;
 mod migrations;
 mod pin;
+mod update;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -122,14 +123,23 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(NewExpenseRequested::default())
+        .manage(update::Pending::default())
         .invoke_handler(tauri::generate_handler![
             take_new_expense,
             hash_pin,
             verify_pin,
             restore_backup,
-            restore_failed
+            restore_failed,
+            update::update_supported,
+            update::check_update,
+            update::install_update
         ])
         .setup(|app| {
+            if update::configured(app.config()) {
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
+            }
+
             // The only UI strings outside src/i18n/cs.ts: the tray menu is native
             // (Rust). Exception from NFR-09 until English is added (PRD v0.6, B4).
             let open = MenuItem::with_id(app, "open", "Otevřít", true, None::<&str>)?;

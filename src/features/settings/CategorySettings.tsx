@@ -12,11 +12,13 @@ import {
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
 import { CATEGORY_COLORS } from "../../lib/categoryColors";
+import { CATEGORY_ICONS, categoryIcon } from "../../lib/categoryIcons";
 import {
   validateCategoryForm,
   type CategoryFormValues,
 } from "../../lib/categoryForm";
 import { formatAmountInput, formatMoney } from "../../lib/money";
+import { CategoryIcon, CategoryLabel } from "../CategoryIcon";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
 const t = cs.settings;
@@ -56,12 +58,8 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
     return (
       <li key={c.id} className="row px-5 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span
-            className="size-3 rounded-full"
-            style={{ background: c.color }}
-          />
           <span className="min-w-0 flex-1">
-            {c.icon} {c.name}
+            <CategoryLabel category={c} />
           </span>
           {c.kind === "expense" && (
             <span className="order-last min-w-20 text-right text-sm text-text-muted">
@@ -192,7 +190,7 @@ function CategoryDialog(props: {
         }
       : {
           name: "",
-          icon: "",
+          icon: "📦",
           color: CATEGORY_COLORS[0],
           kind: "expense",
           budget: "",
@@ -253,14 +251,26 @@ function CategoryDialog(props: {
             className="field"
           />
         </label>
-        <label className="block">
-          <span className="label">{t.icon}</span>
-          <input
-            value={values.icon}
-            onChange={(e) => set({ icon: e.target.value })}
-            className="field w-24"
-          />
-        </label>
+        <fieldset>
+          <legend className="label mb-1">{t.icon}</legend>
+          <div className="grid grid-cols-8 gap-1.5">
+            {CATEGORY_ICONS.map((icon) => (
+              <label key={icon.id} title={icon.name}>
+                <input
+                  type="radio"
+                  name="icon"
+                  checked={categoryIcon(values.icon).id === icon.id}
+                  onChange={() => set({ icon: icon.id })}
+                  aria-label={icon.name}
+                  className="peer sr-only"
+                />
+                <span className="flex h-10 items-center justify-center rounded-md border border-transparent hover:bg-border peer-checked:border-text peer-checked:bg-border peer-focus-visible:outline-2 peer-focus-visible:outline-text">
+                  <CategoryIcon icon={icon.id} color={values.color} />
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <fieldset>
           <legend className="label mb-1">{t.color}</legend>
           <div className="flex flex-wrap gap-2">

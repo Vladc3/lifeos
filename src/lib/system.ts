@@ -5,6 +5,18 @@ export function backupFileName(today: string, time: string): string {
   return `life-os-${today}-${time.replace(/:/g, "")}.db`;
 }
 
+/** SYS-04: made before an update, next to the database. */
+export function updateBackupName(
+  version: string,
+  today: string,
+  time: string,
+): string {
+  return backupFileName(today, time).replace(
+    "life-os-",
+    `life-os-before-update-from-${version}-`,
+  );
+}
+
 /** Same rule as src-tauri/src/pin.rs, which has the last word. */
 export function checkNewPin(
   pin: string,

@@ -1,5 +1,17 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Life OS",
-  "identifier": "io.github.vladc3.lifeos"
+  "identifier": "io.github.vladc3.lifeos",
+  "bundle": {
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENFQkFFMTIxNkQzOTZEODQKUldTRWJUbHRJZUc2emltZmxhQ0V1dFRkNml3T3NLWmQ3QU1wQ0ZlU3dwUmZjUTQ4Y2RKNURGOUcK",
+      "requireSignedVersion": true,
+      "endpoints": [
+        "https://github.com/Vladc3/lifeos/releases/latest/download/latest.json"
+      ]
+    }
+  }
 }

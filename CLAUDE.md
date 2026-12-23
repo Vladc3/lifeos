@@ -34,7 +34,7 @@ Lokální desktop app (Tauri 2 + React + TypeScript + SQLite) pro návyky a osob
 - Změna schématu = nová migrace. Existující migraci nikdy neupravuj.
 - SQL jen s parametry, nikdy skládáním stringů.
 - Žádné cesty natvrdo, jen Tauri app data dir. Vše musí fungovat na Windows i Linuxu.
-- Žádná síťová volání a telemetrie.
+- Žádná síťová volání a telemetrie. Jediná výjimka je kontrola aktualizací v `src-tauri/src/update.rs` (SYS-04).
 - Novou závislost přidej jen se zdůvodněním v plánu.
 - Testy nikdy nemaž ani neoslabuj jen proto, aby prošly.
 

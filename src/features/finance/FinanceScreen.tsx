@@ -13,6 +13,7 @@ import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
 import { formatDate, formatMonth, monthOf, shiftMonth } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
+import { CategoryLabel } from "../CategoryIcon";
 import { BudgetBar } from "./BudgetBar";
 import { MonthOverview } from "./MonthOverview";
 
@@ -171,7 +172,8 @@ export function FinanceScreen(props: Props) {
               limited.map((c) => (
                 <BudgetBar
                   key={c.id}
-                  label={`${c.icon} ${c.name}`}
+                  label={c.name}
+                  category={c}
                   spent={data.expenses.byCategory[c.id] ?? 0}
                   limit={c.monthly_budget}
                 />
@@ -213,7 +215,7 @@ export function FinanceScreen(props: Props) {
                 <option value="">{t.allCategories}</option>
                 {data.categories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.icon} {c.name}
+                    {c.name}
                   </option>
                 ))}
               </select>
@@ -235,9 +237,9 @@ export function FinanceScreen(props: Props) {
                       {formatDate(tx.date)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      {category?.icon} {category?.name}
+                      <CategoryLabel category={category} />
                       {tx.note && (
-                        <span className="block truncate text-sm text-text-muted">
+                        <span className="block truncate pl-7.5 text-sm text-text-muted">
                           {tx.note}
                         </span>
                       )}

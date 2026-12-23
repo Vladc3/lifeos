@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
+import type { Category } from "../../db/categories";
 import { cs } from "../../i18n/cs";
 import { budgetLevel } from "../../lib/budget";
 import { formatMoney } from "../../lib/money";
+import { CategoryLabel } from "../CategoryIcon";
 
 const t = cs.finance;
 
@@ -14,6 +16,7 @@ const levelClass = {
 /** FIN-04 bar: green up to 80 %, orange up to 100 %, red over. */
 export function BudgetBar(props: {
   label: string;
+  category?: Category; // draws its icon before the label
   spent: number;
   limit: number;
 }) {
@@ -23,7 +26,7 @@ export function BudgetBar(props: {
   return (
     <div>
       <div className="flex justify-between gap-4 text-sm">
-        <span>{props.label}</span>
+        <CategoryLabel category={props.category} text={props.label} />
         <span className="text-text-muted">{text}</span>
       </div>
       <div

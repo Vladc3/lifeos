@@ -4,6 +4,7 @@ import { getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
+import { UpdateSettings, type Updates } from "../updates";
 import { BackupSettings } from "./BackupSettings";
 import { BudgetSetting } from "./BudgetSetting";
 import { CategorySettings } from "./CategorySettings";
@@ -11,7 +12,15 @@ import { PinSettings } from "./PinSettings";
 import { RecurringSettings } from "./RecurringSettings";
 
 // Settings in tabs: finance, recurring payments, system (check-ins, backup, PIN).
-export function SettingsScreen({ db, today }: { db: Db; today: string }) {
+export function SettingsScreen({
+  db,
+  today,
+  updates,
+}: {
+  db: Db;
+  today: string;
+  updates: Updates;
+}) {
   const [tab, setTab] = useState<"finance" | "recurring" | "system">("finance");
   const tabs = ["finance", "recurring", "system"] as const;
 
@@ -55,6 +64,7 @@ export function SettingsScreen({ db, today }: { db: Db; today: string }) {
             <CheckinSettings db={db} />
             <BackupSettings db={db} />
             <PinSettings db={db} />
+            <UpdateSettings db={db} updates={updates} />
           </>
         )}
       </div>

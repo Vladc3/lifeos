@@ -15,6 +15,7 @@ import {
   type RecurringFormValues,
 } from "../../lib/recurringForm";
 import { categoryOptions } from "../../lib/transactionForm";
+import { CategoryLabel } from "../CategoryIcon";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
 const t = cs.recurring;
@@ -57,7 +58,7 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
       <li key={payment.id} className="row px-5 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="min-w-0 flex-1">
-            {category?.icon} {payment.name}
+            <CategoryLabel category={category} text={payment.name} />
           </span>
           <span className="order-1 text-sm text-text-muted">
             {t.everyMonth(payment.day_of_month)}
@@ -232,7 +233,7 @@ function RecurringDialog(props: {
             <option value="" />
             {options.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.icon} {c.name}
+                {c.name}
               </option>
             ))}
           </select>

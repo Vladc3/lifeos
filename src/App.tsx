@@ -18,6 +18,7 @@ import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { ReviewScreen } from "./features/review/ReviewScreen";
 import { BackupSettings } from "./features/settings/BackupSettings";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { UpdateBanner, useUpdates } from "./features/updates";
 import { ModuleIcon } from "./features/ModuleIcon";
 import { LockScreen } from "./features/lock/LockScreen";
 import { Onboarding } from "./features/onboarding/Onboarding";
@@ -157,6 +158,8 @@ function Shell({ db }: { db: Db }) {
     invoke<boolean>("restore_failed").then(setRestoreFailed, () => undefined);
   }, []);
 
+  const updates = useUpdates(db, today);
+
   // HAB-07: a click on a check-in makes Rust show the window and emit this.
   useEffect(() => {
     const unlisten = listen("open-today", () => setActive("today"));
@@ -228,6 +231,7 @@ function Shell({ db }: { db: Db }) {
               {cs.backup.restoreFailed}
             </p>
           )}
+          <UpdateBanner updates={updates} />
           {/* Dnes has its own, with the date */}
           {active !== "today" && (
             <h1 className="mb-5 text-3xl font-semibold tracking-tight">
@@ -266,7 +270,7 @@ function Shell({ db }: { db: Db }) {
           ) : active === "review" ? (
             <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
           ) : (
-            <SettingsScreen db={db} today={today} />
+            <SettingsScreen db={db} today={today} updates={updates} />
           )}
         </div>
       </main>

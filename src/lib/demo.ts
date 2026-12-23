@@ -54,6 +54,16 @@ export function devDbPath(
 /** Demo texts in English (NFR-09). Default categories are translated by i18n/defaults. */
 export const DEMO_EN: Record<string, string> = {
   Běžný: "Checking",
+  "Fakturu mám z krku. Večer běh, hlava čistá.":
+    "The invoice is finally out. Evening run, clear head.",
+  "Málo spánku, celý den mlha. Dnes jdu spát dřív.":
+    "Too little sleep, foggy all day. Going to bed early tonight.",
+  "Oběd s tátou, dlouho jsme se neviděli.":
+    "Lunch with Dad, it had been a while.",
+  "Dočetl jsem knihu, další mám připravenou.":
+    "Finished my book, the next one is ready.",
+  "Trénink nevyšel, aspoň procházka.":
+    "Skipped the workout, went for a walk instead.",
   Hotovost: "Cash",
   Spořicí: "Savings",
   "měsíční jízdenka": "monthly ticket",
@@ -476,6 +486,24 @@ export function demoTasks(
     { date: yesterday, title: "Koupit dárek", done: false, position: 3 },
     { date: today, title: "Projít rozpočet", done: false, position: 1 },
   ];
+}
+
+/** PUB-04 diary (DEN-01): the last days, today stays to be written. */
+export function demoJournal(today: string) {
+  const days: [string, number | null, number | null][] = [
+    ["Fakturu mám z krku. Večer běh, hlava čistá.", 4, 4],
+    ["Málo spánku, celý den mlha. Dnes jdu spát dřív.", 2, 1],
+    ["Oběd s tátou, dlouho jsme se neviděli.", 5, 3],
+    ["", 3, 3],
+    ["Dočetl jsem knihu, další mám připravenou.", 4, 3],
+    ["Trénink nevyšel, aspoň procházka.", 3, 2],
+  ];
+  return days.map(([text, mood, energy], i) => ({
+    date: shift(today, -(i + 1)),
+    text,
+    mood,
+    energy,
+  }));
 }
 
 /** PUB-04 reviews (REV-03): the last three weeks, this one stays to be written. */

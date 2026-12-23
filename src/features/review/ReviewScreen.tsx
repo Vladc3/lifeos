@@ -78,7 +78,7 @@ export function ReviewScreen(props: {
         },
       );
   }, [db]);
-  // G3: leaving the module (also by Ctrl+1–6) must not lose the last words.
+  // G3: leaving the module (also by Ctrl+1–7) must not lose the last words.
   useEffect(() => flush, [flush]);
 
   const review = reviews?.find((r) => r.week_start === week);

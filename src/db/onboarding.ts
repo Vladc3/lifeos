@@ -11,6 +11,7 @@ const USED = `SELECT
   OR EXISTS (SELECT 1 FROM investments)
   OR EXISTS (SELECT 1 FROM accounts WHERE opening_balance IS NOT NULL)
   OR EXISTS (SELECT 1 FROM transfers)
+  OR EXISTS (SELECT 1 FROM journal_entries)
   OR EXISTS (SELECT 1 FROM categories WHERE monthly_budget > 0)
   OR EXISTS (SELECT 1 FROM settings WHERE key = 'monthly_budget' AND CAST(value AS INTEGER) > 0)
   AS used`;

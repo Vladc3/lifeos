@@ -2,6 +2,14 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Deník (DEN-01, 1.3.0)
+
+1. **Data nekopíruj, čti je znovu.** Pohled na den nemá vlastní tabulku. Úkoly, návyky a útratu skládá z toho, co už je uložené (`src/features/journal/DayOverview.tsx`), takže se nemá co rozejít.
+2. **Zápisy do databáze musí jít po sobě.** Plugin používá víc spojení najednou a dvě rychlá uložení by se mohla předběhnout. `src/features/journal/queue.ts` je řadí za sebe a další obrazovka si přečte až to, co ta předchozí uložila.
+3. **Klíč komponenty řeší přepnutí dne.** `key={date}` v `JournalScreen.tsx` znamená, že jiný den je jiný editor. Ten starý při odchodu uloží poslední slova ke správnému datu.
+
+**Co zdrželo:** test pro archivovaný návyk počítal s vlastním pravidlem. Archivace ale už zakládá pauzu (`src/db/habits.ts`, `archiveHabit`), takže žádné další pravidlo nebylo potřeba. Než napíšeš test, podívej se, jak stav vzniká.
+
 ## Jazyky a měny (NFR-09, 1.2.0)
 
 1. **Správné pořadí ušetří přepisování.** Jazyk se nastaví dřív, než se načte zbytek appky (`src/main.tsx`, `start`). Komponenty si dál čtou texty do konstant a změnil se v nich skoro jen import.

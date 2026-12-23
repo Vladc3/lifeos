@@ -35,10 +35,10 @@ import {
   cellClick,
   isLoggable,
   statusForValue,
-  type DayStatus,
 } from "../../lib/habits";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 import { limitMessage } from "./HabitDialog";
+import { cellLook } from "./cellLook";
 import { habitRows } from "./habitRows";
 import { HabitStats } from "./HabitStats";
 
@@ -49,15 +49,6 @@ interface Data {
   logs: StoredLog[];
   pauses: StoredPause[];
 }
-
-const cellLook: Record<DayStatus, { symbol: string; className: string }> = {
-  done: { symbol: "✓", className: "bg-success text-bg" },
-  minimum: { symbol: "◐", className: "bg-warning text-bg" },
-  missed: { symbol: "✗", className: "bg-text/5 text-danger" },
-  rest: { symbol: "–", className: "bg-text/5 text-text-muted" },
-  pending: { symbol: "·", className: "bg-text/5 text-text-muted" },
-  unscheduled: { symbol: "", className: "bg-text/2" },
-};
 
 /** HAB-03 matrix, HAB-04 streak. All rules come from src/lib/habits.ts. */
 export function HabitsScreen(props: {

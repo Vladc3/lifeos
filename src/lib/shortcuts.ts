@@ -4,6 +4,7 @@ export const MODULES = [
   "finance",
   "goals",
   "review",
+  "journal",
   "settings",
 ] as const;
 export type ModuleId = (typeof MODULES)[number];
@@ -20,7 +21,7 @@ export interface ShortcutEvent {
 export function moduleForShortcut(event: ShortcutEvent): ModuleId | null {
   if (!event.ctrlKey || event.shiftKey || event.altKey || event.metaKey)
     return null;
-  const match = /^Digit([1-6])$/.exec(event.code);
+  const match = /^Digit([1-7])$/.exec(event.code);
   return match ? MODULES[Number(match[1]) - 1] : null;
 }
 

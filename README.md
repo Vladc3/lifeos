@@ -23,6 +23,7 @@ It also answers one question every morning: how much can I spend today?
 - **Finance**: accounts with running balances, transfers and net worth, quick entry (Ctrl+N or the tray), category budgets, recurring payments, search, monthly charts.
 - **Goals**: saving, limit and no-spend goals with priorities, investment accounts.
 - **Review**: a short weekly review next to the week's habits and spending, offered every Sunday.
+- **Diary**: a few words, mood and energy for each day, next to that day's tasks, habits and spending. Search finds words without accents.
 - **System**: morning and evening check-ins, start on login, backup and restore, optional PIN lock.
 
 The UI speaks English, Czech, Slovak and Polish, with amounts in euros, Czech crowns or Polish złoty. The first run follows your system language; you can change both in **Settings → System**. Changing the currency does not convert amounts.
@@ -32,6 +33,8 @@ The UI speaks English, Czech, Slovak and Polish, with amounts in euros, Czech cr
 | ![Today](docs/screenshots/today.png)     | ![Habits](docs/screenshots/habits.png)        |
 | **Finance**                              | **Weekly review**                             |
 | ![Finance](docs/screenshots/finance.png) | ![Weekly review](docs/screenshots/review.png) |
+| **Diary**                                |                                               |
+| ![Diary](docs/screenshots/diary.png)     |                                               |
 
 _Screenshots from made-up demo data (`npm run demo`)._
 

@@ -15,6 +15,7 @@ import {
 import { GoalsScreen } from "./features/goals/GoalsScreen";
 import { HabitDialog } from "./features/habits/HabitDialog";
 import { HabitsScreen } from "./features/habits/HabitsScreen";
+import { JournalScreen } from "./features/journal/JournalScreen";
 import { ReviewScreen } from "./features/review/ReviewScreen";
 import { BackupSettings } from "./features/settings/BackupSettings";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
@@ -272,6 +273,8 @@ function Shell({ db }: { db: Db }) {
             <GoalsScreen db={db} today={today} dataVersion={dataVersion} />
           ) : active === "review" ? (
             <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
+          ) : active === "journal" ? (
+            <JournalScreen db={db} today={today} dataVersion={dataVersion} />
           ) : (
             <SettingsScreen db={db} today={today} updates={updates} />
           )}

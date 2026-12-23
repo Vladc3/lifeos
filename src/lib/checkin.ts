@@ -49,10 +49,11 @@ export interface CheckinInput {
   limit: number | null; // CALC-07 shown value in haléře, null = no budget
   spentToday: number; // haléře
   reviewDue: boolean; // REV-01, see stats.ts
+  journalDue?: boolean; // DEN-01; never what the entry says
   locked?: boolean; // NFR-06: a locked app shows no data, not even here
 }
 
-/** CALC-12. The evening one also asks for the weekly review (REV-01). */
+/** CALC-12. The evening one also asks for the diary (DEN-01) and review (REV-01). */
 export function checkinContent(input: CheckinInput): {
   title: string;
   body: string;
@@ -71,6 +72,7 @@ export function checkinContent(input: CheckinInput): {
     missing.length > 0 ? t.missing(missing.join(", ")) : t.allDone,
     t.spent(formatMoney(input.spentToday)),
   ];
+  if (input.journalDue) parts.push(t.journal);
   if (input.reviewDue) parts.push(t.review);
   return { title, body: parts.join(" ") };
 }

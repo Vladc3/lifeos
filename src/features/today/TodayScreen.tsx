@@ -1,6 +1,7 @@
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { formatDay } from "../../lib/dates";
+import { JournalEditor } from "../journal/JournalEditor";
 import { DailyLimitCard } from "./DailyLimitCard";
 import { GoalCard } from "./GoalCard";
 import { HabitsCard } from "./HabitsCard";
@@ -62,6 +63,16 @@ export function TodayScreen(props: Props) {
             onOpenGoals={props.onOpenGoals}
           />
         </div>
+        {/* DEN-01. No dataVersion: a reload must not touch text being typed. */}
+        <section
+          aria-labelledby="journal-heading"
+          className="panel md:col-span-2"
+        >
+          <h2 id="journal-heading" className="label mb-3">
+            {ui.journal.question}
+          </h2>
+          <JournalEditor key={today} db={db} date={today} rows={3} />
+        </section>
       </div>
     </div>
   );

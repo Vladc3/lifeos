@@ -613,11 +613,12 @@ export const pl = (currency: string): Texts => ({
     cancel: "Anuluj",
     nameMissing: "Nazwij kalendarz.",
     hint: "Tylko do odczytu: Life OS pokazuje kalendarz, którego już używasz, i nigdy go nie zmienia. Adres zostaje tylko na tym komputerze, poza bazą i kopiami.",
+    warning:
+      "Kto ma adres, może czytać kalendarz, więc nikomu go nie dawaj. Google może zamienić go na nowy (Resetuj).",
     where: "Gdzie znajdę adres",
     guide: [
       "Kalendarz Google na komputerze: Ustawienia → po lewej wybierz swój kalendarz → Integracja kalendarza → skopiuj „Tajny adres w formacie iCal”. Jeśli konto służbowe lub szkolne go nie pokazuje, wyłączył go administrator.",
       "Apple (iCloud): w aplikacji Kalendarz stuknij (i) przy kalendarzu → włącz Kalendarz publiczny → Udostępnij łącze → skopiuj. Apple nie ma tajnego adresu, więc kalendarz przeczyta każdy, kto ma to łącze.",
-      "Kto ma adres, może czytać kalendarz, więc nikomu go nie dawaj. Google może zamienić go na nowy (Resetuj).",
     ],
     errors: {
       url: "Adres musi zaczynać się od https:// lub webcal://.",

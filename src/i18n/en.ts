@@ -606,11 +606,12 @@ export const en = (currency: string) => ({
     cancel: "Cancel",
     nameMissing: "Give the calendar a name.",
     hint: "Read only: Life OS shows the calendar you already use and never changes it. The address is kept only on this computer, outside the database and backups.",
+    warning:
+      "Anyone who has the address can read the calendar, so share it with nobody. Google can replace it with a new one (Reset).",
     where: "Where to find the address",
     guide: [
       "Google Calendar on a computer: Settings → pick your calendar on the left → Integrate calendar → copy “Secret address in iCal format”. If a work or school account does not show it, the admin turned it off.",
       "Apple (iCloud): in the Calendar app tap the info button (i) next to the calendar → turn on Public Calendar → Share Link → copy. Apple has no secret address, so anyone with this link can read the calendar.",
-      "Anyone who has the address can read the calendar, so share it with nobody. Google can replace it with a new one (Reset).",
     ],
     errors: {
       url: "The address must start with https:// or webcal://.",

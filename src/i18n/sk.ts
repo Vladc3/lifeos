@@ -602,11 +602,12 @@ export const sk = (currency: string): Texts => ({
     cancel: "Zrušiť",
     nameMissing: "Pomenuj kalendár.",
     hint: "Len na čítanie: Life OS ukazuje kalendár, ktorý už používaš, a nikdy ho nezmení. Adresa zostáva len v tomto počítači, mimo databázy a záloh.",
+    warning:
+      "Kto adresu má, kalendár si prečíta, tak ju nikomu nedávaj. Google ju vie vymeniť za novú (Resetovať).",
     where: "Kde adresu nájdem",
     guide: [
       "Google Kalendár na počítači: Nastavenia → vľavo vyber svoj kalendár → Integrovať kalendár → skopíruj „Tajná adresa vo formáte iCal“. Ak ju pracovný alebo školský účet neukazuje, vypol ju správca.",
       "Apple (iCloud): v appke Kalendár klepni pri kalendári na (i) → zapni Verejný kalendár → Zdieľať odkaz → skopíruj. Apple tajnú adresu nemá, takže kalendár si prečíta každý, kto má tento odkaz.",
-      "Kto adresu má, kalendár si prečíta, tak ju nikomu nedávaj. Google ju vie vymeniť za novú (Resetovať).",
     ],
     errors: {
       url: "Adresa musí začínať https:// alebo webcal://.",

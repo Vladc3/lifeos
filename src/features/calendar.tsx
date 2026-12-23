@@ -284,6 +284,7 @@ export function CalendarSettings() {
           {error}
         </p>
       )}
+      <p className="text-sm">{t.warning}</p>
       <details className="text-sm text-text-muted">
         <summary className="cursor-pointer">{t.where}</summary>
         <ul className="mt-2 list-disc space-y-2 pl-5">

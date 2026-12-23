@@ -602,11 +602,12 @@ export const cs = (currency: string): Texts => ({
     cancel: "Zrušit",
     nameMissing: "Pojmenuj kalendář.",
     hint: "Jen čtení: Life OS ukazuje kalendář, který už používáš, a nikdy ho nezmění. Adresa zůstává jen v tomhle počítači, mimo databázi a zálohy.",
+    warning:
+      "Kdo adresu má, kalendář si přečte, tak ji nikomu nedávej. Google ji umí vyměnit za novou (Resetovat).",
     where: "Kde adresu najdu",
     guide: [
       "Google Kalendář na počítači: Nastavení → vlevo vyber svůj kalendář → Integrace kalendáře → zkopíruj „Tajná adresa ve formátu iCal“. Když ji pracovní nebo školní účet neukazuje, vypnul ji správce.",
       "Apple (iCloud): v appce Kalendář klepni u kalendáře na (i) → zapni Veřejný kalendář → Sdílet odkaz → zkopíruj. Apple tajnou adresu nemá, takže kalendář si přečte každý, kdo tenhle odkaz má.",
-      "Kdo adresu má, kalendář si přečte, tak ji nikomu nedávej. Google ji umí vyměnit za novou (Resetovat).",
     ],
     errors: {
       url: "Adresa musí začínat https:// nebo webcal://.",

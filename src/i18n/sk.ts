@@ -16,6 +16,12 @@ export const sk = (currency: string): Texts => ({
     journal: "Denník",
     settings: "Nastavenia",
   },
+  window: {
+    minimize: "Minimalizovať",
+    maximize: "Maximalizovať",
+    restore: "Obnoviť",
+    close: "Zavrieť",
+  },
   tray: { open: "Otvoriť", newExpense: "Nový výdavok", quit: "Ukončiť" },
   percent: (value: number) => `${value} %`,
   dbError: "Databázu sa nepodarilo otvoriť.",

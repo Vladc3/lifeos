@@ -16,6 +16,12 @@ export const en = (currency: string) => ({
     journal: "Diary",
     settings: "Settings",
   } satisfies Record<ModuleId, string>,
+  window: {
+    minimize: "Minimize",
+    maximize: "Maximize",
+    restore: "Restore",
+    close: "Close",
+  },
   tray: { open: "Open", newExpense: "New expense", quit: "Quit" },
   percent: (value: number) => `${value}%`,
   dbError: "The database could not be opened.",

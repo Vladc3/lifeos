@@ -103,7 +103,7 @@ export function JournalScreen(props: {
             </p>
           )}
           {shown.length > 0 && (
-            <ul className="list max-h-[calc(100vh-14rem)] overflow-auto">
+            <ul className="list max-h-[calc(100vh-14rem-var(--bar))] overflow-auto">
               {shown.map((entry) => (
                 <li key={entry.date}>
                   <button

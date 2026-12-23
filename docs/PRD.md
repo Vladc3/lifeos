@@ -205,6 +205,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 
 **Sklo a světlo**
 
+- Windows: okno má vlastní skleněnou lištu a je průhledné, systém rozostří, co je za ním (`docs/plans/UI-okno-windows.md`). Linux má okno neprůhledné a bez vlastní lišty.
 - Obsah leží na panelech z matného skla. Sklo nikdy není ve skle. Matice návyků je neprůhledná, protože pod sloupcem názvů projíždějí dny.
 - Za sklem je jedno světlo: slunce, v noci měsíc. Poloha a barva se řídí hodinou (`src/lib/ambient.ts`). Jiné pozadí ani obrázky appka nemá.
 - Matnost je namalovaná gradientem, ne přes `backdrop-filter`: WebKitGTK ho bez DMABUF nekreslí.
@@ -330,6 +331,7 @@ Podle plánu `docs/plans/DEN-01-denik.md`:
 
 - Nové DEN-01 až DEN-03 (deník, pohled na den, hledání), modul Deník a migrace 0011.
 - CALC-12: večerní check-in připomene chybějící zápis tomu, kdo si deník vede.
+- Kap. 8: skleněná lišta a průhledné okno ve Windows.
 - Zkratky modulů jdou do Ctrl+7, Nastavení se posunulo z Ctrl+6 na Ctrl+7.
 
 ## Změny ve verzi 1.2

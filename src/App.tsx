@@ -19,6 +19,7 @@ import { JournalScreen } from "./features/journal/JournalScreen";
 import { ReviewScreen } from "./features/review/ReviewScreen";
 import { BackupSettings } from "./features/settings/BackupSettings";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { TitleBar } from "./features/TitleBar";
 import { UpdateBanner, useUpdates } from "./features/updates";
 import { ModuleIcon } from "./features/ModuleIcon";
 import { LockScreen } from "./features/lock/LockScreen";
@@ -42,6 +43,7 @@ import {
 export default function App() {
   return (
     <Ambient>
+      <TitleBar />
       <Gate />
     </Ambient>
   );
@@ -176,7 +178,7 @@ function Shell({ db }: { db: Db }) {
   if (onboarding === null) return null; // one short read, no flash of Dnes
   if (onboarding)
     return (
-      <main className="h-screen overflow-auto">
+      <main className="screen overflow-auto">
         <Onboarding
           db={db}
           today={today}
@@ -190,9 +192,9 @@ function Shell({ db }: { db: Db }) {
     );
 
   return (
-    <div className="grid h-screen grid-cols-[13.5rem_1fr]">
+    <div className="screen grid grid-cols-[13.5rem_1fr]">
       <nav aria-label={ui.nav} className="glass m-3 mr-0 p-3">
-        <p className="px-3 pt-2 pb-4 font-semibold tracking-tight">
+        <p className="px-3 pt-2 pb-4 font-semibold tracking-tight in-data-[os=windows]:hidden">
           {ui.appName}
         </p>
         <div className="relative flex flex-col gap-1">

@@ -18,6 +18,12 @@ export const pl = (currency: string): Texts => ({
     journal: "Dziennik",
     settings: "Ustawienia",
   },
+  window: {
+    minimize: "Minimalizuj",
+    maximize: "Maksymalizuj",
+    restore: "Przywróć",
+    close: "Zamknij",
+  },
   tray: { open: "Otwórz", newExpense: "Nowy wydatek", quit: "Zakończ" },
   percent: (value: number) => `${value}%`,
   dbError: "Nie udało się otworzyć bazy danych.",

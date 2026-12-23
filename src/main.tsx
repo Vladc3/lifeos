@@ -10,6 +10,9 @@ import { detectLocale, setLocale, ui } from "./i18n";
 // NFR-09: the language is known before App loads, so its modules can read `ui`
 // into constants. A DB that does not open is reported by App itself.
 async function start() {
+  // Only Windows has our own title bar and a see-through window (index.css).
+  if (navigator.userAgent.includes("Windows NT"))
+    document.documentElement.dataset.os = "windows";
   const { language, currency } = await openDb()
     .then((db) => loadLocale(db, navigator.languages))
     .catch(() => detectLocale(navigator.languages));

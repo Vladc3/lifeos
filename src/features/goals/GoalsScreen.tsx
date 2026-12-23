@@ -279,7 +279,8 @@ export function GoalsScreen(props: {
           </button>
         </span>
         <ProgressRing percent={view.percent} over={view.over} />
-        <div className="min-w-0 flex-1">
+        {/* basis: when the buttons don't fit beside a readable text, they wrap */}
+        <div className="min-w-0 flex-1 basis-64">
           <p className="font-semibold">
             {goal.icon} {goal.name}
           </p>

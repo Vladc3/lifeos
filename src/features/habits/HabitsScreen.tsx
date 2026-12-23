@@ -107,6 +107,14 @@ export function HabitsScreen(props: {
     };
   }, [db, dataVersion, version]);
 
+  // In a narrow window the end of the month is behind the edge: start at today.
+  const shown = data !== null;
+  useEffect(() => {
+    const day = grid.current?.querySelector<HTMLElement>("th[data-today]");
+    const box = grid.current?.parentElement;
+    if (day && box) box.scrollLeft = day.offsetLeft - box.clientWidth / 2;
+  }, [shown, month]);
+
   const first = `${month}-01`;
   const last = addDays(`${shiftMonth(month, 1)}-01`, -1);
   const days: string[] = [];
@@ -274,11 +282,12 @@ export function HabitsScreen(props: {
           >
             <thead>
               <tr>
-                <th />
+                <th className="sticky left-0 bg-bg" />
                 {days.map((day) => (
                   <th
                     key={day}
                     scope="col"
+                    data-today={day === today ? "" : undefined}
                     className={`w-7 text-xs font-normal ${day === today ? "text-text" : "text-text-muted"}`}
                   >
                     {Number(day.slice(8))}

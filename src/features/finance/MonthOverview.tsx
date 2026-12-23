@@ -11,6 +11,7 @@ import {
 import type { Category } from "../../db/categories";
 import type { ExpenseTotals, Transaction } from "../../db/transactions";
 import { cs } from "../../i18n/cs";
+import { CategoryLabel } from "../CategoryIcon";
 import { formatMoney } from "../../lib/money";
 import { categoryShares, dailySeries, monthTotals } from "../../lib/overview";
 
@@ -43,9 +44,7 @@ export function CategoryShares({
       {shares.map((share) => (
         <li key={share.id}>
           <div className="flex justify-between gap-4 text-sm">
-            <span>
-              {share.icon} {share.name}
-            </span>
+            <CategoryLabel category={share} />
             <span className="text-text-muted">
               {formatMoney(share.amount)} · {share.percent} %
             </span>

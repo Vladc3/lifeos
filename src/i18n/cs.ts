@@ -38,7 +38,7 @@ export const cs = {
     newCategory: "Nová kategorie",
     editCategory: "Upravit kategorii",
     name: "Název",
-    icon: "Ikona (emoji)",
+    icon: "Ikona",
     color: "Barva",
     kind: "Typ",
     limit: "Měsíční limit (Kč)",
@@ -50,7 +50,7 @@ export const cs = {
     delete: "Smazat",
     errors: {
       name: "Zadej název.",
-      icon: "Zadej ikonu, třeba emoji.",
+      icon: "Vyber ikonu.",
       color: "Vyber barvu.",
       budget: "Limit musí být kladná částka, nejvýš 2 desetinná místa.",
       nameTaken: "Aktivní kategorie s tímto názvem už existuje.",

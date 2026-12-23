@@ -99,7 +99,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | --- | --- | --- |
 | FIN-01 | Rychlý zápis transakce (Ctrl+N kdekoli v app). Pole: částka, typ (výdaj / příjem), kategorie, datum (výchozí dnes), poznámka | Fokus je hned na částce, Enter uloží. Nabízí se jen kategorie zvoleného typu, jdou vybrat klávesnicí. Částka > 0, max 2 desetinná místa, desetinná čárka i tečka |
 | FIN-02 | Seznam transakcí | Filtr podle měsíce a kategorie, úprava, smazání s potvrzením |
-| FIN-03 | Správa kategorií | Přidat, upravit (název, ikona, barva, typ výdaj/příjem, měsíční limit jen u výdajových), archivovat. Kategorie s transakcemi nejde smazat, jen archivovat. Změna typu kategorie změní i typ jejích transakcí, předtím se app zeptá s počtem dotčených transakcí |
+| FIN-03 | Správa kategorií | Přidat, upravit (název, ikona, barva, typ výdaj/příjem, měsíční limit jen u výdajových), archivovat. Kategorie s transakcemi nejde smazat, jen archivovat. Ikona se vybírá z 24 kreslených ikon a má barvu kategorie. V DB je uložená jako emoji, emoji bez kresby se ukáže jako krabice. Změna typu kategorie změní i typ jejích transakcí, předtím se app zeptá s počtem dotčených transakcí |
 | FIN-04 | Rozpočet měsíce | Celkový rozpočet (bar všech výdajů měsíce proti `settings.monthly_budget`, bez nastaveného rozpočtu odkaz do Nastavení) + progress bar na každou kategorii s limitem > 0: zelená do 80 %, oranžová 80–100 %, červená nad 100 % |
 | FIN-05 | Opakované platby | Definice: název, částka, kategorie, den v měsíci. Přidat, upravit, archivovat. Při načtení Finance a Cíle a při návratu do okna se vytvoří chybějící transakce za všechny měsíce od prvního měsíce platby až do dneška (CALC-11). Ve fázi 5 přibude spuštění app |
 | FIN-06 | Vlastní finanční cíle, 3 typy: spořicí, limitový, návykový | Libovolný počet. Přidat, upravit, pozastavit, archivovat. Validace podle typu (spořicí: částka + termín v budoucnu, limitový: kategorie + částka, návykový: počet dní 1–31) |
@@ -303,6 +303,8 @@ Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se ste
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
 
 ## Změny ve verzi 1.1
+
+FIN-03: kategorie mají kreslené ikony místo emoji (tvary Lucide, licence ISC, zkopírované do `src/lib/categoryIcons.ts`). Ve výběrových seznamech je jen název.
 
 Podle `docs/plans/UI-sklo.md`: kap. 8 má nové tokeny, sklo, světlo podle hodiny a pravidla pohybu. DNE-03 ukazuje i rozdělení rozpočtu a výdaje za 7 dní, DNE-02 posledních 7 dní návyku. Výpočty se nemění.
 

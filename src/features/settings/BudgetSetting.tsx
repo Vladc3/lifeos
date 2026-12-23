@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { formatAmountInput, parseOptionalAmount } from "../../lib/money";
 
-const t = cs.settings;
+const t = ui.settings;
 
 /** FIN-04 / CALC-07: settings.monthly_budget in haléře, 0 = not set. */
 export function BudgetSetting({ db }: { db: Db }) {
@@ -54,7 +54,7 @@ export function BudgetSetting({ db }: { db: Db }) {
             className="field"
           />
           <button type="submit" className="btn mt-1">
-            {cs.transactionDialog.save}
+            {ui.transactionDialog.save}
           </button>
         </span>
       </label>

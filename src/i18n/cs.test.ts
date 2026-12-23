@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { cs } from "./cs";
+import { cs as texts } from "./cs";
+
+const cs = texts("Kč");
 
 describe("cs.settings.kindChange (O2, české tvary)", () => {
   it.each([

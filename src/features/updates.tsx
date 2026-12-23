@@ -11,11 +11,11 @@ import {
   updateCheckOn,
   type AvailableUpdate,
 } from "../db/updates";
-import { cs } from "../i18n/cs";
+import { ui } from "../i18n";
 import { todayLocal } from "../lib/dates";
 import { updateBackupName } from "../lib/system";
 
-const t = cs.update;
+const t = ui.update;
 
 const check = () => invoke<AvailableUpdate | null>("check_update");
 
@@ -188,7 +188,7 @@ export function UpdateSettings({ db, updates }: { db: Db; updates: Updates }) {
       </div>
       <p role="status" className="text-sm">
         {failed
-          ? cs.saveError
+          ? ui.saveError
           : (updates.message ??
             (updates.update && t.available(updates.update.version)))}
       </p>

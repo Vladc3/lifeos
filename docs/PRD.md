@@ -1,6 +1,6 @@
 # Life OS – PRD
 
-Verze 1.1 · 2026-12-23 · vlastník: Vova
+Verze 1.2 · 2026-12-23 · vlastník: Vova
 
 ## 1. Přehled
 
@@ -8,7 +8,7 @@ Life OS je lokální desktop aplikace pro jednoho uživatele. Spojuje budování
 
 - **Uživatel:** jeden člověk (student), žádné účty ani přihlašování.
 - **Platformy:** Windows 10/11 a Linux (Arch / Omarchy, Hyprland na Waylandu).
-- **Jazyk UI:** čeština. Měna: CZK. Locale: cs-CZ.
+- **Jazyk UI:** angličtina (základ), čeština, slovenština, polština. Měna: EUR, CZK, PLN (NFR-09).
 
 **Problém:** vlastník dnes návyky ani peníze nesleduje, nosí je v hlavě. Aplikace na návyky už zkoušel a vzdal je ze 3 důvodů. Life OS řeší každý z nich:
 
@@ -48,7 +48,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 - cloud sync, více uživatelů, mobilní verze
 - AI funkce
 - připomínka v samostatném čase pro každý návyk (MVP má jen 2 denní check-iny, HAB-07)
-- anglické UI, volba měny a locale (po 1.0, připravuje NFR-09)
+- přepočet měn a účty v různých měnách (jazyky a volba měny jsou od 1.2, NFR-09)
 - šifrování databáze (SQLCipher): tauri-plugin-sql ho nepodporuje, ochranu dat na disku zajišťuje šifrování disku v OS
 - modul Škola (deadliny, maturita) a měsíční report návyky × finance (plánováno po MVP)
 
@@ -58,7 +58,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 
 | ID | Požadavek | Akceptační kritérium |
 | --- | --- | --- |
-| ONB-01 | Při prázdné DB se spustí průvodce ve 3 krocích: rozpočet → návyky → první cíl, pak závěr ONB-05 | Po dokončení nebo přeskočení se už nezobrazí. Prázdná DB = chybí `onboarding_done` a nejsou transakce, opakované platby, návyky, cíle, investice, `monthly_budget` ani limit kategorie (výchozí kategorie se nepočítají). Jinak se `onboarding_done` tiše nastaví. Rozdělaný průvodce (`onboarding_started`) se při dalším spuštění ukáže znovu |
+| ONB-01 | Při prázdné DB se spustí průvodce ve 4 krocích: jazyk a měna (NFR-09) → rozpočet → návyky → první cíl, pak závěr ONB-05 | Po dokončení nebo přeskočení se už nezobrazí. Prázdná DB = chybí `onboarding_done` a nejsou transakce, opakované platby, návyky, cíle, investice, `monthly_budget` ani limit kategorie (výchozí kategorie se nepočítají). Jinak se `onboarding_done` tiše nastaví. Rozdělaný průvodce (`onboarding_started`) se při dalším spuštění ukáže znovu |
 | ONB-02 | Krok rozpočet: celkový měsíční rozpočet (kolik můžu za měsíc utratit) a volitelně limity jednotlivých výdajových kategorií (kap. 10) | Celkový rozpočet jde přeskočit. Limit kategorie 0 = kategorie bez limitu |
 | ONB-03 | Krok návyky: výběr z šablon nebo vlastní, max 3 | 4. výběr nejde označit, zobrazí se důvod (CALC-06) |
 | ONB-04 | Krok cíl: volitelně první finanční cíl | Jde přeskočit |
@@ -228,7 +228,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | NFR-06 | Volitelný PIN zámek při spuštění. Ukládá se jen hash PINu (Argon2 nebo bcrypt) v settings, nikdy plain text. 4–12 číslic, změna a vypnutí chtějí současný PIN. PIN je zámek obrazovky, ne šifrování. DB se nešifruje (kap. 2) |
 | NFR-07 | Veškeré SQL parametrizované, vstupy validované na hranici UI → DB |
 | NFR-08 | Ovládatelné klávesnicí, viditelný fokus |
-| NFR-09 | Všechny texty UI v jednom souboru (`src/i18n/cs.ts`), žádné texty natvrdo v komponentách. Čísla, částky a data formátuje `Intl` s `cs-CZ`. Po 1.0 tak jde přidat angličtina bez přepisování komponent |
+| NFR-09 | Texty UI jsou jen v `src/i18n/` (`en.ts` je základ, `cs.ts`, `sk.ts`, `pl.ts` musí mít stejný tvar), žádné texty natvrdo v komponentách. Jazyk a měna (EUR, CZK, PLN) se při prvním spuštění předvyplní podle systému, jiný jazyk = angličtina a EUR. Vybírají se v průvodci a v Nastavení → Systém. Čísla, částky a data formátuje `Intl` podle jazyka. Změna měny změní jen symbol, částky ne. Výchozí kategorie a účty se přeloží jen při prvním spuštění a v průvodci, názvy od uživatele nikdy. DB používaná před 1.2 zůstane česky v CZK. Instalátor na Windows je ve stejných jazycích podle systému |
 | SYS-01 | Běh v systémové liště (tray). Zavření okna app skryje do lišty, nekončí ji. Menu lišty: Otevřít, Nový výdaj (od fáze 2, s FIN-01), Ukončit. Časovač check-inů (HAB-07, fáze 5) běží, i když je okno skryté |
 | SYS-02 | Spuštění po přihlášení (autostart), zapíná se v ONB-05 nebo v Nastavení. Po spuštění se otevře Dnes. Zdroj pravdy je OS, stav se neukládá do settings |
 | SYS-03 | Běží jen jedna instance. Druhé spuštění ukáže okno první instance a skončí (tauri-plugin-sql nemá busy_timeout, dva procesy nad jednou DB by dostaly `SQLITE_BUSY`) |
@@ -311,6 +311,15 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.2
+
+Podle plánu `docs/plans/NFR-09-jazyky.md`:
+
+- NFR-09: angličtina jako základ, čeština, slovenština, polština; měny EUR, CZK, PLN.
+- ONB-01: nový první krok průvodce, jazyk a měna.
+- SYS-01: popisky menu v liště posílá frontend, výjimka z NFR-09 skončila.
+- PUB-04: `npm run demo` plní anglická data v eurech, `npm run demo -- cs` česká.
 
 ## Změny ve verzi 1.1
 

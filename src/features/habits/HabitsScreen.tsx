@@ -20,7 +20,7 @@ import {
   type StoredPause,
 } from "../../db/habits";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import {
   addDays,
   formatDate,
@@ -42,7 +42,7 @@ import { limitMessage } from "./HabitDialog";
 import { habitRows } from "./habitRows";
 import { HabitStats } from "./HabitStats";
 
-const t = cs.habits;
+const t = ui.habits;
 
 interface Data {
   habits: Habit[];
@@ -101,7 +101,7 @@ export function HabitsScreen(props: {
       if (names.length > 0) setEstablished((shown) => [...shown, ...names]);
       if (current) setData({ habits, logs, pauses });
     }
-    load().catch(() => current && setNotice(cs.loadError));
+    load().catch(() => current && setNotice(ui.loadError));
     return () => {
       current = false;
     };
@@ -152,7 +152,7 @@ export function HabitsScreen(props: {
         setNotice(await limitMessage(db, today));
       setVersion((v) => v + 1);
     } catch {
-      setNotice(cs.saveError);
+      setNotice(ui.saveError);
     }
   }
 
@@ -179,7 +179,7 @@ export function HabitsScreen(props: {
       setValueFor(null);
       setVersion((v) => v + 1);
     } catch {
-      setNotice(cs.saveError);
+      setNotice(ui.saveError);
     }
   }
 
@@ -197,7 +197,7 @@ export function HabitsScreen(props: {
       if (result === "past_rest") setNotice(t.pastRest);
       setVersion((v) => v + 1);
     } catch {
-      setNotice(cs.saveError);
+      setNotice(ui.saveError);
     }
   }
 
@@ -230,7 +230,7 @@ export function HabitsScreen(props: {
         <button
           type="button"
           className="btn"
-          aria-label={cs.finance.previousMonth}
+          aria-label={ui.finance.previousMonth}
           onClick={() => setMonth((m) => shiftMonth(m, -1))}
         >
           ‹
@@ -241,7 +241,7 @@ export function HabitsScreen(props: {
         <button
           type="button"
           className="btn"
-          aria-label={cs.finance.nextMonth}
+          aria-label={ui.finance.nextMonth}
           onClick={() => setMonth((m) => shiftMonth(m, 1))}
         >
           ›
@@ -506,10 +506,10 @@ function ValueDialog(props: {
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={props.onClose} className="btn">
-            {cs.transactionDialog.cancel}
+            {ui.transactionDialog.cancel}
           </button>
           <button type="submit" className="btn btn-primary">
-            {cs.transactionDialog.save}
+            {ui.transactionDialog.save}
           </button>
         </div>
       </form>

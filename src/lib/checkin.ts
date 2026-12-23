@@ -1,5 +1,6 @@
 // HAB-07 and CALC-12 (plan F5, F5): when a check-in is due and what it says.
 // Pure: Rust only ticks, the caller reads the clock and shows the notification.
+import { ui } from "../i18n";
 import { formatMoney } from "./money";
 
 export type CheckinKind = "morning" | "evening";
@@ -51,40 +52,25 @@ export interface CheckinInput {
   locked?: boolean; // NFR-06: a locked app shows no data, not even here
 }
 
-function habitsWord(count: number) {
-  const rule = new Intl.PluralRules("cs").select(count);
-  return rule === "one" ? "návyk" : rule === "few" ? "návyky" : "návyků";
-}
-
 /** CALC-12. The evening one also asks for the weekly review (REV-01). */
 export function checkinContent(input: CheckinInput): {
   title: string;
   body: string;
 } {
-  const title = input.kind === "morning" ? "Dobré ráno" : "Večerní check-in";
-  if (input.locked)
-    return { title, body: "Odemkni Life OS a podívej se na dnešek." };
+  const t = ui.checkin;
+  const title = t[input.kind];
+  if (input.locked) return { title, body: t.locked };
   const habits = input.habits.filter((h) => !h.auto);
   if (input.kind === "morning") {
-    const count = habits.length;
-    const parts = [
-      count === 0
-        ? "Dnes nemáš naplánovaný žádný návyk."
-        : `Dnes máš ${count} ${habitsWord(count)}.`,
-    ];
-    if (input.limit !== null)
-      parts.push(`Dnes můžeš utratit ${formatMoney(input.limit)}.`);
+    const parts = [habits.length === 0 ? t.noHabits : t.habits(habits.length)];
+    if (input.limit !== null) parts.push(t.limit(formatMoney(input.limit)));
     return { title, body: parts.join(" ") };
   }
   const missing = habits.filter((h) => !h.logged).map((h) => h.name);
-  const spent =
-    `Dnes utraceno ${formatMoney(input.spentToday)}.` +
-    (input.reviewDue ? " Je neděle, vyplň týdenní review." : "");
-  return {
-    title,
-    body:
-      missing.length > 0
-        ? `Bez záznamu: ${missing.join(", ")}. ${spent}`
-        : `Všechny návyky máš zapsané. ${spent}`,
-  };
+  const parts = [
+    missing.length > 0 ? t.missing(missing.join(", ")) : t.allDone,
+    t.spent(formatMoney(input.spentToday)),
+  ];
+  if (input.reviewDue) parts.push(t.review);
+  return { title, body: parts.join(" ") };
 }

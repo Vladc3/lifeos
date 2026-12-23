@@ -2,13 +2,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { listCategories, type Category } from "../../db/categories";
 import { createGoal, updateGoal, type Goal } from "../../db/goals";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { validateGoalForm, type GoalFormValues } from "../../lib/goalForm";
 import { formatAmountInput } from "../../lib/money";
 import { categoryOptions } from "../../lib/transactionForm";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
-const t = cs.goals;
+const t = ui.goals;
 
 /** FIN-06: add or edit a goal. The type is chosen once, the fields follow it. */
 export function GoalDialog(props: {
@@ -34,7 +34,7 @@ export function GoalDialog(props: {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    listCategories(db).then(setCategories, () => setError(cs.loadError));
+    listCategories(db).then(setCategories, () => setError(ui.loadError));
   }, [db]);
 
   const set = (change: Partial<GoalFormValues>) =>
@@ -60,7 +60,7 @@ export function GoalDialog(props: {
       else await createGoal(db, result.value);
       props.onSaved();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
       props.onChanged();
     }
   }
@@ -172,10 +172,10 @@ export function GoalDialog(props: {
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={props.onClose} className="btn">
-            {cs.transactionDialog.cancel}
+            {ui.transactionDialog.cancel}
           </button>
           <button type="submit" className="btn btn-primary">
-            {cs.transactionDialog.save}
+            {ui.transactionDialog.save}
           </button>
         </div>
       </form>

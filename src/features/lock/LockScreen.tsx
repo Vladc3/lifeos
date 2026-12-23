@@ -1,8 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState, type FormEvent } from "react";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 
-const t = cs.pin;
+const t = ui.pin;
 
 /** NFR-06: a screen lock on start. The PIN is checked in Rust (Argon2id). */
 export function LockScreen(props: { hash: string; onUnlock: () => void }) {
@@ -23,7 +23,7 @@ export function LockScreen(props: { hash: string; onUnlock: () => void }) {
       setError(t.errors.wrong);
       setPin("");
     } catch {
-      setError(cs.loadError);
+      setError(ui.loadError);
     }
     setBusy(false);
   }

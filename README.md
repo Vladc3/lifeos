@@ -25,7 +25,7 @@ It also answers one question every morning: how much can I spend today?
 - **Review**: a short weekly review next to the week's habits and spending, offered every Sunday.
 - **System**: morning and evening check-ins, start on login, backup and restore, optional PIN lock.
 
-The UI is Czech; English is planned.
+The UI speaks English, Czech, Slovak and Polish, with amounts in euros, Czech crowns or Polish złoty. The first run follows your system language; you can change both in **Settings → System**. Changing the currency does not convert amounts.
 
 | Today                                    | Habits                                        |
 | ---------------------------------------- | --------------------------------------------- |
@@ -46,7 +46,7 @@ Requirements: Node ≥ 22.13 (see `.nvmrc`), Rust stable, and the [Tauri prerequ
 npm ci
 npm run tauri dev       # development build, uses its own data folder
 npm run build:release   # the version for real use: src-tauri/target/release/life-os
-npm run demo            # replaces all dev transactions and limits with made-up data (never touches the real database)
+npm run demo            # English, `npm run demo -- cs` for Czech; replaces all dev transactions and limits with made-up data (never touches the real database)
 npm run lint && npm test
 ```
 
@@ -60,12 +60,12 @@ A plain binary from `npm run build:release` shows Windows check-in notifications
 
 ### Updates
 
-From 1.1.0 the app checks GitHub once a day and offers a new version. It installs only after a click, backs up the database first and verifies the signature. The check can be turned off in **Settings → Systém**. On Linux only the AppImage replaces itself; other builds just tell you about the new version.
+From 1.1.0 the app checks GitHub once a day and offers a new version. It installs only after a click, backs up the database first and verifies the signature. The check can be turned off in **Settings → System**. On Linux only the AppImage replaces itself; other builds just tell you about the new version.
 
 ### Backup and PIN
 
-- **Settings → Systém → Exportovat zálohu** saves everything as one `.db` file. It is not encrypted.
-- **Obnovit ze zálohy** checks the file first, then restarts the app with it. The replaced data stays next to the database as `life-os-before-restore-….db`.
+- **Settings → System → Export backup** saves everything as one `.db` file. It is not encrypted.
+- **Restore from backup** checks the file first, then restarts the app with it. The replaced data stays next to the database as `life-os-before-restore-….db`.
 - The PIN is a screen lock on start, not encryption. Forgotten it? Quit the app and remove it from the database:
 
   ```bash

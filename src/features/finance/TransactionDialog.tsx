@@ -18,7 +18,7 @@ import {
   type Transaction,
 } from "../../db/transactions";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { accountOptions, validateTransferForm } from "../../lib/accounts";
 import { formatAmountInput } from "../../lib/money";
 import {
@@ -42,7 +42,7 @@ interface Props {
   onSaved: () => void;
 }
 
-const t = cs.transactionDialog;
+const t = ui.transactionDialog;
 
 type Values = Omit<TransactionFormValues, "kind"> & {
   kind: CategoryKind | "transfer"; // FIN-14
@@ -112,7 +112,7 @@ export function TransactionDialog({
         setLastUsed(lastUsed);
         setCategories(categories);
       },
-      () => setError(cs.loadError),
+      () => setError(ui.loadError),
     );
   }, [db, today]);
 
@@ -152,7 +152,7 @@ export function TransactionDialog({
       const { error } = result;
       setError(
         error === "account" || error === "same"
-          ? cs.accounts.errors[error]
+          ? ui.accounts.errors[error]
           : t.errors[error],
       );
       return null;
@@ -194,7 +194,7 @@ export function TransactionDialog({
       await save();
       onSaved(); // the parent closes the dialog only after a successful save
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
       setSaving(false);
     }
   }
@@ -217,7 +217,7 @@ export function TransactionDialog({
           {editing
             ? t.titleEdit
             : transfer
-              ? cs.accounts.editTransfer
+              ? ui.accounts.editTransfer
               : t.titleNew}
         </h2>
 
@@ -245,7 +245,7 @@ export function TransactionDialog({
                   onChange={() => set({ kind })}
                   className="accent-text"
                 />
-                {kind === "transfer" ? cs.accounts.transfer : cs.money[kind]}
+                {kind === "transfer" ? ui.accounts.transfer : ui.money[kind]}
               </label>
             ))}
           </fieldset>
@@ -271,14 +271,14 @@ export function TransactionDialog({
         {(isTransfer || accountChoice.length > 1) && (
           <div className="grid grid-cols-2 gap-4">
             <AccountSelect
-              label={isTransfer ? cs.accounts.from : cs.accounts.account}
+              label={isTransfer ? ui.accounts.from : ui.accounts.account}
               accounts={accountChoice}
               value={accountId}
               onChange={(accountId) => set({ accountId })}
             />
             {isTransfer && (
               <AccountSelect
-                label={cs.accounts.to}
+                label={ui.accounts.to}
                 accounts={accountChoice}
                 value={toId}
                 onChange={(toId) => set({ toId })}

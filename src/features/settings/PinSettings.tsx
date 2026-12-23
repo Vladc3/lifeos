@@ -2,11 +2,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState, type FormEvent } from "react";
 import { deleteSetting, getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { checkNewPin } from "../../lib/system";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
-const t = cs.pin;
+const t = ui.pin;
 type Mode = "set" | "change" | "remove";
 
 /** NFR-06: set, change or remove the PIN. The latter two need the current one. */
@@ -19,7 +19,7 @@ export function PinSettings({ db }: { db: Db }) {
     let current = true;
     getSetting(db, "pin_hash").then(
       (value) => current && setHash(value),
-      () => current && setNotice(cs.loadError),
+      () => current && setNotice(ui.loadError),
     );
     return () => {
       current = false;
@@ -112,7 +112,7 @@ function PinDialog(props: {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
-    setError((await save().catch(() => cs.saveError)) ?? null);
+    setError((await save().catch(() => ui.saveError)) ?? null);
     setBusy(false);
   }
 
@@ -150,10 +150,10 @@ function PinDialog(props: {
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={props.onClose} className="btn">
-            {cs.transactionDialog.cancel}
+            {ui.transactionDialog.cancel}
           </button>
           <button type="submit" className="btn btn-primary" disabled={busy}>
-            {mode === "remove" ? t.remove : cs.transactionDialog.save}
+            {mode === "remove" ? t.remove : ui.transactionDialog.save}
           </button>
         </div>
       </form>

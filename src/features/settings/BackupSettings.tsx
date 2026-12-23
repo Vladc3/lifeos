@@ -4,11 +4,11 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { useState } from "react";
 import { exportBackup } from "../../db/backup";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { todayLocal } from "../../lib/dates";
 import { backupFileName } from "../../lib/system";
 
-const t = cs.backup;
+const t = ui.backup;
 
 const refusal = (code: unknown) =>
   t.refusal[code as keyof typeof t.refusal] ?? t.refusal.failed;

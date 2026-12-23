@@ -2,13 +2,13 @@ import { useState, type ReactNode } from "react";
 import type { Account, InvestmentMove, Transfer } from "../../db/accounts";
 import type { Category } from "../../db/categories";
 import type { Transaction } from "../../db/transactions";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { formatDay } from "../../lib/dates";
 import { groupByDay, matchesSearch } from "../../lib/entries";
 import { formatMoney } from "../../lib/money";
 import { CategoryLabel } from "../CategoryIcon";
 
-const t = cs.finance;
+const t = ui.finance;
 
 interface Entry {
   key: string;
@@ -62,7 +62,7 @@ export function EntryList(props: {
     ...props.transfers.map((tr): Entry => ({
       key: `transfer-${tr.id}`,
       date: tr.date,
-      icon: { icon: "🔀", name: cs.accounts.transfer },
+      icon: { icon: "🔀", name: ui.accounts.transfer },
       detail: detail(
         `${names.get(tr.from_account_id)} → ${names.get(tr.to_account_id)}`,
         tr.note,
@@ -82,7 +82,7 @@ export function EntryList(props: {
     ...props.investmentMoves.map((move): Entry => ({
       key: `investment-${move.id}`,
       date: move.date,
-      icon: { icon: "📈", name: cs.accounts.investmentDeposit(move.name) },
+      icon: { icon: "📈", name: ui.accounts.investmentDeposit(move.name) },
       detail: names.get(move.account_id) ?? "",
       accounts: [move.account_id],
       sign: account === null ? "" : "−",

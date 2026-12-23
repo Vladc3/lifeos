@@ -8,12 +8,12 @@ import {
 } from "recharts";
 import type { Goal, GoalSpending } from "../../db/goals";
 import type { Investment } from "../../db/investments";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { formatMoney } from "../../lib/money";
 import { financeOverview } from "../../lib/overview";
 import { BudgetBar } from "../finance/BudgetBar";
 
-const t = cs.goals;
+const t = ui.goals;
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -75,7 +75,7 @@ export function FinanceOverview(props: {
               <XAxis
                 type="number"
                 domain={[0, 100]}
-                unit=" %"
+                tickFormatter={(value) => ui.percent(Number(value))}
                 stroke="var(--color-text-muted)"
                 tickLine={false}
                 fontSize={12}
@@ -97,7 +97,7 @@ export function FinanceOverview(props: {
                   borderRadius: 6,
                   color: "var(--color-text)",
                 }}
-                formatter={(value) => `${String(value)} %`}
+                formatter={(value) => ui.percent(Number(value))}
               />
               <Bar
                 dataKey="percent"

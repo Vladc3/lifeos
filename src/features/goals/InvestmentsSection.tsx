@@ -12,7 +12,7 @@ import {
   type Investment,
 } from "../../db/investments";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { accountOptions } from "../../lib/accounts";
 import { monthOf } from "../../lib/dates";
 import {
@@ -23,7 +23,7 @@ import { formatAmountInput, formatMoney } from "../../lib/money";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 import { DepositDialog } from "./DepositDialog";
 
-const t = cs.investments;
+const t = ui.investments;
 
 /** FIN-12: accounts with a manual value and a planned monthly deposit. */
 export function InvestmentsSection(props: {
@@ -52,7 +52,7 @@ export function InvestmentsSection(props: {
         setError(null);
         setInvestments(list);
       },
-      () => current && setError(cs.loadError),
+      () => current && setError(ui.loadError),
     );
     return () => {
       current = false;
@@ -70,7 +70,7 @@ export function InvestmentsSection(props: {
       await archiveInvestment(db, id, today);
       reload();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     }
   }
 
@@ -101,21 +101,21 @@ export function InvestmentsSection(props: {
             className="btn btn-ghost"
             onClick={() => setDepositing(investment)}
           >
-            {cs.goals.deposit}
+            {ui.goals.deposit}
           </button>
           <button
             type="button"
             className="btn btn-ghost"
             onClick={() => setEditing(investment)}
           >
-            {cs.goals.edit}
+            {ui.goals.edit}
           </button>
           <button
             type="button"
             className="btn btn-ghost"
             onClick={() => void archive(investment.id)}
           >
-            {cs.goals.archive}
+            {ui.goals.archive}
           </button>
         </span>
       </li>
@@ -215,7 +215,7 @@ function InvestmentDialog(props: {
       }
       props.onSaved();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
       props.onChanged();
     }
   }
@@ -282,10 +282,10 @@ function InvestmentDialog(props: {
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={props.onClose} className="btn">
-            {cs.transactionDialog.cancel}
+            {ui.transactionDialog.cancel}
           </button>
           <button type="submit" className="btn btn-primary">
-            {cs.transactionDialog.save}
+            {ui.transactionDialog.save}
           </button>
         </div>
       </form>

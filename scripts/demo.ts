@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// PUB-04: `npm run demo` fills the DEV database with made-up data for screenshots.
+// PUB-04: `npm run demo` (English, euros) or `npm run demo -- cs` fills the DEV database with made-up data for screenshots.
 // Never touches real data: the path comes from the dev identifier only (PUB-03).
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -16,12 +16,20 @@ import {
   demoTransactions,
   demoTransfers,
   devDbPath,
+  englishDemo,
 } from "../src/lib/demo.ts";
+import { DEFAULT_CATEGORIES, defaultRenames } from "../src/i18n/defaults.ts";
 
 function fail(message: string): never {
   console.error(message);
   process.exit(1);
 }
+
+const language = process.argv[2] ?? "en";
+if (language !== "en" && language !== "cs")
+  fail(`Demo umí en a cs, ne ${language}.`);
+const inLanguage = <T>(data: T): T =>
+  language === "en" ? englishDemo(data) : data;
 
 const root = new URL("../", import.meta.url);
 // tauri.conf.json is the dev config; the release one is never read here.
@@ -48,18 +56,29 @@ if (applied.v !== latest)
     `DB má migrace do verze ${applied.v}, kód do ${latest}. Spusť npm run tauri dev a pak znovu npm run demo.`,
   );
 
+// Outside the transaction on purpose: the rules below need the ids by name.
+for (const { table, name, from } of defaultRenames(language))
+  if (table === "categories")
+    db.prepare(
+      "UPDATE OR IGNORE categories SET name = ? WHERE name IN (?, ?, ?, ?)",
+    ).run(name, ...from);
+
 const now = new Date();
 const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-const categories = db
+const rows = db
   .prepare(
     "SELECT id, name, kind FROM categories WHERE archived_at IS NULL ORDER BY id",
   )
   .all() as { id: number; name: string; kind: "expense" | "income" }[];
-const transactions = demoTransactions(today, categories);
-const recurring = demoRecurring(today, categories);
-const goals = demoGoals(today, categories);
-const investments = demoInvestments();
-const habits = demoHabits(today);
+// The demo rules know the categories by their Czech names.
+const czech = (name: string) =>
+  DEFAULT_CATEGORIES.cs[DEFAULT_CATEGORIES[language].indexOf(name)] ?? name;
+const categories = rows.map((c) => ({ ...c, name: czech(c.name) }));
+const transactions = inLanguage(demoTransactions(today, categories));
+const recurring = inLanguage(demoRecurring(today, categories));
+const goals = inLanguage(demoGoals(today, categories));
+const investments = inLanguage(demoInvestments());
+const habits = inLanguage(demoHabits(today));
 
 // One connection, so a plain transaction is safe here (unlike plugin-sql's pool).
 db.exec("BEGIN");
@@ -78,22 +97,23 @@ try {
   const addAccount = db.prepare(
     "INSERT INTO accounts (id, name, icon, opening_balance) VALUES (?, ?, ?, ?)",
   );
-  for (const a of DEMO_ACCOUNTS)
+  for (const a of inLanguage(DEMO_ACCOUNTS))
     addAccount.run(a.id, a.name, a.icon, a.opening_balance);
   const addTransfer = db.prepare(
     "INSERT INTO transfers (date, amount, from_account_id, to_account_id) VALUES (?, ?, ?, ?)",
   );
-  for (const t of demoTransfers(today))
+  for (const t of inLanguage(demoTransfers(today)))
     addTransfer.run(t.date, t.amount, t.from_account_id, t.to_account_id);
   db.exec("UPDATE categories SET monthly_budget = 0");
   const limit = db.prepare(
-    "UPDATE categories SET monthly_budget = ? WHERE name = ? AND kind = 'expense'",
+    "UPDATE categories SET monthly_budget = ? WHERE id = ?",
   );
-  for (const [name, halere] of Object.entries(DEMO_LIMITS))
-    limit.run(halere, name);
+  const share = language === "en" ? 10 : 1; // like englishDemo
+  for (const { id, name } of categories)
+    if (DEMO_LIMITS[name]) limit.run(DEMO_LIMITS[name] / share, id);
   db.prepare(
     "INSERT INTO settings (key, value) VALUES ('monthly_budget', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-  ).run(String(DEMO_BUDGET));
+  ).run(String(DEMO_BUDGET / share));
   const insert = db.prepare(
     "INSERT INTO transactions (date, amount, category_id, note, account_id) VALUES (?, ?, ?, ?, ?)",
   );
@@ -170,24 +190,29 @@ try {
   // HAB-10 (plan F5, T9): its days are computed from the demo expenses.
   db.prepare(
     `INSERT INTO habits (name, icon, type, frequency, start_date, auto_rule)
-     VALUES ('Den bez utrácení', '💸', 'check', 'daily', date(?, '-30 days'), 'no_spend')`,
-  ).run(today);
+     VALUES (?, '💸', 'check', 'daily', date(?, '-30 days'), 'no_spend')`,
+  ).run(language === "en" ? "No-spend day" : "Den bez utrácení", today);
   db.exec("DELETE FROM daily_tasks");
   const addTask = db.prepare(
     "INSERT INTO daily_tasks (date, title, done, position) VALUES (?, ?, ?, ?)",
   );
-  for (const t of demoTasks(today))
+  for (const t of inLanguage(demoTasks(today)))
     addTask.run(t.date, t.title, t.done ? 1 : 0, t.position);
   db.exec("DELETE FROM weekly_reviews");
   const addReview = db.prepare(
     "INSERT INTO weekly_reviews (week_start, went_well, went_badly, change_next) VALUES (?, ?, ?, ?)",
   );
-  for (const r of demoReviews(today))
+  for (const r of inLanguage(demoReviews(today)))
     addReview.run(r.week_start, r.went_well, r.went_badly, r.change_next);
   // ONB-01: demo data is a used DB, the wizard would only be in the way.
   db.exec(
     "INSERT INTO settings (key, value) VALUES ('onboarding_done', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value",
   );
+  const setting = db.prepare(
+    "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  );
+  setting.run("language", language);
+  setting.run("currency", language === "en" ? "EUR" : "CZK");
   db.exec("COMMIT");
 } catch (error) {
   db.exec("ROLLBACK");

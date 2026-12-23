@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { listReviews } from "../../db/reviews";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { reviewDue } from "../../lib/stats";
 
-const t = cs.review;
+const t = ui.review;
 
 /** REV-01: on Sunday Dnes offers the review, until it is written. */
 export function ReviewCard(props: {

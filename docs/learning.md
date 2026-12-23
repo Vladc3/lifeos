@@ -2,6 +2,14 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Jazyky a měny (NFR-09, 1.2.0)
+
+1. **Správné pořadí ušetří přepisování.** Jazyk se nastaví dřív, než se načte zbytek appky (`src/main.tsx`, `start`). Komponenty si dál čtou texty do konstant a změnil se v nich skoro jen import.
+2. **Ať chyby hlídá typ.** `Texts` je odvozený z anglického slovníku (`src/i18n/en.ts`). Chybějící nebo přebývající text v jiném jazyce neprojde přes `tsc`, test navíc hlídá ztracené hodnoty a zapomenutou češtinu.
+3. **Stará data mají přednost.** Prázdná databáze se řídí systémem, použitá zůstane česky v korunách (`src/db/locale.ts`, `loadLocale`).
+
+**Co zdrželo:** polský systém v testu dostal angličtinu. Chyba nebyla v appce, ale v testu: virtuální obrazovka zahodila proměnnou s jazyky. Než opravíš kód, ověř, že test opravdu nastavil, co měl.
+
 ## Fáze 1 – Kostra (0.1.0)
 
 1. **Test, který nejdřív selže, dokazuje, že něco hlídá.** Zámek migrací (`src/db/migrations.lock.test.ts`) jsem nejdřív pustil bez zámku (červeně), pak se zámkem (zeleně) a pak schválně upravil migraci (zase červeně). Teprve tím je jisté, že test opravdu chrání pravidlo „migraci nikdy neupravuj“.

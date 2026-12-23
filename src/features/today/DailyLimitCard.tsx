@@ -3,13 +3,13 @@ import { loadDailyLimit, type DailyLimitData } from "../../db/dailyLimit";
 import { generateRecurring } from "../../db/recurring";
 import { spentByDay } from "../../db/transactions";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { budgetSplit } from "../../lib/dailyLimit";
-import { addDays, formatDay } from "../../lib/dates";
+import { addDays, formatDay, isoWeekday } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import { AnimatedMoney } from "../AnimatedMoney";
 
-const t = cs.finance;
+const t = ui.finance;
 
 /**
  * DNE-03, FIN-10, CALC-07 (moved from Finance, plan E5). Generating recurring
@@ -39,7 +39,7 @@ export function DailyLimitCard(props: {
         },
       );
       if (!generated) {
-        if (current) setError(cs.recurring.generateError);
+        if (current) setError(ui.recurring.generateError);
         return;
       }
       const dates = [6, 5, 4, 3, 2, 1, 0].map((back) => addDays(today, -back));
@@ -52,7 +52,7 @@ export function DailyLimitCard(props: {
       setWeek(dates.map((date) => ({ date, spent: spent[date] ?? 0 })));
       setError(null);
     }
-    load().catch(() => current && setError(cs.loadError));
+    load().catch(() => current && setError(ui.loadError));
     return () => {
       current = false;
     };
@@ -192,7 +192,7 @@ function LastDays({ days }: { days: { date: string; spent: number }[] }) {
             <span
               className={`mt-1.5 block ${i === days.length - 1 ? "text-text" : ""}`}
             >
-              {formatDay(date).slice(0, 2)}
+              {ui.habits.weekdays[isoWeekday(date) - 1]}
             </span>
           </div>
         ))}

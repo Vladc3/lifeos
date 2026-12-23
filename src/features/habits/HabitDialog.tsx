@@ -9,7 +9,7 @@ import {
   type Habit,
 } from "../../db/habits";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { todayLocal } from "../../lib/dates";
 import {
   HABIT_TEMPLATES,
@@ -20,7 +20,7 @@ import {
 import { nearestToEstablish } from "../../lib/habits";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
-const t = cs.habits;
+const t = ui.habits;
 
 /** HAB-05 + P7: why the limit blocks, and which habit gets there first. */
 export async function limitMessage(db: Db, today: string): Promise<string> {
@@ -33,7 +33,7 @@ export async function limitMessage(db: Db, today: string): Promise<string> {
       !pauses.some((p) => p.habit_id === h.id && p.end_date === null),
   );
   const nearest = nearestToEstablish(building, today);
-  if (!nearest) return cs.saveError;
+  if (!nearest) return ui.saveError;
   return nearest.gap > 0
     ? t.limitNearest(nearest.name, nearest.gap, nearest.weeks)
     : t.limitConsistency(nearest.name);
@@ -41,7 +41,7 @@ export async function limitMessage(db: Db, today: string): Promise<string> {
 
 const autoForm: HabitFormValues = {
   ...emptyHabitForm,
-  name: "Den bez utrácení",
+  name: ui.habits.autoName,
   icon: "💸",
 };
 
@@ -98,7 +98,7 @@ export function HabitDialog(props: {
           setSaving(false);
         } else props.onSaved();
       } catch {
-        setError(cs.saveError);
+        setError(ui.saveError);
         setSaving(false);
       }
       return;
@@ -135,7 +135,7 @@ export function HabitDialog(props: {
         setSaving(false);
       } else props.onSaved();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
       setSaving(false);
     }
   }
@@ -345,10 +345,10 @@ export function HabitDialog(props: {
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={props.onClose} className="btn">
-            {cs.transactionDialog.cancel}
+            {ui.transactionDialog.cancel}
           </button>
           <button type="submit" disabled={saving} className="btn btn-primary">
-            {confirmFrequency ? t.frequencyConfirm : cs.transactionDialog.save}
+            {confirmFrequency ? t.frequencyConfirm : ui.transactionDialog.save}
           </button>
         </div>
       </form>

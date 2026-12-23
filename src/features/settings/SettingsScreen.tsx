@@ -2,13 +2,14 @@ import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useEffect, useState } from "react";
 import { getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
 import { UpdateSettings, type Updates } from "../updates";
 import { AccountSettings } from "./AccountSettings";
 import { BackupSettings } from "./BackupSettings";
 import { BudgetSetting } from "./BudgetSetting";
 import { CategorySettings } from "./CategorySettings";
+import { LanguageSetting } from "./LanguageSetting";
 import { PinSettings } from "./PinSettings";
 import { RecurringSettings } from "./RecurringSettings";
 
@@ -42,7 +43,7 @@ export function SettingsScreen({
             onClick={() => setTab(id)}
             className="rounded-md px-4 py-1.5 text-text-muted transition-colors duration-150 hover:text-text aria-selected:bg-text/12 aria-selected:text-text"
           >
-            {cs.settings.tabs[id]}
+            {ui.settings.tabs[id]}
           </button>
         ))}
       </div>
@@ -62,6 +63,7 @@ export function SettingsScreen({
           <RecurringSettings db={db} today={today} />
         ) : (
           <>
+            <LanguageSetting db={db} />
             <SystemSettings />
             <CheckinSettings db={db} />
             <BackupSettings db={db} />
@@ -104,11 +106,11 @@ function SystemSettings() {
           disabled={autostart === null}
           onChange={(event) => void toggleAutostart(event.target.checked)}
         />
-        {cs.settings.autostart}
+        {ui.settings.autostart}
       </label>
       {failed && (
         <p role="alert" className="text-danger">
-          {cs.settings.autostartError}
+          {ui.settings.autostartError}
         </p>
       )}
     </section>
@@ -120,7 +122,7 @@ function SystemSettings() {
  * "" = off (PRD kap. 7). Turning one back on starts from the default time.
  */
 export function CheckinSettings({ db }: { db: Db }) {
-  const t = cs.settings;
+  const t = ui.settings;
   const [times, setTimes] = useState<Record<CheckinKind, string> | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -191,7 +193,7 @@ export function CheckinSettings({ db }: { db: Db }) {
       <p className="text-sm text-text-muted">{t.checkinHint}</p>
       {failed && (
         <p role="alert" className="text-danger">
-          {cs.saveError}
+          {ui.saveError}
         </p>
       )}
     </section>

@@ -7,11 +7,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { monthStats, type StatsRow } from "../../lib/stats";
 import { ProgressRing } from "../goals/GoalsScreen";
 
-const t = cs.stats;
+const t = ui.stats;
 
 /** HAB-08: the month above the matrix. All numbers come from src/lib/stats.ts. */
 export function HabitStats(props: {
@@ -38,7 +38,7 @@ export function HabitStats(props: {
           <div>
             <h3 className="label">{t.heading}</h3>
             <p className="text-4xl font-semibold tracking-tight">
-              {percent === null ? t.none : `${percent} %`}
+              {percent === null ? t.none : ui.percent(percent)}
             </p>
           </div>
         </div>
@@ -61,7 +61,9 @@ export function HabitStats(props: {
                 <YAxis
                   domain={[0, 100]}
                   ticks={[0, 50, 100]}
-                  tickFormatter={(value) => `${String(value)}\u00a0%`} // no line break
+                  tickFormatter={(value) =>
+                    ui.percent(Number(value)).replace(" ", "\u00a0")
+                  } // no line break
                   stroke="var(--color-text-muted)"
                   tickLine={false}
                   axisLine={false}
@@ -77,8 +79,8 @@ export function HabitStats(props: {
                     color: "var(--color-text)",
                   }}
                   itemStyle={{ color: "var(--color-text)" }}
-                  labelFormatter={(day) => cs.finance.day(Number(day))}
-                  formatter={(value) => `${String(value)} %`}
+                  labelFormatter={(day) => ui.finance.day(Number(day))}
+                  formatter={(value) => ui.percent(Number(value))}
                 />
                 <Line
                   dataKey="percent"
@@ -107,7 +109,9 @@ export function HabitStats(props: {
                   <span className="min-w-0 truncate">
                     {habit.icon} {habit.name}
                   </span>
-                  <span className="whitespace-nowrap">{habit.percent} %</span>
+                  <span className="whitespace-nowrap">
+                    {ui.percent(habit.percent)}
+                  </span>
                 </li>
               ))}
             </ol>

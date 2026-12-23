@@ -10,7 +10,7 @@ import {
   type Category,
 } from "../../db/categories";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { CATEGORY_COLORS } from "../../lib/categoryColors";
 import { CATEGORY_ICONS } from "../../lib/categoryIcons";
 import {
@@ -21,7 +21,7 @@ import { formatAmountInput, formatMoney } from "../../lib/money";
 import { CategoryLabel, IconPicker } from "../CategoryIcon";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
-const t = cs.settings;
+const t = ui.settings;
 
 /** FIN-03: add, edit, archive, restore, delete an unused category. */
 export function CategorySettings({ db, today }: { db: Db; today: string }) {
@@ -34,7 +34,7 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
 
   useEffect(() => {
     listCategories(db).then(setCategories, () =>
-      setNotice({ id: 0, text: cs.loadError }),
+      setNotice({ id: 0, text: ui.loadError }),
     );
   }, [db, version]);
 
@@ -50,7 +50,7 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
       if (result === "name_taken") setNotice({ id, text: t.errors.nameTaken });
       reload();
     } catch {
-      setNotice({ id, text: cs.saveError });
+      setNotice({ id, text: ui.saveError });
     }
   }
 
@@ -227,7 +227,7 @@ function CategoryDialog(props: {
       else if (saved === "kind_locked") setError(t.errors.kindLocked);
       else props.onSaved();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     }
   }
 
@@ -289,7 +289,7 @@ function CategoryDialog(props: {
                 onChange={() => set({ kind })}
                 className="accent-text"
               />
-              {cs.money[kind]}
+              {ui.money[kind]}
             </label>
           ))}
         </fieldset>
@@ -318,12 +318,12 @@ function CategoryDialog(props: {
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={props.onClose} className="btn">
-            {cs.transactionDialog.cancel}
+            {ui.transactionDialog.cancel}
           </button>
           <button type="submit" className="btn btn-primary">
             {confirmCount !== null
               ? t.kindChangeConfirm
-              : cs.transactionDialog.save}
+              : ui.transactionDialog.save}
           </button>
         </div>
       </form>

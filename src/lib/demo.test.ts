@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEMO_EN,
+  englishDemo,
   DEMO_ACCOUNTS,
   DEMO_LIMITS,
   demoGoals,
@@ -337,5 +339,54 @@ describe("demoReviews (PUB-04, REV-03)", () => {
   it("are past Mondays, this week stays free", () => {
     const weeks = demoReviews("2026-12-23").map((r) => r.week_start);
     expect(weeks).toEqual(["2026-12-14", "2026-12-07", "2026-11-30"]);
+  });
+});
+
+describe("englishDemo (PUB-04, NFR-09: screenshots in English)", () => {
+  const today = "2026-12-23";
+  const categories = [
+    { id: 1, name: "Zábava", kind: "expense" as const },
+    { id: 2, name: "Předplatné", kind: "expense" as const },
+    { id: 3, name: "Doprava", kind: "expense" as const },
+    { id: 4, name: "Práce / zakázky", kind: "income" as const },
+    { id: 5, name: "Ostatní příjmy", kind: "income" as const },
+  ];
+  const all = {
+    accounts: DEMO_ACCOUNTS,
+    goals: demoGoals(today, categories),
+    habits: demoHabits(today),
+    investments: demoInvestments(),
+    recurring: demoRecurring(today, categories),
+    reviews: demoReviews(today),
+    tasks: demoTasks(today),
+    transactions: demoTransactions(today, categories),
+  };
+  const words = (data: unknown) => {
+    const found = new Set<string>();
+    JSON.stringify(data, (_key, value: unknown) => {
+      if (typeof value === "string" && /\p{L}{2}/u.test(value))
+        found.add(value);
+      return value;
+    });
+    return [...found];
+  };
+
+  it("translates every text", () => {
+    const same = [
+      ...["saving", "limit", "no_spend", "count", "duration", "check"],
+      ...["daily", "days", "weekly_count", "building", "established"],
+      ...["done", "minimum", "min", "ETF"],
+    ];
+    const missing = words(all).filter((w) => !same.includes(w) && !DEMO_EN[w]);
+    expect(missing).toEqual([]);
+    expect(words(englishDemo(all)).join("")).toMatch(/^\p{ASCII}+$/u);
+  });
+
+  it("amounts are a tenth, whole cents; habits keep their targets", () => {
+    const en = englishDemo(all);
+    expect(en.accounts[0].opening_balance).toBe(184000);
+    expect(en.transactions.every((t) => Number.isInteger(t.amount))).toBe(true);
+    expect(en.habits[0].habit.target_value).toBe(10);
+    expect(en.goals[0].deposits[0].amount).toBe(50000);
   });
 });

@@ -1,5 +1,6 @@
 // Dates are YYYY-MM-DD in local time, months YYYY-MM (CLAUDE.md).
 // "Now" is always a parameter: only the UI calls new Date().
+import { locale } from "../i18n";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -29,7 +30,7 @@ export function shiftMonth(month: string, delta: number): string {
 /** "2026-10" → "říjen 2026" */
 export function formatMonth(month: string): string {
   const [year, m] = month.split("-").map(Number);
-  return new Intl.DateTimeFormat("cs-CZ", {
+  return new Intl.DateTimeFormat(locale.tag, {
     month: "long",
     year: "numeric",
   }).format(new Date(year, m - 1, 1));
@@ -38,13 +39,15 @@ export function formatMonth(month: string): string {
 /** "2026-10-05" → "5. 10. 2026" */
 export function formatDate(date: string): string {
   const [year, m, d] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat("cs-CZ").format(new Date(year, m - 1, d));
+  return new Intl.DateTimeFormat(locale.tag, { dateStyle: "medium" }).format(
+    new Date(year, m - 1, d),
+  );
 }
 
 /** "2026-12-23" → "středa 23. prosince" */
 export function formatDay(date: string): string {
   const [year, m, d] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat("cs-CZ", {
+  return new Intl.DateTimeFormat(locale.tag, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -76,8 +79,12 @@ export function weekStart(date: string): string {
 
 /** Monday → "9. 11. – 15. 11. 2026" */
 export function formatWeek(monday: string): string {
-  const [, m, d] = monday.split("-").map(Number);
-  return `${d}. ${m}. – ${formatDate(addDays(monday, 6))}`;
+  const [year, m, d] = monday.split("-").map(Number);
+  const from = new Intl.DateTimeFormat(locale.tag, {
+    day: "numeric",
+    month: "short",
+  }).format(new Date(year, m - 1, d));
+  return `${from} – ${formatDate(addDays(monday, 6))}`;
 }
 
 /** Whole days from `from` to `to` (0 for the same day). */

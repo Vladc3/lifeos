@@ -9,9 +9,9 @@ import {
   type DailyTask,
 } from "../../db/dailyTasks";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 
-const t = cs.today;
+const t = ui.today;
 
 /** DNE-01: up to 3 tasks today, yesterday's undone ones move with one click. */
 export function TasksCard(props: {
@@ -34,7 +34,7 @@ export function TasksCard(props: {
         setTasks(list);
         setLeftover(count);
       },
-      () => current && setError(cs.loadError),
+      () => current && setError(ui.loadError),
     );
     return () => {
       current = false;
@@ -46,7 +46,7 @@ export function TasksCard(props: {
     try {
       await action();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     }
     setVersion((v) => v + 1);
   }

@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 import type { Category } from "../../db/categories";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { budgetLevel } from "../../lib/budget";
 import { formatMoney } from "../../lib/money";
 import { CategoryLabel } from "../CategoryIcon";
 
-const t = cs.finance;
+const t = ui.finance;
 
 const levelClass = {
   ok: "bg-success",

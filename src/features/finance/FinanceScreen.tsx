@@ -20,7 +20,7 @@ import {
   type Transaction,
 } from "../../db/transactions";
 import type { Db } from "../../db/types";
-import { cs } from "../../i18n/cs";
+import { ui } from "../../i18n";
 import { formatMonth, monthOf, shiftMonth } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import { AccountDialog } from "./AccountDialog";
@@ -53,7 +53,7 @@ interface Data {
   budget: number; // settings.monthly_budget in haléře, 0 = not set
 }
 
-const t = cs.finance;
+const t = ui.finance;
 
 export function FinanceScreen(props: Props) {
   const { db, dataVersion, today } = props;
@@ -99,7 +99,7 @@ export function FinanceScreen(props: Props) {
         listInvestmentMoves(db, month),
       ]);
       if (!current) return;
-      setError(generated ? null : cs.recurring.generateError);
+      setError(generated ? null : ui.recurring.generateError);
       setLoaded({
         month,
         categories,
@@ -113,7 +113,7 @@ export function FinanceScreen(props: Props) {
         investmentMoves,
       });
     }
-    load().catch(() => current && setError(cs.loadError));
+    load().catch(() => current && setError(ui.loadError));
     return () => {
       current = false;
     };
@@ -124,7 +124,7 @@ export function FinanceScreen(props: Props) {
       await action();
       props.onChanged();
     } catch {
-      setError(cs.saveError);
+      setError(ui.saveError);
     }
   }
 

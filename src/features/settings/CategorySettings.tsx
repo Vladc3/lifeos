@@ -54,7 +54,7 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
 
   function row(c: Category) {
     return (
-      <li key={c.id} className="p-3">
+      <li key={c.id} className="row px-5 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span
             className="size-3 rounded-full"
@@ -64,15 +64,15 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
             {c.icon} {c.name}
           </span>
           {c.kind === "expense" && (
-            <span className="text-sm text-text-muted">
+            <span className="order-last min-w-20 text-right text-sm text-text-muted">
               {c.monthly_budget > 0 ? formatMoney(c.monthly_budget) : t.noLimit}
             </span>
           )}
-          <span className="flex gap-2">
+          <span className="quiet flex gap-1">
             {c.archived_at ? (
               <button
                 type="button"
-                className="btn"
+                className="btn btn-ghost"
                 onClick={() => void run(c.id, () => restoreCategory(db, c.id))}
               >
                 {t.restore}
@@ -81,14 +81,14 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
               <>
                 <button
                   type="button"
-                  className="btn"
+                  className="btn btn-ghost"
                   onClick={() => setEditing(c)}
                 >
                   {t.edit}
                 </button>
                 <button
                   type="button"
-                  className="btn"
+                  className="btn btn-ghost"
                   onClick={() =>
                     void run(c.id, () => archiveCategory(db, c.id, today))
                   }
@@ -97,7 +97,7 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
                 </button>
                 <button
                   type="button"
-                  className="btn"
+                  className="btn btn-ghost"
                   onClick={() => void run(c.id, () => deleteCategory(db, c.id))}
                 >
                   {t.delete}
@@ -128,7 +128,7 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
   ] as const;
 
   return (
-    <section aria-labelledby="categories-heading" className="space-y-4">
+    <section aria-labelledby="categories-heading" className="space-y-3 pt-4">
       <div className="flex items-center justify-between gap-3">
         <h2 id="categories-heading" className="text-xl font-semibold">
           {t.categories}
@@ -151,9 +151,7 @@ export function CategorySettings({ db, today }: { db: Db; today: string }) {
           list.length > 0 && (
             <div key={title}>
               <h3 className="label mb-1">{title}</h3>
-              <ul className="divide-y divide-border rounded-md border border-border">
-                {list.map(row)}
-              </ul>
+              <ul className="list">{list.map(row)}</ul>
             </div>
           ),
       )}

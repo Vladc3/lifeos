@@ -99,7 +99,7 @@ export function FinanceScreen(props: Props) {
     ) ?? [];
 
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="stagger space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -136,43 +136,50 @@ export function FinanceScreen(props: Props) {
       )}
 
       {data && (
-        <section aria-labelledby="budget-heading" className="space-y-4">
-          <h3 id="budget-heading" className="text-lg font-semibold">
-            {t.budget}
-          </h3>
-          <p className="text-4xl font-semibold">
-            {formatMoney(data.expenses.total)}
-          </p>
-          {data.budget > 0 ? (
-            <BudgetBar
-              label={t.budgetTotal}
-              spent={data.expenses.total}
-              limit={data.budget}
-            />
-          ) : (
-            <p className="text-text-muted">
-              {t.budgetNotSet}{" "}
-              <button
-                type="button"
-                className="underline"
-                onClick={props.onOpenSettings}
-              >
-                {t.budgetOpenSettings}
-              </button>
+        <section
+          aria-labelledby="budget-heading"
+          className="panel grid gap-x-10 gap-y-5 lg:grid-cols-2"
+        >
+          <div className="space-y-4">
+            <h3 id="budget-heading" className="text-lg font-semibold">
+              {t.budget}
+            </h3>
+            <p className="text-4xl font-semibold tracking-tight">
+              {formatMoney(data.expenses.total)}
             </p>
-          )}
-          {limited.length > 0 ? (
-            limited.map((c) => (
+            {data.budget > 0 ? (
               <BudgetBar
-                key={c.id}
-                label={`${c.icon} ${c.name}`}
-                spent={data.expenses.byCategory[c.id] ?? 0}
-                limit={c.monthly_budget}
+                label={t.budgetTotal}
+                spent={data.expenses.total}
+                limit={data.budget}
               />
-            ))
-          ) : (
-            <p className="text-sm text-text-muted">{t.noCategoryLimits}</p>
-          )}
+            ) : (
+              <p className="text-text-muted">
+                {t.budgetNotSet}{" "}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={props.onOpenSettings}
+                >
+                  {t.budgetOpenSettings}
+                </button>
+              </p>
+            )}
+          </div>
+          <div className="space-y-4">
+            {limited.length > 0 ? (
+              limited.map((c) => (
+                <BudgetBar
+                  key={c.id}
+                  label={`${c.icon} ${c.name}`}
+                  spent={data.expenses.byCategory[c.id] ?? 0}
+                  limit={c.monthly_budget}
+                />
+              ))
+            ) : (
+              <p className="text-sm text-text-muted">{t.noCategoryLimits}</p>
+            )}
+          </div>
         </section>
       )}
 
@@ -186,7 +193,10 @@ export function FinanceScreen(props: Props) {
       )}
 
       {data && (
-        <section aria-labelledby="transactions-heading" className="space-y-3">
+        <section
+          aria-labelledby="transactions-heading"
+          className="space-y-3 pt-4"
+        >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h3 id="transactions-heading" className="text-lg font-semibold">
               {t.transactions}
@@ -213,13 +223,13 @@ export function FinanceScreen(props: Props) {
           {data.transactions.length === 0 ? (
             <p className="text-text-muted">{t.empty}</p>
           ) : (
-            <ul className="divide-y divide-border rounded-md border border-border">
+            <ul className="list">
               {data.transactions.map((tx) => {
                 const category = byId.get(tx.category_id);
                 return (
                   <li
                     key={tx.id}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3"
+                    className="flex flex-wrap items-center row gap-x-4 gap-y-2 px-5 py-3"
                   >
                     <span className="w-24 text-sm text-text-muted">
                       {formatDate(tx.date)}
@@ -233,14 +243,14 @@ export function FinanceScreen(props: Props) {
                       )}
                     </span>
                     <span
-                      className={
-                        tx.kind === "income" ? "text-success" : undefined
-                      }
+                      className={`order-last min-w-24 text-right ${tx.kind === "income" ? "text-success" : ""}`}
                     >
                       {tx.kind === "income" ? "+" : ""}
                       {formatMoney(tx.amount)}
                     </span>
-                    <span className="flex gap-2">
+                    <span
+                      className={`flex gap-1 ${confirming === tx.id ? "" : "quiet"}`}
+                    >
                       {confirming === tx.id ? (
                         <>
                           <button
@@ -262,14 +272,14 @@ export function FinanceScreen(props: Props) {
                         <>
                           <button
                             type="button"
-                            className="btn"
+                            className="btn btn-ghost"
                             onClick={() => props.onEdit(tx)}
                           >
                             {t.edit}
                           </button>
                           <button
                             type="button"
-                            className="btn"
+                            className="btn btn-ghost"
                             onClick={() => setConfirming(tx.id)}
                           >
                             {t.delete}

@@ -8,9 +8,10 @@ import {
   type StoredLog,
   type StoredPause,
 } from "../../db/habits";
+import { ProgressRing } from "../goals/GoalsScreen";
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
-import { todayLocal } from "../../lib/dates";
+import { addDays, todayLocal } from "../../lib/dates";
 import {
   cellClick,
   dayStatuses,
@@ -30,10 +31,14 @@ interface Data {
 }
 
 const look: Partial<Record<DayStatus, string>> = {
-  done: "bg-success text-bg",
-  minimum: "bg-warning text-bg",
+  done: "border-transparent bg-success text-bg",
+  minimum: "border-transparent bg-warning text-bg",
 };
-const symbol: Partial<Record<DayStatus, string>> = { done: "✓", minimum: "◐" };
+const dot: Partial<Record<DayStatus, string>> = {
+  done: "bg-success",
+  minimum: "bg-warning",
+  missed: "bg-danger/70",
+};
 
 /**
  * DNE-02: today's habits, one click = done, the next = minimum (cellClick).
@@ -65,13 +70,14 @@ export function HabitsCard(props: {
     .map((habit) => {
       const pauses = data?.pauses.filter((p) => p.habit_id === habit.id) ?? [];
       const logs = data?.logs.filter((l) => l.habit_id === habit.id) ?? [];
+      const from = addDays(today, -6);
+      const week = dayStatuses(habit, pauses, logs, from, today, today);
       return {
         habit,
         pauses,
         logs,
-        status:
-          dayStatuses(habit, pauses, logs, today, today, today).get(today) ??
-          "unscheduled",
+        week: [...week.values()],
+        status: week.get(today) ?? "unscheduled",
         ...habitStreak(habit, pauses, logs, today),
       };
     });
@@ -80,6 +86,10 @@ export function HabitsCard(props: {
     (row) =>
       !row.habit.auto_rule && isLoggable(row.habit, row.pauses, today, today),
   );
+
+  const done = loggable.filter(
+    (row) => row.status === "done" || row.status === "minimum",
+  ).length;
 
   async function click(row: Row) {
     // "Today" at the moment of the click (council F3): after midnight, reload.
@@ -97,21 +107,30 @@ export function HabitsCard(props: {
   }
 
   return (
-    <section
-      aria-labelledby="habits-heading"
-      className="rounded-md border border-border bg-surface p-4"
-    >
-      <h2 id="habits-heading" className="label">
-        {t.habits}
-      </h2>
+    <section aria-labelledby="habits-heading" className="panel">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="habits-heading" className="label">
+          {t.habits}
+        </h2>
+        {loggable.length > 0 && (
+          <span className="flex items-center gap-2 text-sm">
+            {t.habitsDone(done, loggable.length)}
+            <ProgressRing
+              percent={Math.round((done / loggable.length) * 100)}
+              over={false}
+              className="size-6"
+            />
+          </span>
+        )}
+      </div>
       {data && loggable.length === 0 && (
         <p className="mt-1 text-text-muted">{t.noHabits}</p>
       )}
-      <ul className="mt-2 space-y-2">
+      <ul className="mt-3 space-y-1">
         {loggable.map((row) => {
           const weekly = row.habit.frequency === "weekly_count";
           return (
-            <li key={row.habit.id} className="flex items-center gap-3">
+            <li key={row.habit.id} className="flex items-center gap-4 py-1.5">
               <button
                 type="button"
                 onClick={() => void click(row)}
@@ -120,11 +139,29 @@ export function HabitsCard(props: {
                   t.todayWord,
                   h.status[row.status],
                 )}
-                className={`size-8 shrink-0 rounded border border-border ${look[row.status] ?? "bg-bg"}`}
+                className={`check grid size-10 shrink-0 place-items-center rounded-md border transition-[scale,background-color] duration-150 active:scale-90 ${look[row.status] ?? "border-text/20 bg-bg/40 hover:border-text/45"}`}
               >
-                {symbol[row.status] ?? ""}
+                {(row.status === "done" || row.status === "minimum") && (
+                  <svg
+                    key={row.status}
+                    viewBox="0 0 16 16"
+                    aria-hidden
+                    className="size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path
+                      d={
+                        row.status === "done" ? "M3 8.5l3.2 3.2L13 5" : "M4 8h8"
+                      }
+                    />
+                  </svg>
+                )}
               </button>
-              <span className="flex-1">
+              <span className="min-w-0 flex-1">
                 {row.habit.icon} {row.habit.name}
                 <span className="block text-sm text-text-muted">
                   {weekly
@@ -135,6 +172,15 @@ export function HabitsCard(props: {
                     : h.streak(row.streak, false)}
                 </span>
               </span>
+              {/* The last 7 days; the matrix on Návyky says them in words. */}
+              <span aria-hidden className="flex gap-1">
+                {row.week.map((status, i) => (
+                  <span
+                    key={i}
+                    className={`h-5 w-1.5 rounded-full transition-colors duration-200 ${dot[status] ?? "bg-text/10"}`}
+                  />
+                ))}
+              </span>
             </li>
           );
         })}
@@ -142,7 +188,11 @@ export function HabitsCard(props: {
       {rows
         .filter((row) => row.atRisk)
         .map((row) => (
-          <p key={row.habit.id} role="status" className="mt-3 text-warning">
+          <p
+            key={row.habit.id}
+            role="status"
+            className="mt-3 text-sm text-warning"
+          >
             {t.neverTwice(
               row.habit.name,
               row.habit.frequency === "weekly_count",

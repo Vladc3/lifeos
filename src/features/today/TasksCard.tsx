@@ -67,20 +67,20 @@ export function TasksCard(props: {
   const full = (tasks?.length ?? 0) >= 3;
 
   return (
-    <section
-      aria-labelledby="tasks-heading"
-      className="rounded-md border border-border bg-surface p-4"
-    >
+    <section aria-labelledby="tasks-heading" className="panel">
       <h2 id="tasks-heading" className="label">
         {t.tasks}
       </h2>
       {tasks && tasks.length === 0 && (
         <p className="mt-1 text-text-muted">{t.noTasks}</p>
       )}
-      <ul className="mt-2 space-y-1">
+      <ul className="mt-2">
         {tasks?.map((task) => (
-          <li key={task.id} className="flex items-center gap-2">
-            <label className="flex flex-1 items-center gap-2">
+          <li
+            key={task.id}
+            className="row -mx-2 flex items-center gap-2 rounded-md px-2 py-1"
+          >
+            <label className="flex flex-1 cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
                 checked={task.done === 1}
@@ -88,13 +88,15 @@ export function TasksCard(props: {
                   void run(() => setTaskDone(db, task.id, e.target.checked))
                 }
               />
-              <span className={task.done ? "text-text-muted line-through" : ""}>
+              <span
+                className={`decoration-text-muted transition-colors duration-200 ${task.done ? "text-text-muted line-through" : ""}`}
+              >
                 {task.title}
               </span>
             </label>
             <button
               type="button"
-              className="btn"
+              className="btn btn-ghost btn-icon quiet"
               aria-label={t.deleteTask(task.title)}
               onClick={() => void run(() => deleteTask(db, task.id))}
             >

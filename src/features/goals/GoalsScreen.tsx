@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { loadDailyLimit, type DailyLimitData } from "../../db/dailyLimit";
 import {
   addDeposit,
@@ -47,40 +47,53 @@ interface Data {
 export function ProgressRing({
   percent,
   over,
+  className = "size-12",
+  children,
 }: {
   percent: number;
   over: boolean;
+  className?: string;
+  children?: ReactNode; // what stands in the middle
 }) {
-  const radius = 20;
-  const circumference = 2 * Math.PI * radius;
+  const circumference = 2 * Math.PI * 21;
   return (
-    <svg
-      viewBox="0 0 48 48"
-      role="img"
-      aria-label={t.progress(percent)}
-      className="size-12 shrink-0"
-    >
-      <circle
-        cx="24"
-        cy="24"
-        r={radius}
-        fill="none"
-        strokeWidth="5"
-        className="stroke-border"
-      />
-      <circle
-        cx="24"
-        cy="24"
-        r={radius}
-        fill="none"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeDasharray={circumference}
-        strokeDashoffset={circumference * (1 - Math.min(100, percent) / 100)}
-        transform="rotate(-90 24 24)"
-        className={over ? "stroke-danger" : "stroke-success"}
-      />
-    </svg>
+    <span className={`relative grid shrink-0 place-items-center ${className}`}>
+      <svg
+        viewBox="0 0 48 48"
+        role="img"
+        aria-label={t.progress(percent)}
+        className="absolute inset-0"
+      >
+        <circle
+          cx="24"
+          cy="24"
+          r="21"
+          fill="none"
+          strokeWidth="4"
+          className="stroke-border"
+        />
+        {percent > 0 && (
+          <circle
+            cx="24"
+            cy="24"
+            r="21"
+            fill="none"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            style={
+              {
+                "--empty": circumference,
+                "--value": circumference * (1 - Math.min(100, percent) / 100),
+              } as CSSProperties
+            }
+            transform="rotate(-90 24 24)"
+            className={`ring ${over ? "stroke-danger" : "stroke-success"}`}
+          />
+        )}
+      </svg>
+      {children}
+    </span>
   );
 }
 
@@ -256,28 +269,8 @@ export function GoalsScreen(props: {
           if (dragged !== null) move(dragged, index);
           setDragged(null);
         }}
-        className="flex flex-wrap items-center gap-4 p-4"
+        className="row flex flex-wrap items-center gap-4 px-5 py-4"
       >
-        <span className="flex flex-col gap-1">
-          <button
-            type="button"
-            className="btn px-2 py-0"
-            aria-label={t.moveUp(goal.name)}
-            aria-disabled={index === 0}
-            onClick={() => move(goal.id, index - 1)}
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            className="btn px-2 py-0"
-            aria-label={t.moveDown(goal.name)}
-            aria-disabled={index === goals.length - 1}
-            onClick={() => move(goal.id, index + 1)}
-          >
-            ↓
-          </button>
-        </span>
         <ProgressRing percent={view.percent} over={view.over} />
         {/* basis: when the buttons don't fit beside a readable text, they wrap */}
         <div className="min-w-0 flex-1 basis-64">
@@ -291,7 +284,55 @@ export function GoalsScreen(props: {
             <p className="text-sm text-warning">{t.dontFit}</p>
           )}
         </div>
-        <span className="flex flex-wrap gap-2">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="quiet flex flex-wrap gap-1">
+            <button
+              type="button"
+              className="btn btn-ghost px-2 py-0"
+              aria-label={t.moveUp(goal.name)}
+              aria-disabled={index === 0}
+              onClick={() => move(goal.id, index - 1)}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost px-2 py-0"
+              aria-label={t.moveDown(goal.name)}
+              aria-disabled={index === goals.length - 1}
+              onClick={() => move(goal.id, index + 1)}
+            >
+              ↓
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setEditing(goal)}
+            >
+              {overdue ? t.extend : t.edit}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() =>
+                void run(() =>
+                  goal.paused_at
+                    ? resumeGoal(db, goal.id)
+                    : pauseGoal(db, goal.id, today),
+                )
+              }
+            >
+              {goal.paused_at ? t.resume : t.pause}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => void run(() => archiveGoal(db, goal.id, today))}
+            >
+              {t.archive}
+            </button>
+          </span>
           {goal.type === "saving" && (
             <button
               type="button"
@@ -301,40 +342,13 @@ export function GoalsScreen(props: {
               {t.deposit}
             </button>
           )}
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setEditing(goal)}
-          >
-            {overdue ? t.extend : t.edit}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() =>
-              void run(() =>
-                goal.paused_at
-                  ? resumeGoal(db, goal.id)
-                  : pauseGoal(db, goal.id, today),
-              )
-            }
-          >
-            {goal.paused_at ? t.resume : t.pause}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => void run(() => archiveGoal(db, goal.id, today))}
-          >
-            {t.archive}
-          </button>
         </span>
       </li>
     );
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="stagger space-y-4">
       {data && (
         <FinanceOverview
           goals={goals}
@@ -361,7 +375,7 @@ export function GoalsScreen(props: {
         <p className="text-text-muted">{t.empty}</p>
       )}
       {data && goals.length > 0 && (
-        <ul className="divide-y divide-border rounded-md border border-border">
+        <ul className="list">
           {goals.map((goal, index) => card(goal, index, data))}
         </ul>
       )}

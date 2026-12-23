@@ -70,7 +70,10 @@ export function InvestmentsSection(props: {
   function row(investment: Investment) {
     const remaining = investment.monthly_deposit - investment.deposited;
     return (
-      <li key={investment.id} className="flex flex-wrap items-center gap-4 p-4">
+      <li
+        key={investment.id}
+        className="row flex flex-wrap items-center gap-4 px-5 py-3"
+      >
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
             {investment.icon} {investment.name}
@@ -85,24 +88,24 @@ export function InvestmentsSection(props: {
             </p>
           )}
         </div>
-        <span className="flex flex-wrap gap-2">
+        <span className="quiet flex flex-wrap gap-1">
           <button
             type="button"
-            className="btn"
+            className="btn btn-ghost"
             onClick={() => setDepositing(investment)}
           >
             {cs.goals.deposit}
           </button>
           <button
             type="button"
-            className="btn"
+            className="btn btn-ghost"
             onClick={() => setEditing(investment)}
           >
             {cs.goals.edit}
           </button>
           <button
             type="button"
-            className="btn"
+            className="btn btn-ghost"
             onClick={() => void archive(investment.id)}
           >
             {cs.goals.archive}
@@ -113,7 +116,7 @@ export function InvestmentsSection(props: {
   }
 
   return (
-    <section aria-labelledby="investments-heading" className="space-y-4">
+    <section aria-labelledby="investments-heading" className="space-y-3 pt-4">
       <div className="flex items-center justify-between gap-3">
         <h2 id="investments-heading" className="text-xl font-semibold">
           {t.title}
@@ -131,9 +134,7 @@ export function InvestmentsSection(props: {
         <p className="text-text-muted">{t.empty}</p>
       )}
       {investments && investments.length > 0 && (
-        <ul className="divide-y divide-border rounded-md border border-border">
-          {investments.map(row)}
-        </ul>
+        <ul className="list">{investments.map(row)}</ul>
       )}
       {depositing && (
         <DepositDialog

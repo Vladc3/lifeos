@@ -3,6 +3,7 @@ import {
   addDays,
   daysBetween,
   formatDate,
+  formatDay,
   formatWeek,
   isoWeekday,
   formatMonth,
@@ -101,5 +102,11 @@ describe("daysBetween", () => {
     ["2026-12-31", "2027-01-01", 1],
   ])("%s → %s = %d", (from, to, days) => {
     expect(daysBetween(from, to)).toBe(days);
+  });
+});
+
+describe("formatDay", () => {
+  it("weekday and day without the year", () => {
+    expect(formatDay("2026-12-23")).toBe("středa 23. prosince");
   });
 });

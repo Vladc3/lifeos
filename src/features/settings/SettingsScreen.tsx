@@ -16,8 +16,11 @@ export function SettingsScreen({ db, today }: { db: Db; today: string }) {
   const tabs = ["finance", "recurring", "system"] as const;
 
   return (
-    <div className="max-w-3xl space-y-8">
-      <div role="tablist" className="flex gap-1 border-b border-border">
+    <div className="max-w-3xl space-y-4">
+      <div
+        role="tablist"
+        className="glass inline-flex gap-1 rounded-[0.875rem] p-1"
+      >
         {tabs.map((id) => (
           <button
             key={id}
@@ -27,7 +30,7 @@ export function SettingsScreen({ db, today }: { db: Db; today: string }) {
             aria-selected={tab === id}
             aria-controls="settings-panel"
             onClick={() => setTab(id)}
-            className="-mb-px border-b-2 border-transparent px-4 py-2 text-text-muted hover:text-text aria-selected:border-text aria-selected:text-text"
+            className="rounded-md px-4 py-1.5 text-text-muted transition-colors duration-150 hover:text-text aria-selected:bg-text/12 aria-selected:text-text"
           >
             {cs.settings.tabs[id]}
           </button>
@@ -37,7 +40,7 @@ export function SettingsScreen({ db, today }: { db: Db; today: string }) {
         role="tabpanel"
         id="settings-panel"
         aria-labelledby={`settings-tab-${tab}`}
-        className="space-y-10"
+        className="stagger space-y-4"
       >
         {tab === "finance" ? (
           <>
@@ -81,11 +84,10 @@ function SystemSettings() {
   }
 
   return (
-    <section className="space-y-3">
+    <section className="panel space-y-3">
       <label className="flex items-center gap-3">
         <input
           type="checkbox"
-          className="size-4 accent-success"
           checked={autostart ?? false}
           disabled={autostart === null}
           onChange={(event) => void toggleAutostart(event.target.checked)}
@@ -141,7 +143,7 @@ export function CheckinSettings({ db }: { db: Db }) {
 
   if (!times) return null;
   return (
-    <section className="space-y-3">
+    <section className="panel space-y-3">
       <h2 className="label">{t.checkins}</h2>
       {(["morning", "evening"] as const).map((kind) => {
         const on = times[kind] !== "";
@@ -150,7 +152,6 @@ export function CheckinSettings({ db }: { db: Db }) {
             <label className="flex w-48 items-center gap-3">
               <input
                 type="checkbox"
-                className="size-4 accent-success"
                 checked={on}
                 onChange={(event) =>
                   void save(

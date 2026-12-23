@@ -53,10 +53,10 @@ interface Data {
 const cellLook: Record<DayStatus, { symbol: string; className: string }> = {
   done: { symbol: "✓", className: "bg-success text-bg" },
   minimum: { symbol: "◐", className: "bg-warning text-bg" },
-  missed: { symbol: "✗", className: "bg-surface text-danger" },
-  rest: { symbol: "–", className: "bg-surface text-text-muted" },
-  pending: { symbol: "·", className: "bg-surface text-text-muted" },
-  unscheduled: { symbol: "", className: "bg-surface/40" },
+  missed: { symbol: "✗", className: "bg-text/5 text-danger" },
+  rest: { symbol: "–", className: "bg-text/5 text-text-muted" },
+  pending: { symbol: "·", className: "bg-text/5 text-text-muted" },
+  unscheduled: { symbol: "", className: "bg-text/2" },
 };
 
 /** HAB-03 matrix, HAB-04 streak. All rules come from src/lib/habits.ts. */
@@ -225,7 +225,7 @@ export function HabitsScreen(props: {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="stagger space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -273,142 +273,155 @@ export function HabitsScreen(props: {
       {all.length > 0 && <HabitStats rows={all} month={month} today={today} />}
 
       {rows.length > 0 && (
-        <div className="overflow-x-auto">
-          <table
-            ref={grid}
-            aria-label={t.matrix}
-            onKeyDown={onGridKey}
-            className="border-separate border-spacing-0.5"
-          >
-            <thead>
-              <tr>
-                <th className="sticky left-0 bg-bg" />
-                {days.map((day) => (
-                  <th
-                    key={day}
-                    scope="col"
-                    data-today={day === today ? "" : undefined}
-                    className={`w-7 text-xs font-normal ${day === today ? "text-text" : "text-text-muted"}`}
-                  >
-                    {Number(day.slice(8))}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, r) => (
-                <tr key={row.habit.id}>
-                  <th
-                    scope="row"
-                    className="sticky left-0 bg-bg pr-3 text-left font-normal whitespace-nowrap"
-                  >
-                    <span>
-                      {row.habit.icon} {row.habit.name}
-                    </span>
-                    <span className="block text-sm text-text-muted">
-                      {t.streak(
-                        row.streak,
-                        row.habit.frequency === "weekly_count",
-                      )}
-                      {row.atRisk && (
-                        <span className="text-warning"> · {t.atRisk}</span>
-                      )}
-                      {row.habit.phase === "established" && (
-                        <span className="text-success"> · {t.established}</span>
-                      )}
-                      {isPaused(row) && <span> · {t.paused}</span>}
-                      {row.habit.auto_rule && <span> · {t.auto}</span>}
-                    </span>
-                    <span className="flex gap-2 text-sm">
-                      <button
-                        type="button"
-                        className="underline"
-                        onClick={() => props.onEdit(row.habit)}
-                      >
-                        {t.edit}
-                      </button>
-                      <button
-                        type="button"
-                        className="underline"
-                        onClick={() => {
-                          const today = todayLocal(new Date());
-                          void act(() =>
-                            isPaused(row)
-                              ? resumeHabit(db, row.habit.id, today)
-                              : pauseHabit(db, row.habit.id, today),
-                          );
-                        }}
-                      >
-                        {isPaused(row) ? t.resume : t.pause}
-                      </button>
-                      <button
-                        type="button"
-                        className="underline"
-                        onClick={() =>
-                          void act(() =>
-                            archiveHabit(
-                              db,
-                              row.habit.id,
-                              todayLocal(new Date()),
-                            ),
-                          )
-                        }
-                      >
-                        {t.archive}
-                      </button>
-                    </span>
-                  </th>
-                  {days.map((day, c) => {
-                    const status = row.statuses.get(day) ?? "unscheduled";
-                    const look = cellLook[status];
-                    return (
-                      <td key={day}>
-                        <button
-                          type="button"
-                          data-cell={`${r}-${c}`}
-                          tabIndex={
-                            focusRow === r && focusColumn === c ? 0 : -1
-                          }
-                          onFocus={() => setFocus([r, c])}
-                          onClick={() => void cycle(row, day)}
-                          onContextMenu={(event) => {
-                            event.preventDefault();
-                            openValue(row, day);
-                          }}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter" && event.shiftKey) {
+        <div className="panel bg-surface bg-none">
+          {/* Opaque name column: the days scroll under it. */}
+          <div className="overflow-x-auto rounded-md">
+            <table
+              ref={grid}
+              aria-label={t.matrix}
+              onKeyDown={onGridKey}
+              className="border-separate border-spacing-0.5"
+            >
+              <thead>
+                <tr>
+                  <th className="sticky left-0 z-1 bg-surface" />
+                  {days.map((day) => (
+                    <th
+                      key={day}
+                      scope="col"
+                      data-today={day === today ? "" : undefined}
+                      className={`w-7 text-xs font-normal ${day === today ? "text-text" : "text-text-muted"}`}
+                    >
+                      {Number(day.slice(8))}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, r) => (
+                  <tr key={row.habit.id} className="row hover:bg-transparent">
+                    <th
+                      scope="row"
+                      className="sticky left-0 z-1 bg-surface py-1 pr-4 pl-2 text-left font-normal whitespace-nowrap"
+                    >
+                      <span>
+                        {row.habit.icon} {row.habit.name}
+                      </span>
+                      <span className="grid text-sm *:[grid-area:1/1]">
+                        <span className="streak text-text-muted">
+                          {t.streak(
+                            row.streak,
+                            row.habit.frequency === "weekly_count",
+                          )}
+                          {row.atRisk && (
+                            <span className="text-warning"> · {t.atRisk}</span>
+                          )}
+                          {row.habit.phase === "established" && (
+                            <span className="text-success">
+                              {" "}
+                              · {t.established}
+                            </span>
+                          )}
+                          {isPaused(row) && <span> · {t.paused}</span>}
+                          {row.habit.auto_rule && <span> · {t.auto}</span>}
+                        </span>
+                        <span className="quiet flex gap-3">
+                          <button
+                            type="button"
+                            className="underline"
+                            onClick={() => props.onEdit(row.habit)}
+                          >
+                            {t.edit}
+                          </button>
+                          <button
+                            type="button"
+                            className="underline"
+                            onClick={() => {
+                              const today = todayLocal(new Date());
+                              void act(() =>
+                                isPaused(row)
+                                  ? resumeHabit(db, row.habit.id, today)
+                                  : pauseHabit(db, row.habit.id, today),
+                              );
+                            }}
+                          >
+                            {isPaused(row) ? t.resume : t.pause}
+                          </button>
+                          <button
+                            type="button"
+                            className="underline"
+                            onClick={() =>
+                              void act(() =>
+                                archiveHabit(
+                                  db,
+                                  row.habit.id,
+                                  todayLocal(new Date()),
+                                ),
+                              )
+                            }
+                          >
+                            {t.archive}
+                          </button>
+                        </span>
+                      </span>
+                    </th>
+                    {days.map((day, c) => {
+                      const status = row.statuses.get(day) ?? "unscheduled";
+                      const look = cellLook[status];
+                      return (
+                        <td key={day}>
+                          <button
+                            type="button"
+                            data-cell={`${r}-${c}`}
+                            tabIndex={
+                              focusRow === r && focusColumn === c ? 0 : -1
+                            }
+                            onFocus={() => setFocus([r, c])}
+                            onClick={() => void cycle(row, day)}
+                            onContextMenu={(event) => {
                               event.preventDefault();
                               openValue(row, day);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" && event.shiftKey) {
+                                event.preventDefault();
+                                openValue(row, day);
+                              }
+                            }}
+                            aria-label={t.cell(
+                              row.habit.name,
+                              formatDate(day),
+                              t.status[status],
+                            )}
+                            aria-disabled={
+                              row.habit.auto_rule ? true : undefined
                             }
-                          }}
-                          aria-label={t.cell(
-                            row.habit.name,
-                            formatDate(day),
-                            t.status[status],
-                          )}
-                          aria-disabled={row.habit.auto_rule ? true : undefined}
-                          className={`size-7 rounded text-sm ${look.className} ${day === today ? "ring-1 ring-text-muted" : ""} ${row.habit.auto_rule ? "cursor-default" : ""}`}
-                        >
-                          {look.symbol}
-                        </button>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                            className={`size-7 rounded-sm text-sm transition-[scale,background-color] duration-150 active:scale-90 ${look.className} ${day === today ? "ring-1 ring-text-muted" : ""} ${row.habit.auto_rule ? "cursor-default" : ""}`}
+                          >
+                            {look.symbol}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {data && data.habits.some((h) => h.archived_at) && (
         <section className="space-y-2">
           <h3 className="label">{t.archivedList}</h3>
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="list">
             {data.habits
               .filter((h) => h.archived_at)
               .map((habit) => (
-                <li key={habit.id} className="flex items-center gap-3 p-3">
+                <li
+                  key={habit.id}
+                  className="row flex items-center gap-3 px-5 py-3"
+                >
                   <span className="flex-1">
                     {habit.icon} {habit.name}
                   </span>

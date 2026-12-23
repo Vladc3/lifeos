@@ -53,12 +53,14 @@ export function Onboarding(props: {
     <div className="mx-auto max-w-3xl space-y-8 p-8">
       <header className="space-y-2">
         <p className="label">{t.step(step + 1, steps.length)}</p>
-        <h1 className="text-4xl font-semibold">{t.titles[current]}</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">
+          {t.titles[current]}
+        </h1>
         <p className="text-text-muted">{t.intros[current]}</p>
       </header>
 
       {current === "budget" && (
-        <div className="space-y-10">
+        <div className="space-y-4">
           <BudgetSetting db={db} />
           <CategorySettings db={db} today={today} />
         </div>
@@ -70,7 +72,6 @@ export function Onboarding(props: {
           <label className="flex items-center gap-3">
             <input
               type="checkbox"
-              className="size-4 accent-success"
               checked={autostart}
               onChange={(e) => setAutostart(e.target.checked)}
             />
@@ -85,7 +86,7 @@ export function Onboarding(props: {
           {error}
         </p>
       )}
-      <footer className="sticky bottom-0 flex flex-wrap gap-2 border-t border-border bg-bg py-4">
+      <footer className="glass sticky bottom-4 flex flex-wrap gap-2 p-3">
         <button type="button" className="btn" onClick={() => void finish(true)}>
           {t.skipAll}
         </button>
@@ -156,9 +157,12 @@ function HabitsStep({ db }: { db: Db }) {
 
   return (
     <section className="space-y-4">
-      <ul className="divide-y divide-border rounded-md border border-border">
+      <ul className="list">
         {HABIT_TEMPLATES.map((template, i) => (
-          <li key={template.name} className="flex items-center gap-3 p-3">
+          <li
+            key={template.name}
+            className="row flex items-center gap-3 px-5 py-3"
+          >
             <span className="flex-1">
               {template.icon} {template.name}
             </span>
@@ -172,7 +176,7 @@ function HabitsStep({ db }: { db: Db }) {
             </button>
           </li>
         ))}
-        <li className="flex items-center gap-3 p-3">
+        <li className="row flex items-center gap-3 px-5 py-3">
           <span className="flex-1">
             {cs.habits.autoTemplate}
             <span className="block text-sm text-text-muted">{t.autoNote}</span>
@@ -241,9 +245,9 @@ function GoalStep({ db, today }: { db: Db; today: string }) {
   return (
     <section className="space-y-4">
       {goals.length > 0 && (
-        <ul className="divide-y divide-border rounded-md border border-border">
+        <ul className="list">
           {goals.map((goal) => (
-            <li key={goal.id} className="p-3">
+            <li key={goal.id} className="px-5 py-3">
               {goal.icon} {goal.name}
             </li>
           ))}

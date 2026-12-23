@@ -30,7 +30,10 @@ export function LockScreen(props: { hash: string; onUnlock: () => void }) {
 
   return (
     <main className="grid h-screen place-items-center p-8">
-      <form onSubmit={(e) => void submit(e)} className="w-64 space-y-4">
+      <form
+        onSubmit={(e) => void submit(e)}
+        className="panel w-80 space-y-4 p-8"
+      >
         <h1 className="text-2xl font-semibold">{t.lockedTitle}</h1>
         <label className="block">
           <span className="label">{t.enter}</span>

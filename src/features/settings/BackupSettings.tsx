@@ -72,7 +72,7 @@ export function BackupSettings({ db }: { db: Db | null }) {
     }, refusal);
 
   return (
-    <section aria-labelledby="backup-heading" className="space-y-3">
+    <section aria-labelledby="backup-heading" className="panel space-y-3">
       <h2 id="backup-heading" className="label">
         {t.heading}
       </h2>

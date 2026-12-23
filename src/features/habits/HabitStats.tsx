@@ -30,14 +30,14 @@ export function HabitStats(props: {
   return (
     <section
       aria-label={t.heading}
-      className="grid gap-x-8 gap-y-6 rounded-md border border-border bg-surface p-4 md:grid-cols-[minmax(0,1fr)_15rem]"
+      className="panel grid gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1fr)_15rem]"
     >
       <div className="space-y-4">
         <div className="flex items-center gap-4">
           {percent !== null && <ProgressRing percent={percent} over={false} />}
           <div>
             <h3 className="label">{t.heading}</h3>
-            <p className="text-4xl font-semibold">
+            <p className="text-4xl font-semibold tracking-tight">
               {percent === null ? t.none : `${percent} %`}
             </p>
           </div>

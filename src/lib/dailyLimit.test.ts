@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyLimit, daysLeftInMonth } from "./dailyLimit";
+import { budgetSplit, dailyLimit, daysLeftInMonth } from "./dailyLimit";
 
 const kc = (crowns: number) => crowns * 100;
 
@@ -65,5 +65,27 @@ describe("daysLeftInMonth (CALC-07 D: včetně dneška)", () => {
     ["2028-02-01", 29],
   ])("%s has %i days left", (today, days) => {
     expect(daysLeftInMonth(today)).toBe(days);
+  });
+});
+
+describe("budgetSplit (bar on Dnes)", () => {
+  it("shares of the budget: spent, reserved, free", () => {
+    expect(budgetSplit(1000, 300, 200)).toEqual({
+      spent: 30,
+      reserved: 20,
+      free: 500,
+    });
+  });
+  it("never draws more than the whole bar, free can be negative", () => {
+    expect(budgetSplit(1000, 900, 400)).toEqual({
+      spent: 90,
+      reserved: 10,
+      free: -300,
+    });
+    expect(budgetSplit(1000, 1500, 0)).toEqual({
+      spent: 100,
+      reserved: 0,
+      free: -500,
+    });
   });
 });

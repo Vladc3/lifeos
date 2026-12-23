@@ -3,6 +3,7 @@ import { listCategories, updateCategory } from "./categories";
 import {
   createTransaction,
   expensesBetween,
+  spentByDay,
   spentOn,
   deleteTransaction,
   listTransactions,
@@ -165,6 +166,20 @@ describe("expensesBetween (REV-02: the week by category)", () => {
     expect(await expensesBetween(db, "2026-10-26", "2026-11-01")).toEqual({
       total: 550,
       byCategory: { [food.id]: 500, [out.id]: 50 },
+    });
+  });
+});
+
+describe("spentByDay (the last 7 days on Dnes)", () => {
+  it("sums each day, a day without expenses is missing, incomes left out", async () => {
+    await add("2026-12-16", 900, food); // before
+    await add("2026-12-17", 100, food);
+    await add("2026-12-17", 50, transport);
+    await add("2026-12-20", 9999, salary);
+    await add("2026-12-23", 70, food);
+    expect(await spentByDay(db, "2026-12-17", "2026-12-23")).toEqual({
+      "2026-12-17": 150,
+      "2026-12-23": 70,
     });
   });
 });

@@ -81,6 +81,10 @@ export const cs = {
     canSpendToday: "Dnes můžeš utratit",
     setBudget: "Nastav rozpočet",
     noBudget: "Bez měsíčního rozpočtu se denní limit nepočítá.",
+    split: { spent: "Utraceno", reserved: "Rezervováno", free: "Zbývá" },
+    lastDays: "Posledních 7 dní",
+    lastDaysTotal: (amount: string) => `Výdaje za posledních 7 dní: ${amount}`,
+    howComputed: "Jak se to počítá",
     limitFormula: (
       budget: string,
       spent: string,
@@ -326,6 +330,7 @@ export const cs = {
     noGoal: "Zatím nemáš žádný aktivní cíl.",
     addGoal: "Přidat cíl",
     newExpense: "Nový výdaj (Ctrl+N)",
+    habitsDone: (done: number, all: number) => `${done} z ${all}`,
     noHabits: "Na dnešek nemáš žádný návyk k zapsání.",
     todayWord: "dnes",
     weekProgress: (done: number, target: number) =>

@@ -37,7 +37,7 @@ export function BudgetSetting({ db }: { db: Db }) {
   }
 
   return (
-    <form onSubmit={(e) => void save(e)} className="space-y-1">
+    <form onSubmit={(e) => void save(e)} className="panel space-y-1">
       <label className="block max-w-xs">
         <span className="label">{t.budget}</span>
         <span className="flex gap-2">

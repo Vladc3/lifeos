@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   Bar,
   BarChart,
@@ -38,7 +39,7 @@ export function CategoryShares({
   shares: ReturnType<typeof categoryShares<Category>>;
 }) {
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-3">
       {shares.map((share) => (
         <li key={share.id}>
           <div className="flex justify-between gap-4 text-sm">
@@ -49,10 +50,15 @@ export function CategoryShares({
               {formatMoney(share.amount)} · {share.percent} %
             </span>
           </div>
-          <div className="mt-1 h-2 rounded-full bg-border">
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border">
             <div
-              className="h-2 rounded-full"
-              style={{ width: `${share.percent}%`, background: share.color }}
+              className="bar h-full rounded-full"
+              style={
+                {
+                  "--value": `${share.percent}%`,
+                  background: share.color,
+                } as CSSProperties
+              }
             />
           </div>
         </li>
@@ -72,7 +78,10 @@ export function MonthOverview(props: {
   const shares = categoryShares(props.expenses.byCategory, props.categories);
 
   return (
-    <section aria-labelledby="month-overview-heading" className="space-y-4">
+    <section
+      aria-labelledby="month-overview-heading"
+      className="panel space-y-6"
+    >
       <h3 id="month-overview-heading" className="text-lg font-semibold">
         {t.monthOverview}
       </h3>
@@ -102,6 +111,7 @@ export function MonthOverview(props: {
                   dataKey="day"
                   stroke="var(--color-text-muted)"
                   tickLine={false}
+                  axisLine={false}
                   fontSize={12}
                 />
                 <YAxis
@@ -127,12 +137,15 @@ export function MonthOverview(props: {
                   dataKey="income"
                   name={t.income}
                   fill="var(--color-success)"
+                  radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="expense"
                   name={t.expenses}
-                  fill="var(--color-danger)"
+                  fill="var(--color-text)"
+                  fillOpacity={0.75}
+                  radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
                 />
               </BarChart>

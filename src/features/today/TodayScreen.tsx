@@ -1,5 +1,6 @@
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
+import { formatDay } from "../../lib/dates";
 import { DailyLimitCard } from "./DailyLimitCard";
 import { GoalCard } from "./GoalCard";
 import { HabitsCard } from "./HabitsCard";
@@ -20,36 +21,47 @@ interface Props {
 export function TodayScreen(props: Props) {
   const { db, today, dataVersion } = props;
   return (
-    <div className="max-w-5xl space-y-4">
-      {/* DNE-06: opens FIN-01, the same dialog as Ctrl+N. */}
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={props.onNewExpense}
-      >
-        {cs.today.newExpense}
-      </button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {cs.modules.today}
+          </h1>
+          <p className="text-lg text-text-muted">{formatDay(today)}</p>
+        </div>
+        {/* DNE-06: opens FIN-01, the same dialog as Ctrl+N. */}
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={props.onNewExpense}
+        >
+          {cs.today.newExpense}
+        </button>
+      </div>
       <ReviewCard
         db={db}
         today={today}
         dataVersion={dataVersion}
         onOpenReview={props.onOpenReview}
       />
-      <div className="grid gap-4 md:grid-cols-2">
+      {/* The limit is the one thing to see first, so it gets the whole row. */}
+      <div className="stagger grid gap-4 md:grid-cols-2">
         <DailyLimitCard
           db={db}
           today={today}
           dataVersion={dataVersion}
           onOpenSettings={props.onOpenSettings}
         />
-        <GoalCard
-          db={db}
-          today={today}
-          dataVersion={dataVersion}
-          onOpenGoals={props.onOpenGoals}
-        />
-        <TasksCard db={db} today={today} dataVersion={dataVersion} />
         <HabitsCard db={db} today={today} dataVersion={dataVersion} />
+        <div className="stagger flex flex-col gap-4">
+          <TasksCard db={db} today={today} dataVersion={dataVersion} />
+          <GoalCard
+            db={db}
+            today={today}
+            dataVersion={dataVersion}
+            onOpenGoals={props.onOpenGoals}
+          />
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 # Life OS – PRD
 
-Verze 0.9 · 2026-12-14 · vlastník: Vova
+Verze 1.0 · 2026-12-23 · vlastník: Vova
 
 ## 1. Přehled
 
@@ -119,7 +119,7 @@ Všechny výpočty jsou čisté funkce v `src/lib`, každé pravidlo má vlastn�
 - **CALC-01 Naplánovaný den.** `daily` = každý den. `days` = den, jehož den v týdnu je v `days_mask`. `weekly_count` = vyhodnocuje se po týdnech (viz níže). Dny před `start_date` (lokální datum založení) a dny v pozastavení nejsou naplánované.
 - **CALC-02 Úspěch a série.** Úspěch = stav `done` nebo `minimum`. U typu počet/čas je `done`, když `value ≥ target_value`, a `minimum`, když `min_value ≤ value < target_value`. Menší hodnota (nebo chybějící `min_value`) není úspěch. Série = počet úspěšných naplánovaných dní v řadě, končící dnes (pokud je dnes úspěch), jinak včera. Stav `rest` sérii nepřeruší ani nezvýší. `rest` jde nastavit jen dopředu, tj. pro dnešek nebo budoucí naplánovaný den. Minulý den na `rest` změnit nejde (vynechání nejde zpětně omluvit). Naplánovaný den v minulosti bez záznamu = `missed`. Dnešek bez záznamu = `pending` a nepočítá se.
 - **CALC-03 Nikdy dvakrát.** Jeden `missed` sérii nepřeruší, jen ji nezvýší a návyk je ve stavu `at_risk`, dokud nepřijde další úspěch. Dva naplánované dny `missed` za sebou (nepočítají se `rest` a nenaplánované dny mezi nimi) = série 0. Příklad: ✓ ✓ ✗ ✓ = série 3, ✓ ✓ ✗ ✗ = série 0. `at_risk` platí jen při sérii větší než 0.
-- **CALC-04 Konzistence.** Úspěšné naplánované dny ÷ naplánované dny v období do včerejška včetně (dnes jen když už je úspěch) × 100, zaokrouhleno na celá %. Dny `rest` se nepočítají do jmenovatele. 0 naplánovaných dní = „–“.
+- **CALC-04 Konzistence.** Úspěšné naplánované dny ÷ naplánované dny v období do včerejška včetně (dnes jen když už je úspěch) × 100, zaokrouhleno na celá %. Dny `rest` se nepočítají do jmenovatele. 0 naplánovaných dní = „–“. „X× týdně“ se počítá po týdnech: naplánováno = cíl týdne, splněno = úspěchy nejvýš do cíle. Týden patří do období, ve kterém končí. Běžící nebo neúplný týden se počítá, jen když je splněný. V trendu po dnech tyto návyky nejsou.
 - **weekly\_count.** Týden je úspěšný, když má ≥ `weekly_target` úspěchů. Série a CALC-03 se počítají v týdnech, probíhající týden je `pending`. Konzistence týdne = min(úspěchy, cíl) ÷ cíl. Neúplný týden (týden založení, týden s pauzou) se počítá jen, když je splněný; nesplněný není `missed`.
 - **CALC-05 Fáze.** Návyk je `building`, dokud neplatí zároveň: od `start_date` uplynulo ≥ 66 dní a konzistence za posledních 66 dní je ≥ 80 %. Pak je `established`. U `weekly_count` místo toho: od `start_date` uplynulo ≥ 9 celých ISO týdnů a průměrná konzistence týdne za posledních 9 celých týdnů je ≥ 80 %. Přechod je jednosměrný, proto se uloží do `habits.phase` ve chvíli, kdy podmínka poprvé platí.
 - **CALC-06 Limit budování.** Aktivních (ne pozastavených, ne archivovaných) návyků ve fázi `building` může být max 3. Vytvoření, obnovení nebo zrušení pozastavení 4. je zablokované. Automatický návyk HAB-10 se do limitu nepočítá a jde vždy obnovit i zrušit jeho pozastavení.
@@ -134,7 +134,7 @@ Všechny výpočty jsou čisté funkce v `src/lib`, každé pravidlo má vlastn�
 
 **Systém**
 
-- **CALC-12 Obsah check-inu.** Vstup: dnešek, druh (ranní / večerní), data. Výstup: titulek a text notifikace. Ranní: počet dnešních naplánovaných návyků a hodnota „Dnes můžeš utratit“ (CALC-07, bez nastaveného rozpočtu se vynechá). Večerní: názvy dnešních naplánovaných návyků bez záznamu a dnešní útrata celkem. V neděli bez vyplněného review navíc výzva k review (od fáze 6, REV-01). Když jsou všechny návyky zapsané, večerní text jen shrne den. Automatický návyk HAB-10 se do počtu ani do seznamu nepočítá (nejde zapsat). Funkce je čistá v `src/lib`, časovač a odeslání notifikace jsou mimo ni.
+- **CALC-12 Obsah check-inu.** Vstup: dnešek, druh (ranní / večerní), data. Výstup: titulek a text notifikace. Ranní: počet dnešních naplánovaných návyků a hodnota „Dnes můžeš utratit“ (CALC-07, bez nastaveného rozpočtu se vynechá). Večerní: názvy dnešních naplánovaných návyků bez záznamu a dnešní útrata celkem. V neděli bez vyplněného review navíc výzva k review (REV-01). Zamčená app (NFR-06) pošle jen výzvu k odemčení, bez údajů. Když jsou všechny návyky zapsané, večerní text jen shrne den. Automatický návyk HAB-10 se do počtu ani do seznamu nepočítá (nejde zapsat). Funkce je čistá v `src/lib`, časovač a odeslání notifikace jsou mimo ni.
 
 ## 7. Datový model
 
@@ -203,8 +203,8 @@ Velká čísla (procenta, částky) mají 32–48 px. Žádné tapety ani obráz
 | NFR-02 | Plně offline. Žádná síťová volání, žádná telemetrie |
 | NFR-03 | Data jen v Tauri app config dir, kam DB ukládá tauri-plugin-sql (Linux `~/.config/<identifier>`, Windows `%APPDATA%\<identifier>`), žádné cesty natvrdo |
 | NFR-04 | Start aplikace do 2 s, zápis transakce nebo návyku do 5 s od otevření formuláře |
-| NFR-05 | Záloha: Nastavení → Exportovat zálohu (`VACUUM INTO` do zvolené složky, ne kopie otevřeného souboru) a Obnovit ze zálohy |
-| NFR-06 | Volitelný PIN zámek při spuštění. Ukládá se jen hash PINu (Argon2 nebo bcrypt) v settings, nikdy plain text. PIN je zámek obrazovky, ne šifrování. DB se nešifruje (kap. 2) |
+| NFR-05 | Záloha: Nastavení → Exportovat zálohu (`VACUUM INTO` do zvolené složky, ne kopie otevřeného souboru) a Obnovit ze zálohy. Obnova soubor nejdřív zkontroluje, data vymění až při restartu, původní DB nechá vedle a zachová současný PIN |
+| NFR-06 | Volitelný PIN zámek při spuštění. Ukládá se jen hash PINu (Argon2 nebo bcrypt) v settings, nikdy plain text. 4–12 číslic, změna a vypnutí chtějí současný PIN. PIN je zámek obrazovky, ne šifrování. DB se nešifruje (kap. 2) |
 | NFR-07 | Veškeré SQL parametrizované, vstupy validované na hranici UI → DB |
 | NFR-08 | Ovládatelné klávesnicí, viditelný fokus |
 | NFR-09 | Všechny texty UI v jednom souboru (`src/i18n/cs.ts`), žádné texty natvrdo v komponentách. Čísla, částky a data formátuje `Intl` s `cs-CZ`. Po 1.0 tak jde přidat angličtina bez přepisování komponent |
@@ -224,6 +224,8 @@ Velká čísla (procenta, částky) mají 32–48 px. Žádné tapety ani obráz
 | Jedna instance | tauri-plugin-single-instance (SYS-03) |
 | Notifikace | tauri-plugin-notification, jen okamžité odeslání. Na desktopu plánování neumí, čas hlídá vlastní časovač v app |
 | Autostart | tauri-plugin-autostart (nová závislost, zdůvodnit v plánu fáze 1) |
+| Výběr souboru | tauri-plugin-dialog (záloha, NFR-05) |
+| PIN | argon2 (NFR-06) |
 | Testy | Vitest (TS), cargo test (Rust) |
 | Kvalita | ESLint, Prettier, clippy, rustfmt |
 | CI | GitHub Actions: lint + testy na každém PR, build pro Windows a Linux přes tauri-action při vydání |
@@ -241,7 +243,7 @@ Každá fáze končí spustitelnou verzí, zelenými testy a tagem verze.
 | 3 Návyky | 0.3.0 | HAB-01 až HAB-06, HAB-09, CALC-01 až CALC-06. Plán: `docs/plans/F3-navyky.md` |
 | 4 Finance a cíle | 0.4.0 | FIN-05 až FIN-12, CALC-07 až CALC-11. Plán: `docs/plans/F4-finance-cile.md` |
 | 5 Dnes | 0.5.0 | ONB-01 až ONB-05, DNE-01 až DNE-06, HAB-07, HAB-10, CALC-12 |
-| 6 Dokončení | 1.0.0 | HAB-08, REV-01 až REV-03, NFR-05, NFR-06, release build Windows + Linux |
+| 6 Dokončení | 1.0.0 | HAB-08, REV-01 až REV-03, NFR-05, NFR-06, release build Windows + Linux. Plán: `docs/plans/F6-dokonceni.md` |
 
 **Výchozí kategorie** (limit nastaví uživatel v ONB-02):
 
@@ -273,11 +275,9 @@ Repo je veřejné od prvního commitu. Veřejný je kód a postup, nikdy vlastn�
 
 ## 12. Otevřené otázky
 
-Rozhodnout před fází, ve které se používají. Do té doby se neimplementují.
+Žádné.
 
-| # | Otázka | Fáze | Návrh |
-| --- | --- | --- | --- |
-| Q6 | Jak dělat atomické zápisy pro zálohy (NFR-05)? tauri-plugin-sql má pool spojení, takže `BEGIN`/`COMMIT` v oddělených `execute()` nejsou bezpečné | 6 | Rozhodnout v plánu fáze 6. CALC-11 vyřešeno triggerem ve v0.8 |
+Vyřešené ve v1.0: Q6 záloha je jeden příkaz `VACUUM INTO`, transakci nepotřebuje. Obnova vymění soubory při startu, dřív než se DB otevře.
 
 Vyřešené ve v0.9: Q7 Rust každých 30 s pošle událost `checkin-tick`, frontend podle lokálního času a odeslaných dnů rozhodne (CALC-12 v `src/lib`), den zabere podmíněným zápisem a notifikaci ukáže plugin. Klik na notifikaci otevře Dnes.
 
@@ -286,6 +286,15 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.0
+
+Podle plánu fáze 6 (`docs/plans/F6-dokonceni.md`, G1–G11):
+
+- Q6 vyřešená (G5, G6). NFR-05 a NFR-06 upřesněné (G6–G8).
+- CALC-04 (G1): konzistence návyků „X× týdně“. Statistiky a review počítají i později archivované návyky (G2).
+- FIN-03 (G9): kategorii s aktivní opakovanou platbou nebo limitovým cílem nejde archivovat.
+- NFR-02 (G10): síť blokuje i CSP, nejen pravidlo v kódu.
 
 ## Změny ve verzi 0.9
 

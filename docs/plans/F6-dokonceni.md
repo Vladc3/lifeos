@@ -1,6 +1,6 @@
 # Plán: Fáze 6 – Dokončení (1.0.0)
 
-**Stav:** v práci · zadání vlastníka 2026-12-23 („finish this app, make it done“), otevřené otázky rozhodnuté níže výchozí volbou (vlastník může změnit)
+**Stav:** implementováno T1–T7 (2026-12-23), revize kódu zapracovaná · čeká na sloučení a tag `v1.0.0` · zadání vlastníka 2026-12-23 („finish this app, make it done“), otevřené otázky rozhodnuté níže výchozí volbou (vlastník může změnit)
 
 **Zdroj:** `docs/PRD.md` v0.9, kap. 4 (HAB-08, REV-01 až REV-03), 6 (CALC-04, CALC-12), 7, 8, 9 (NFR-05, NFR-06), 12 (Q6) · **Větev:** `feat/phase6-dokonceni` (vychází z `feat/phase5-dnes`)
 
@@ -33,3 +33,12 @@
 | T5 | NFR-06 PIN | testy Rust, skutečná app |
 | T6 | G10, G11, detaily UI | skutečná app, lokální release build |
 | T7 | PRD v1.0, README, screenshoty, learning, verze 1.0.0 | – |
+
+## Odchylky a poznámky z implementace
+
+| Řez | Poznámka |
+| --- | --- |
+| T2, T3 | Demo data mají i review. Matice se v úzkém okně posune na dnešek |
+| T4 | `tauri-plugin-dialog` 2.8.4 místo 2.9.0: novější by povýšil celé Tauri. `sqlx` je přímá závislost ve stejné verzi, jakou už má plugin-sql |
+| Revize | 7 nálezů, všechny opravené: dvě obnovy téže zálohy na Windows, zbytek `-journal`, tichá neúspěšná obnova, ztracený text review po chybě zápisu, záloha jen pro čtení, chybějící opakovaná platba v review, obnova při poškozené DB. Navíc: obnovená DB si drží režim WAL |
+| Ověření | Skutečná app v headless Sway (vlastní HOME, D-Bus), řízená přes inspektor WebKitu: PIN, export a obnova přes systémový dialog s restartem, obnova z chybové obrazovky, notifikace a klik na ni, autostart, blokovaná síť. **Windows neověřeno**, ani `release.yml`: poběží až po pushnutí tagu |

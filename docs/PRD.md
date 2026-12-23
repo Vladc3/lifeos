@@ -59,11 +59,13 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 
 | ID | Požadavek | Akceptační kritérium |
 | --- | --- | --- |
-| ONB-01 | Při prázdné DB se spustí průvodce ve 4 krocích: jazyk a měna (NFR-09) → rozpočet → návyky → první cíl, pak závěr ONB-05 | Po dokončení nebo přeskočení se už nezobrazí. Prázdná DB = chybí `onboarding_done` a nejsou transakce, opakované platby, návyky, cíle, investice, `monthly_budget` ani limit kategorie (výchozí kategorie se nepočítají). Jinak se `onboarding_done` tiše nastaví. Rozdělaný průvodce (`onboarding_started`) se při dalším spuštění ukáže znovu |
+| ONB-01 | Při prázdné DB se spustí průvodce v 5 krocích: jazyk a měna (NFR-09) → kde co je (ONB-06) → rozpočet → návyky → první cíl, pak závěr ONB-05 | Po dokončení nebo přeskočení se už nezobrazí. Prázdná DB = chybí `onboarding_done` a nejsou transakce, opakované platby, návyky, cíle, investice, `monthly_budget` ani limit kategorie (výchozí kategorie se nepočítají). Jinak se `onboarding_done` tiše nastaví. Rozdělaný průvodce (`onboarding_started`) se při dalším spuštění ukáže znovu |
 | ONB-02 | Krok rozpočet: celkový měsíční rozpočet (kolik můžu za měsíc utratit) a volitelně limity jednotlivých výdajových kategorií (kap. 10) | Celkový rozpočet jde přeskočit. Limit kategorie 0 = kategorie bez limitu |
 | ONB-03 | Krok návyky: výběr z šablon nebo vlastní, max 3 | 4. výběr nejde označit, zobrazí se důvod (CALC-06) |
 | ONB-04 | Krok cíl: volitelně první finanční cíl | Jde přeskočit |
 | ONB-05 | Konec průvodce: „Spouštět po přihlášení“ (SYS-02) a časy check-inů (HAB-07) | Zaškrtávátko je výchozí zapnuté, časy předvyplněné 7:30 a 21:00. Obojí jde později změnit v Nastavení |
+| ONB-06 | Krok „Kde co je“: seznam obrazovek a k čemu jsou | Je hned za jazykem, nic nenastavuje |
+| ONB-07 | Každá obrazovka se při prvním otevření představí: co na ní je a jak začít | „Rozumím“ úvod schová natrvalo (`settings.intro_seen`, moduly oddělené čárkou). Nastavení → Systém je umí ukázat znovu. Nic neblokuje |
 
 **Modul Dnes (úvodní obrazovka)**
 
@@ -81,7 +83,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | ID | Požadavek | Akceptační kritérium |
 | --- | --- | --- |
 | HAB-01 | Vytvoření vlastního návyku. Pole: název, ikona, identita, typ (ano/ne / počet / čas), cílová hodnota + jednotka, frekvence (denně / vybrané dny / X× týdně), kotva, minimální verze (text), minimální hodnota (u typu počet/čas) | Povinné: název (1–40 znaků), typ, frekvence. U typu počet/čas je povinná cílová hodnota > 0. Minimální hodnota je volitelná, 0 < min < cíl |
-| HAB-02 | Úprava, pozastavení a archivace návyku | Pozastavený návyk nemá naplánované dny a jeho série se nemění. Archivace nemaže záznamy. Archivované návyky jsou v samostatném seznamu a jdou obnovit. Změna frekvence přepočítá minulost (s varováním), změna cíle ne (stav se ukládá při zápisu). Typ po založení nejde změnit. Archivované dny se počítají jako pauza, obnova návyk rovnou spustí (limit CALC-06 platí) |
+| HAB-02 | Úprava, pozastavení, archivace a smazání (SYS-05) návyku | Pozastavený návyk nemá naplánované dny a jeho série se nemění. Archivace nemaže záznamy. Archivované návyky jsou v samostatném seznamu a jdou obnovit. Změna frekvence přepočítá minulost (s varováním), změna cíle ne (stav se ukládá při zápisu). Typ po založení nejde změnit. Archivované dny se počítají jako pauza, obnova návyk rovnou spustí (limit CALC-06 platí) |
 | HAB-03 | Měsíční matice: řádky = návyky, sloupce = dny | Buňka ukazuje stav (splnil / minimum / vynechal / volno / čeká / nenaplánováno). Klik cykluje stavy. Budoucí naplánované dny jde nastavit jen na volno (CALC-02), jinak nejdou upravit. Přepínání měsíců. Cyklus kliku: prázdné → splnil → minimum → prázdné, u dneška a budoucích naplánovaných dní navíc volno (budoucí jen volno ↔ prázdné). U počtu/času splnil = cílová hodnota, minimum = `min_value`; přesné číslo pravým klikem nebo Shift+Enter (0 záznam smaže) |
 | HAB-04 | Série (streak) u každého návyku | Podle CALC-02 a CALC-03. Stav „v ohrožení“ je vizuálně odlišený |
 | HAB-05 | Limit 3 návyků ve fázi budování | Podle CALC-06. Při pokusu o 4. se zobrazí důvod a nejmenší počet dní, který nejbližšímu návyku zbývá do zaběhnutí (66 − stáří návyku ve dnech). Když nejbližší návyk má ≥ 66 dní, ale konzistenci pod 80 %, místo čísla text o chybějící konzistenci; u `weekly_count` v týdnech do 9 |
@@ -117,15 +119,15 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-02 | Seznam transakcí | Po dnech s denním součtem výdajů. Filtr podle měsíce, kategorie a účtu, hledání v poznámce, kategorii a účtu (bez ohledu na diakritiku a velikost písmen), úprava, smazání s potvrzením. Bez filtru kategorie jsou v seznamu i převody a vklady do investic z účtu |
 | FIN-03 | Správa kategorií | Přidat, upravit (název, ikona, barva, typ výdaj/příjem, měsíční limit jen u výdajových), archivovat. Kategorie s transakcemi nejde smazat, jen archivovat. Ikona se vybírá z 24 kreslených ikon a má barvu kategorie. V DB je uložená jako emoji, emoji bez kresby se ukáže jako krabice. Změna typu kategorie změní i typ jejích transakcí, předtím se app zeptá s počtem dotčených transakcí |
 | FIN-04 | Rozpočet měsíce | Celkový rozpočet (bar všech výdajů měsíce proti `settings.monthly_budget`, bez nastaveného rozpočtu odkaz do Nastavení) + progress bar na každou kategorii s limitem > 0: zelená do 80 %, oranžová 80–100 %, červená nad 100 % |
-| FIN-05 | Opakované platby | Definice: název, částka, kategorie, účet, den v měsíci. Přidat, upravit, archivovat. Při načtení Finance a Cíle a při návratu do okna se vytvoří chybějící transakce za všechny měsíce od prvního měsíce platby až do dneška (CALC-11). Ve fázi 5 přibude spuštění app |
-| FIN-06 | Vlastní finanční cíle, 3 typy: spořicí, limitový, návykový | Libovolný počet. Přidat, upravit, pozastavit, archivovat. Validace podle typu (spořicí: částka + termín v budoucnu, limitový: kategorie + částka, návykový: počet dní 1–31) |
+| FIN-05 | Opakované platby | Definice: název, částka, kategorie, účet, den v měsíci. Přidat, upravit, archivovat, smazat (SYS-05). Při načtení Finance a Cíle a při návratu do okna se vytvoří chybějící transakce za všechny měsíce od prvního měsíce platby až do dneška (CALC-11). Ve fázi 5 přibude spuštění app |
+| FIN-06 | Vlastní finanční cíle, 3 typy: spořicí, limitový, návykový | Libovolný počet. Přidat, upravit, pozastavit, archivovat, obnovit, smazat (SYS-05). Limitový cíl jde obnovit, jen když jeho kategorie není v archivu. Validace podle typu (spořicí: částka + termín v budoucnu, limitový: kategorie + částka, návykový: počet dní 1–31) |
 | FIN-07 | Vklady do spořicího cíle | Vklad není výdaj, datum nejde v budoucnu, vklad jde smazat. Snižuje zbývající příspěvek měsíce (CALC-08). Splnění se počítá ze všech vkladů včetně tohoto měsíce a nastane hned po dosažení cílové částky. Smazání vkladu nebo zvýšení cílové částky ho může zrušit |
 | FIN-08 | Priorita cílů | Řazení přetažením i tlačítky. Volné peníze = B − S − rezervace investic − `U` − vklady cílů tento měsíc (CALC-07). Cíle podle priority: když se zbylý příspěvek nevejde, cíl se označí a přeskočí, další menší se může vejít. Pozastavené cíle a cíle bez zbylého příspěvku se neoznačují. Bez rozpočtu se neoznačuje nic |
 | FIN-09 | Měsíční přehled | Graf výdajů po dnech (příjem jen jako číslo, jinak by výdaje nebyly vidět), rozdělení výdajů podle kategorií, součty měsíce |
 | FIN-10 | Denní limit | Výpočet podle CALC-07, zobrazení na Dnes (DNE-03) |
 | FIN-11 | Grafický přehled financí | Na obrazovce Cíle: útrata měsíce proti rozpočtu, spořicí cíle a jejich plnění, součet hodnoty investic a vklady měsíce |
-| FIN-12 | Investice | Účet: název, ikona, aktuální hodnota, měsíční vklad. Přidat, upravit, archivovat. Vklad není výdaj, zvýší hodnotu a jde smazat. Hodnotu jde přepsat, dosavadní vklady pak v ní jsou a jejich smazání ji nezmění. Vklad může jít z účtu (sníží jeho zůstatek), nebo odjinud |
-| FIN-13 | Účty | Název, ikona, zůstatek (CALC-13). Na začátku Běžný, Hotovost a Spořicí, zůstatek doplní uživatel. Přidat, upravit, opravit zůstatek (transakce se nezmění), archivovat, obnovit. Archivovat jde jen účet s nulou, bez pozdějších transakcí a bez aktivní opakované platby, poslední účet nikdy. Účet smí do minusu, je pak červeně |
+| FIN-12 | Investice | Účet: název, ikona, aktuální hodnota, měsíční vklad. Přidat, upravit, archivovat, obnovit, smazat (SYS-05). Vklad není výdaj, zvýší hodnotu a jde smazat. Hodnotu jde přepsat, dosavadní vklady pak v ní jsou a jejich smazání ji nezmění. Vklad může jít z účtu (sníží jeho zůstatek), nebo odjinud |
+| FIN-13 | Účty | Název, ikona, zůstatek (CALC-13). Na začátku Běžný, Hotovost a Spořicí, zůstatek doplní uživatel. Přidat, upravit, opravit zůstatek (transakce se nezmění), archivovat, obnovit, smazat (SYS-05). Archivovat jde jen účet s nulou, bez pozdějších transakcí a bez aktivní opakované platby, poslední účet nikdy. Účet smí do minusu, je pak červeně |
 | FIN-14 | Převody mezi vlastními účty | Částka, z účtu, na účet, datum, poznámka. Převod není výdaj ani příjem: rozpočet, denní limit (CALC-07) ani Den bez utrácení (CALC-10) se nezmění. Jde upravit a smazat |
 | FIN-15 | Celkem peněz | Součet zůstatků aktivních účtů a hodnoty investic. Účet bez doplněného zůstatku se nepočítá a app to řekne |
 
@@ -169,7 +171,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | weekly\_reviews | week\_start, went\_well, went\_badly, change\_next | UNIQUE(week\_start) |
 | categories | name, icon, color, kind (`expense` / `income`), monthly\_budget, archived\_at | monthly\_budget 0 = bez limitu, u `income` vždy 0 |
 | transactions | date, amount, category\_id, note, recurring\_id (od fáze 4, FIN-05), account\_id | amount > 0. Typ (příjem / výdaj) se neukládá, je to `kind` kategorie (JOIN) |
-| recurring | name, amount, category\_id, day\_of\_month, first\_month (`YYYY-MM`), account\_id, archived\_at | Jen archivace, ne mazání |
+| recurring | name, amount, category\_id, day\_of\_month, first\_month (`YYYY-MM`), account\_id, archived\_at | Smazat jde jen platba bez transakcí (SYS-05) |
 | recurring\_runs | recurring\_id, month (`YYYY-MM`), transaction\_id | UNIQUE(recurring\_id, month), CALC-11 |
 | goals | type (`saving` / `limit` / `no_spend`), name, icon, target\_amount, target\_days, category\_id, deadline, priority, paused\_at, achieved\_at, archived\_at | Pole podle typu, viz FIN-06 |
 | goal\_deposits | goal\_id, date, amount | Jen pro `saving` |
@@ -252,6 +254,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | SYS-02 | Spuštění po přihlášení (autostart), zapíná se v ONB-05 nebo v Nastavení. Po spuštění se otevře Dnes. Zdroj pravdy je OS, stav se neukládá do settings |
 | SYS-03 | Běží jen jedna instance. Druhé spuštění ukáže okno první instance a skončí (tauri-plugin-sql nemá busy_timeout, dva procesy nad jednou DB by dostaly `SQLITE_BUSY`) |
 | SYS-04 | Aktualizace: appka se nejvýš jednou denně zeptá GitHubu na novou verzi (jde vypnout v Nastavení → Systém, tam je i ruční kontrola). Nainstaluje ji až po kliknutí, předtím uloží zálohu do složky s daty. Bez zálohy nebo s neplatným podpisem se nic nezmění. Nepovedená automatická kontrola mlčí. Na Linuxu se sám vymění jen AppImage, jinak appka pošle na GitHub |
+| SYS-05 | Smazat jde všechno, co uživatel založí. Appka se vždy zeptá a řekne, co zmizí spolu s tím: návyk se zapsanými dny, cíl a investice s vklady. Opakovaná platba jde smazat, dokud z ní nevznikla transakce, účet, dokud ho nic nepoužívá (poslední aktivní nikdy), kategorie podle FIN-03. Jinak appka řekne proč a zůstává archiv |
 
 **Tech stack**
 
@@ -289,7 +292,7 @@ Každá fáze končí spustitelnou verzí, zelenými testy a tagem verze.
 | Účty a aktualizace | 1.1.0 | FIN-13 až FIN-15, CALC-13, SYS-04. Plány: `docs/plans/FIN-13-ucty.md`, `docs/plans/SYS-04-aktualizace.md` |
 | Jazyky a měny | 1.2.0 | NFR-09. Plán: `docs/plans/NFR-09-jazyky.md` |
 | Deník | 1.3.0 | DEN-01 až DEN-03. Plán: `docs/plans/DEN-01-denik.md` |
-| Kalendář | 1.4.0 | KAL-01 a KAL-02. Plán: `docs/plans/KAL-01-kalendar.md` |
+| Kalendář, mazání, úvod | 1.4.0 | KAL-01, KAL-02, SYS-05, ONB-06, ONB-07. Plány: `docs/plans/KAL-01-kalendar.md`, `docs/plans/SYS-05-mazani-a-uvod.md` |
 | Cíle na účtech | po 2.0.0 | Druhá část plánu `docs/plans/FIN-13-ucty.md` |
 
 **Výchozí kategorie** (limit nastaví uživatel v ONB-02):
@@ -340,6 +343,10 @@ Podle plánu `docs/plans/KAL-01-kalendar.md`:
 
 - Nové KAL-01 a KAL-02 (kalendář na Dnes a v Deníku) a druhá výjimka v NFR-02. Schéma databáze se nemění.
 - HAB-01, FIN-06, FIN-12: návyky, cíle a investice mají kreslené ikony s výběrem jako kategorie. V aplikaci není žádné emoji. V DB zůstává emoji jen jako označení ikony, neznámé se ukáže jako výchozí ikona (návyk fajfka, cíl terč, investice graf).
+
+Podle plánu `docs/plans/SYS-05-mazani-a-uvod.md`:
+
+- Nové SYS-05 (mazání), ONB-06 a ONB-07 (úvod). Upravené HAB-02, FIN-05, FIN-06, FIN-12 a FIN-13. Migrace `0012_delete.sql`, nový klíč `intro_seen` v `settings`.
 
 ## Změny ve verzi 1.3
 

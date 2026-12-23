@@ -10,6 +10,8 @@ import { ui } from "../../i18n";
 import { formatMoney } from "../../lib/money";
 import { CategoryLabel } from "../CategoryIcon";
 import { AccountDialog } from "../finance/AccountDialog";
+import { deleteAccount } from "../../db/remove";
+import { DeleteButton } from "../DeleteButton";
 
 const t = ui.accounts;
 const ERRORS = {
@@ -97,6 +99,16 @@ export function AccountSettings({ db, today }: { db: Db; today: string }) {
                 </button>
               </>
             )}
+            <DeleteButton
+              name={account.name}
+              warning={ui.remove.account}
+              onDelete={async () => {
+                const result = await deleteAccount(db, account.id);
+                if (result === "in_use") return ui.remove.accountUsed;
+                if (result === "last") return ui.remove.accountLast;
+                reload();
+              }}
+            />
           </span>
         </div>
         {notice?.id === account.id && (

@@ -42,6 +42,8 @@ import { cellLook } from "./cellLook";
 import { habitRows } from "./habitRows";
 import { HabitStats } from "./HabitStats";
 import { HabitLabel } from "../CategoryIcon";
+import { deleteHabit } from "../../db/remove";
+import { DeleteButton } from "../DeleteButton";
 
 const t = ui.habits;
 
@@ -354,6 +356,14 @@ export function HabitsScreen(props: {
                           >
                             {t.archive}
                           </button>
+                          <DeleteButton
+                            className="underline"
+                            name={row.habit.name}
+                            warning={ui.remove.habit}
+                            onDelete={() =>
+                              act(() => deleteHabit(db, row.habit.id))
+                            }
+                          />
                         </span>
                       </span>
                     </th>
@@ -428,6 +438,11 @@ export function HabitsScreen(props: {
                   >
                     {t.restore}
                   </button>
+                  <DeleteButton
+                    name={habit.name}
+                    warning={ui.remove.habit}
+                    onDelete={() => act(() => deleteHabit(db, habit.id))}
+                  />
                 </li>
               ))}
           </ul>

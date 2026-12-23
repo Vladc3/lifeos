@@ -435,6 +435,7 @@ export const pl = (currency: string): Texts => ({
     step: (step: number, of: number) => `Krok ${step} z ${of}`,
     titles: {
       language: "Witaj",
+      overview: "Co gdzie jest",
       budget: "Budżet",
       habits: "Nawyki",
       goal: "Pierwszy cel",
@@ -443,6 +444,8 @@ export const pl = (currency: string): Texts => ({
     intros: {
       language:
         "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → System.",
+      overview:
+        "Siedem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
       budget:
         "Ile możesz wydać w miesiącu? Z tego liczony jest dzienny limit. Limity kategorii są opcjonalne, 0 = bez limitu. Ten krok można pominąć.",
       habits:
@@ -624,6 +627,66 @@ export const pl = (currency: string): Texts => ({
       not_calendar:
         "Pod tym adresem nie ma kalendarza. Czy to tajny adres iCal?",
       storage: "Nie udało się zapisać kalendarza na komputerze.",
+    },
+  },
+  remove: {
+    title: (name: string) => `Usunąć „${name}”?`,
+    button: "Usuń",
+    confirm: "Usuń na zawsze",
+    cancel: "Anuluj",
+    restore: "Przywróć",
+    archivedGoals: "Zarchiwizowane cele",
+    archivedInvestments: "Zarchiwizowane inwestycje",
+    habit:
+      "Znikną też wszystkie jego zapisane dni. Jeśli chcesz tylko przestać i zachować historię, lepiej go zarchiwizuj.",
+    goal: "Znikną też wszystkie jego wpłaty. Jeśli chcesz go tylko ukryć, lepiej go zarchiwizuj.",
+    investment:
+      "Znikną też wszystkie jej wpłaty, a pieniądze przelane na nią z konta wrócą do jego salda. Jeśli chcesz zachować historię, lepiej ją zarchiwizuj.",
+    recurring: "Kolejne płatności nie będą już dodawane.",
+    account: "Konto zniknie z aplikacji.",
+    entry: "Tekst, nastrój i energia z tego dnia znikną.",
+    entryTitle: "Usunąć wpis z tego dnia?",
+    paymentUsed:
+      "Należą do niej wcześniejsze płatności w Finansach, więc można ją tylko zarchiwizować. Jeśli ma zniknąć całkiem, najpierw usuń je.",
+    accountUsed:
+      "Z konta korzystają transakcje, przelewy, wpłaty lub płatności, więc można je tylko zarchiwizować.",
+    accountLast: "To jedyne aktywne konto, więc musi zostać.",
+    goalCategory:
+      "Jego kategoria jest w archiwum. Najpierw przywróć ją w Ustawieniach.",
+  },
+  intro: {
+    gotIt: "Rozumiem",
+    again: "Pokaż wprowadzenia ponownie",
+    againDone: "Każdy ekran przedstawi się jeszcze raz.",
+    modules: {
+      today: {
+        what: "Twój dzień na jednym ekranie: ile możesz jeszcze wydać, dzisiejsze nawyki, trzy główne zadania i główny cel.",
+        how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem, wydatek zapiszesz przez Ctrl+N.",
+      },
+      habits: {
+        what: "Wszystkie nawyki i wszystkie dni miesiąca w jednej tabeli.",
+        how: "Kliknij dzień, aby go oznaczyć: zrobione, minimum, puste. Naraz budujesz najwyżej trzy nawyki, więcej rzadko się utrzymuje. Gdy jeden się utrwali, możesz dodać kolejny.",
+      },
+      finance: {
+        what: "Twoje konta, wydatki, przychody i przelewy.",
+        how: "Wszystko zapisujesz ręcznie, aplikacja nie łączy się z bankiem. Najpierw uzupełnij, ile jest dziś na każdym koncie. Przelew między własnymi kontami to nie wydatek.",
+      },
+      goals: {
+        what: "Na co oszczędzasz i co chcesz ograniczyć.",
+        how: "Cele idą według priorytetu, a to, co odkładasz, najpierw odejmuje się od limitu dziennego. Inwestycje są pod nimi.",
+      },
+      review: {
+        what: "Krótkie spojrzenie na miniony tydzień.",
+        how: "Raz w tygodniu, najlepiej w niedzielę: co się udało, co nie i jedna zmiana na następny tydzień. Liczby uzupełnią się same.",
+      },
+      journal: {
+        what: "Kilka słów, nastrój i energia na każdy dzień.",
+        how: "Obok widać nawyki, zadania i wydatki z tego dnia. Wszystko zapisuje się samo i zostaje na tym komputerze, ale nie jest zaszyfrowane.",
+      },
+      settings: {
+        what: "Budżet, konta, kategorie, płatności cykliczne, kalendarz i kopie zapasowe.",
+        how: "Najpierw ustaw miesięczny budżet, z niego liczy się limit dzienny. Od czasu do czasu zrób kopię, danych nie ma nigdzie indziej.",
+      },
     },
   },
   icons: {

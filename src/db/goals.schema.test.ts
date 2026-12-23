@@ -108,10 +108,11 @@ describe("goal_deposits constraints (E4, FIN-07)", () => {
     await expect(deposit(date, amount, goalId)).rejects.toThrow(CONSTRAINT);
   });
 
-  it("a goal with deposits cannot be deleted, only archived", async () => {
+  it("a deleted goal takes its deposits along (SYS-05)", async () => {
     await add(saving);
     await deposit("2026-10-01", 100);
-    await expect(db.execute("DELETE FROM goals")).rejects.toThrow(CONSTRAINT);
+    await db.execute("DELETE FROM goals");
+    expect(await db.select("SELECT * FROM goal_deposits")).toEqual([]);
   });
 });
 

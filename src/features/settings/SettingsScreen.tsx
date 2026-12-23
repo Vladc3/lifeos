@@ -13,6 +13,7 @@ import { CategorySettings } from "./CategorySettings";
 import { LanguageSetting } from "./LanguageSetting";
 import { PinSettings } from "./PinSettings";
 import { RecurringSettings } from "./RecurringSettings";
+import { IntroSettings } from "../ScreenIntro";
 
 // Settings in tabs: finance, recurring payments, system (check-ins, backup, PIN).
 export function SettingsScreen({
@@ -66,6 +67,7 @@ export function SettingsScreen({
           <>
             <LanguageSetting db={db} />
             <SystemSettings />
+            <IntroSettings db={db} />
             <CheckinSettings db={db} />
             <CalendarSettings />
             <BackupSettings db={db} />

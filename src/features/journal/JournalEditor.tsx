@@ -3,6 +3,7 @@ import { getEntry, saveEntry, type JournalText } from "../../db/journal";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { queued } from "./queue";
+import { DeleteButton } from "../DeleteButton";
 
 const t = ui.journal;
 const EMPTY: JournalText = { text: "", mood: null, energy: null };
@@ -91,7 +92,21 @@ export function JournalEditor(props: {
               onChange={(energy) => edit({ energy })}
             />
           </div>
-          <p className="text-sm text-text-muted">{t.autosave}</p>
+          <div className="flex min-h-10 items-center justify-between gap-3">
+            <p className="text-sm text-text-muted">{t.autosave}</p>
+            {(entry.text || entry.mood || entry.energy) && (
+              <DeleteButton
+                name={date}
+                title={ui.remove.entryTitle}
+                warning={ui.remove.entry}
+                onDelete={() => {
+                  edit(EMPTY); // an empty entry is deleted by saveEntry
+                  flush();
+                  return Promise.resolve();
+                }}
+              />
+            )}
+          </div>
         </>
       )}
       {error && (

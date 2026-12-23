@@ -19,12 +19,20 @@ import { CategorySettings } from "../settings/CategorySettings";
 import { LanguageSetting } from "../settings/LanguageSetting";
 import { CheckinSettings } from "../settings/SettingsScreen";
 import { GoalLabel, HabitLabel } from "../CategoryIcon";
+import { ScreenList } from "../ScreenIntro";
 
 const t = ui.onboarding;
-const steps = ["language", "budget", "habits", "goal", "end"] as const;
+const steps = [
+  "language",
+  "overview",
+  "budget",
+  "habits",
+  "goal",
+  "end",
+] as const;
 
 /**
- * ONB-01 to ONB-05 (plan F9, E8): language → budget → habits → goal → end. Every step
+ * ONB-01 to ONB-06 (plan F9, E8): language → overview → budget → habits → goal → end. Every step
  * reuses the forms from Settings, Návyky and Cíle, and saves on its own, so a
  * skipped step writes nothing. Done or skipped, it never shows again.
  */
@@ -62,6 +70,7 @@ export function Onboarding(props: {
       </header>
 
       {current === "language" && <LanguageSetting db={db} renameDefaults />}
+      {current === "overview" && <ScreenList />}
       {current === "budget" && (
         <div className="space-y-4">
           <BudgetSetting db={db} />

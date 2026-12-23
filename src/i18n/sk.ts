@@ -426,6 +426,7 @@ export const sk = (currency: string): Texts => ({
     step: (step: number, of: number) => `Krok ${step} z ${of}`,
     titles: {
       language: "Vitaj",
+      overview: "Kde čo je",
       budget: "Rozpočet",
       habits: "Návyky",
       goal: "Prvý cieľ",
@@ -434,6 +435,8 @@ export const sk = (currency: string): Texts => ({
     intros: {
       language:
         "Vyber jazyk a menu. Oboje sa dá neskôr zmeniť v Nastavenia → Systém.",
+      overview:
+        "Sedem obrazoviek. Každá sa ti ešte predstaví, keď ju prvýkrát otvoríš.",
       budget:
         "Koľko môžeš za mesiac minúť? Z toho sa počíta denný limit. Limity kategórií sú voliteľné, 0 = bez limitu. Krok sa dá preskočiť.",
       habits:
@@ -613,6 +616,66 @@ export const sk = (currency: string): Texts => ({
       too_big: "Kalendár je väčší ako 5 MB.",
       not_calendar: "Na tejto adrese nie je kalendár. Je to tajná iCal adresa?",
       storage: "Kalendár sa nepodarilo uložiť do počítača.",
+    },
+  },
+  remove: {
+    title: (name: string) => `Zmazať „${name}“?`,
+    button: "Zmazať",
+    confirm: "Zmazať natrvalo",
+    cancel: "Zrušiť",
+    restore: "Obnoviť",
+    archivedGoals: "Archivované ciele",
+    archivedInvestments: "Archivované investície",
+    habit:
+      "Zmiznú aj všetky jeho zapísané dni. Ak chceš len prestať a históriu nechať, radšej ho archivuj.",
+    goal: "Zmiznú aj všetky jeho vklady. Ak ho chceš len skryť, radšej ho archivuj.",
+    investment:
+      "Zmiznú aj všetky jej vklady a peniaze, ktoré na ňu išli z účtu, sa vrátia do jeho zostatku. Ak chceš históriu nechať, radšej ju archivuj.",
+    recurring: "Ďalšie platby už nepribudnú.",
+    account: "Účet z appky zmizne.",
+    entry: "Text, nálada aj energia tohto dňa budú preč.",
+    entryTitle: "Zmazať zápis tohto dňa?",
+    paymentUsed:
+      "Patria k nej minulé platby vo Financiách, preto sa dá len archivovať. Ak ju chceš preč úplne, zmaž najprv ich.",
+    accountUsed:
+      "Účet používajú transakcie, prevody, vklady alebo platby, preto sa dá len archivovať.",
+    accountLast: "Je to jediný aktívny účet, takže musí zostať.",
+    goalCategory:
+      "Jeho kategória je archivovaná. Najprv ju obnov v Nastaveniach.",
+  },
+  intro: {
+    gotIt: "Rozumiem",
+    again: "Ukázať úvody znova",
+    againDone: "Každá obrazovka sa ti znova predstaví.",
+    modules: {
+      today: {
+        what: "Tvoj deň na jednej obrazovke: koľko ešte môžeš minúť, dnešné návyky, tri hlavné úlohy a hlavný cieľ.",
+        how: "Začni tu každé ráno. Návyk odškrtneš jedným klikom, výdavok zapíšeš cez Ctrl+N.",
+      },
+      habits: {
+        what: "Všetky návyky a všetky dni mesiaca v jednej tabuľke.",
+        how: "Klikom na deň ho označíš: splnené, minimum, prázdne. Naraz buduješ najviac tri návyky, viac sa ich málokedy udrží. Keď sa jeden zabehne, môžeš pridať ďalší.",
+      },
+      finance: {
+        what: "Tvoje účty, výdavky, príjmy a prevody.",
+        how: "Všetko zapisuješ ručne, appka nie je napojená na banku. Najprv doplň, koľko na ktorom účte dnes je. Prevod medzi vlastnými účtami nie je útrata.",
+      },
+      goals: {
+        what: "Na čo šetríš a čo chceš obmedziť.",
+        how: "Ciele idú podľa priority a to, čo si odkladáš, sa najprv odpočíta z denného limitu. Investície sú pod nimi.",
+      },
+      review: {
+        what: "Krátke obzretie za týždňom.",
+        how: "Raz týždenne, najlepšie v nedeľu: čo sa podarilo, čo nie a jedna zmena na budúci týždeň. Čísla sa doplnia samy.",
+      },
+      journal: {
+        what: "Pár slov, nálada a energia pre každý deň.",
+        how: "Vedľa uvidíš návyky, úlohy a útratu toho dňa. Všetko sa ukladá samo a zostáva v tomto počítači, šifrované to však nie je.",
+      },
+      settings: {
+        what: "Rozpočet, účty, kategórie, opakované platby, kalendár a zálohy.",
+        how: "Najprv nastav mesačný rozpočet, počíta sa z neho denný limit. Občas si urob zálohu, dáta nikde inde nie sú.",
+      },
     },
   },
   icons: {

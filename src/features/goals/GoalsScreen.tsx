@@ -34,6 +34,14 @@ import { FinanceOverview } from "./FinanceOverview";
 import { GoalDialog } from "./GoalDialog";
 import { InvestmentsSection } from "./InvestmentsSection";
 import { GoalLabel } from "../CategoryIcon";
+import {
+  deleteGoal,
+  listArchivedGoals,
+  restoreGoal,
+  type Archived,
+} from "../../db/remove";
+import { DeleteButton } from "../DeleteButton";
+import { ArchivedList } from "./ArchivedList";
 
 const t = ui.goals;
 
@@ -42,6 +50,7 @@ interface Data {
   spending: GoalSpending; // this month
   last: GoalSpending; // last month, for the finished result
   investments: Investment[];
+  archived: Archived[];
   limit: DailyLimitData | null | undefined; // null = no budget, undefined = failed
 }
 
@@ -173,6 +182,7 @@ export function GoalsScreen(props: {
   const [depositing, setDepositing] = useState<Goal | null>(null);
   const [dragged, setDragged] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null); // why a goal stays archived
 
   useEffect(() => {
     let current = true;
@@ -186,16 +196,18 @@ export function GoalsScreen(props: {
         },
       );
       const month = monthOf(today);
-      const [goals, spending, last, investments, limit] = await Promise.all([
-        listGoals(db, month),
-        goalSpending(db, month),
-        goalSpending(db, shiftMonth(month, -1)),
-        listInvestments(db, month),
-        generated ? loadDailyLimit(db, today) : undefined,
-      ]);
+      const [goals, spending, last, investments, archived, limit] =
+        await Promise.all([
+          listGoals(db, month),
+          goalSpending(db, month),
+          goalSpending(db, shiftMonth(month, -1)),
+          listInvestments(db, month),
+          listArchivedGoals(db),
+          generated ? loadDailyLimit(db, today) : undefined,
+        ]);
       if (!current) return;
       setError(generated ? null : ui.recurring.generateError);
-      setData({ goals, spending, last, investments, limit });
+      setData({ goals, spending, last, investments, archived, limit });
     }
     load().catch(() => current && setError(ui.loadError));
     return () => {
@@ -214,6 +226,18 @@ export function GoalsScreen(props: {
     } finally {
       reload();
     }
+  }
+
+  async function restore(id: number) {
+    setError(null);
+    try {
+      if ((await restoreGoal(db, id)) === "category")
+        setNotice(ui.remove.goalCategory);
+      else setNotice(null);
+    } catch {
+      setError(ui.saveError);
+    }
+    reload();
   }
 
   const goals = data?.goals ?? [];
@@ -333,6 +357,11 @@ export function GoalsScreen(props: {
             >
               {t.archive}
             </button>
+            <DeleteButton
+              name={goal.name}
+              warning={ui.remove.goal}
+              onDelete={() => run(() => deleteGoal(db, goal.id))}
+            />
           </span>
           {goal.type === "saving" && (
             <button
@@ -380,6 +409,19 @@ export function GoalsScreen(props: {
           {goals.map((goal, index) => card(goal, index, data))}
         </ul>
       )}
+      {notice && (
+        <p role="alert" className="text-danger">
+          {notice}
+        </p>
+      )}
+      <ArchivedList
+        title={ui.remove.archivedGoals}
+        fallback="🎯"
+        items={data?.archived ?? []}
+        warning={ui.remove.goal}
+        onRestore={(id) => void restore(id)}
+        onDelete={(id) => run(() => deleteGoal(db, id))}
+      />
       <InvestmentsSection
         db={db}
         today={today}

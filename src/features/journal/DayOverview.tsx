@@ -20,6 +20,7 @@ import { EventList, useCalendarDay } from "../calendar";
 import { CategoryShares } from "../finance/MonthOverview";
 import { cellLook } from "../habits/cellLook";
 import { habitRows } from "../habits/habitRows";
+import { HabitLabel } from "../CategoryIcon";
 
 const t = ui.journal;
 
@@ -127,7 +128,7 @@ export function DayOverview(props: {
             {habits.map(({ habit, status }) => (
               <li key={habit.id} className="flex justify-between gap-4">
                 <span className="min-w-0 truncate">
-                  {habit.icon} {habit.name}
+                  <HabitLabel habit={habit} />
                 </span>
                 <span className="flex items-center gap-2 whitespace-nowrap text-text-muted">
                   {ui.habits.status[status]}

@@ -339,6 +339,7 @@ Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02),
 Podle plánu `docs/plans/KAL-01-kalendar.md`:
 
 - Nové KAL-01 a KAL-02 (kalendář na Dnes a v Deníku) a druhá výjimka v NFR-02. Schéma databáze se nemění.
+- HAB-01, FIN-06, FIN-12: návyky, cíle a investice mají kreslené ikony s výběrem jako kategorie. V aplikaci není žádné emoji. V DB zůstává emoji jen jako označení ikony, neznámé se ukáže jako výchozí ikona (návyk fajfka, cíl terč, investice graf).
 
 ## Změny ve verzi 1.3
 

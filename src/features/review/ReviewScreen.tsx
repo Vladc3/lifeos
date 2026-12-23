@@ -24,6 +24,7 @@ import { categoryShares } from "../../lib/overview";
 import { weekResult } from "../../lib/stats";
 import { CategoryShares } from "../finance/MonthOverview";
 import { habitRows } from "../habits/habitRows";
+import { HabitLabel } from "../CategoryIcon";
 
 const t = ui.review;
 const FIELDS = ["went_well", "went_badly", "change_next"] as const;
@@ -276,7 +277,7 @@ function WeekOverview(props: {
           {results.map(({ habit, result }) => (
             <li key={habit.id} className="flex justify-between gap-4">
               <span className="min-w-0 truncate">
-                {habit.icon} {habit.name}
+                <HabitLabel habit={habit} />
               </span>
               <span className="whitespace-nowrap">
                 <span className="text-text-muted">

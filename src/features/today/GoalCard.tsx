@@ -10,6 +10,7 @@ import { ui } from "../../i18n";
 import { monthOf, shiftMonth } from "../../lib/dates";
 import { topGoal } from "../../lib/goals";
 import { goalView, ProgressRing } from "../goals/GoalsScreen";
+import { GoalLabel } from "../CategoryIcon";
 
 const t = ui.today;
 
@@ -66,9 +67,9 @@ export function GoalCard(props: {
             </span>
           </ProgressRing>
           <div>
-            <p className="text-lg font-semibold">
-              {data.goal.icon} {data.goal.name}
-            </p>
+            <div className="text-lg font-semibold">
+              <GoalLabel goal={data.goal} />
+            </div>
             <p className="text-sm text-text-muted">{view.summary}</p>
             {view.status && <p className="text-sm">{view.status}</p>}
           </div>

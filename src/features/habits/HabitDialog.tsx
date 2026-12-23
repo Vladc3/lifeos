@@ -19,6 +19,8 @@ import {
 } from "../../lib/habitForm";
 import { nearestToEstablish } from "../../lib/habits";
 import { dialogClass, useModalDialog } from "../useModalDialog";
+import { IconPicker } from "../CategoryIcon";
+import { HABIT_ICONS } from "../../lib/categoryIcons";
 
 const t = ui.habits;
 
@@ -171,7 +173,7 @@ export function HabitDialog(props: {
             <option value="">{t.noTemplate}</option>
             {HABIT_TEMPLATES.map((template, i) => (
               <option key={template.name} value={i}>
-                {template.icon} {template.name}
+                {template.name}
               </option>
             ))}
             <option value="auto">{t.autoTemplate}</option>
@@ -180,28 +182,25 @@ export function HabitDialog(props: {
 
         {isAuto && <p className="text-sm text-text-muted">{t.autoHint}</p>}
 
-        <div className="flex gap-3">
-          <label className="block w-20">
-            <span className="label">{t.icon}</span>
-            <input
-              value={values.icon}
-              disabled={isAuto && !habit}
-              onChange={(e) => set({ icon: e.target.value })}
-              className="field"
-            />
-          </label>
-          <label className="block flex-1">
-            <span className="label">{t.name}</span>
-            <input
-              data-autofocus={habit ? true : undefined}
-              value={values.name}
-              disabled={isAuto && !habit}
-              maxLength={40}
-              onChange={(e) => set({ name: e.target.value })}
-              className="field"
-            />
-          </label>
-        </div>
+        <label className="block">
+          <span className="label">{t.name}</span>
+          <input
+            data-autofocus={habit ? true : undefined}
+            value={values.name}
+            disabled={isAuto && !habit}
+            maxLength={40}
+            onChange={(e) => set({ name: e.target.value })}
+            className="field"
+          />
+        </label>
+        {(!isAuto || habit) && (
+          <IconPicker
+            icons={HABIT_ICONS}
+            fallback="✅"
+            value={values.icon}
+            onChange={(icon) => set({ icon })}
+          />
+        )}
 
         {!isAuto && (
           <>

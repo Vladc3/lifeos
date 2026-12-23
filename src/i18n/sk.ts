@@ -229,7 +229,6 @@ export const sk = (currency: string): Texts => ({
     empty:
       "Zatiaľ tu nemáš žiadny cieľ. Pridaj si napríklad dovolenku, na ktorú chceš nasporiť.",
     name: "Názov",
-    icon: "Ikona",
     amount: `Cieľová suma (${currency})`,
     deadline: "Termín",
     edit: "Upraviť",
@@ -269,7 +268,7 @@ export const sk = (currency: string): Texts => ({
     progress: (percent: number) => `Splnené ${percent} %`,
     errors: {
       name: "Zadaj názov, najviac 40 znakov.",
-      icon: "Zadaj ikonu, napríklad emoji.",
+      icon: "Vyber ikonu.",
       amount: "Zadaj sumu väčšiu ako 0, najviac 2 desatinné miesta.",
       deadline: "Zadaj termín v budúcnosti.",
       date: "Zadaj dnešný alebo minulý dátum.",
@@ -284,7 +283,6 @@ export const sk = (currency: string): Texts => ({
     editInvestment: "Upraviť investíciu",
     empty: "Zatiaľ tu nemáš žiadnu investíciu.",
     name: "Názov",
-    icon: "Ikona",
     value: `Aktuálna hodnota (${currency})`,
     valueHint:
       "Uložením zmenenej hodnoty ju prepíšeš, doterajšie vklady v nej sú.",
@@ -295,7 +293,7 @@ export const sk = (currency: string): Texts => ({
     done: "Vklad tohto mesiaca je hotový",
     errors: {
       name: "Zadaj názov, najviac 40 znakov.",
-      icon: "Zadaj ikonu, napríklad emoji.",
+      icon: "Vyber ikonu.",
       value: "Zadaj sumu 0 alebo viac, najviac 2 desatinné miesta.",
       monthlyDeposit: "Zadaj sumu 0 alebo viac, najviac 2 desatinné miesta.",
     },
@@ -309,7 +307,6 @@ export const sk = (currency: string): Texts => ({
     template: "Šablóna",
     noTemplate: "Vlastný návyk",
     name: "Názov",
-    icon: "Ikona (emoji)",
     identity: "Identita (kým chceš byť)",
     type: "Typ",
     types: { check: "Áno/nie", count: "Počet", duration: "Čas (minúty)" },
@@ -328,7 +325,7 @@ export const sk = (currency: string): Texts => ({
     anchor: "Kotva (po čom to urobím)",
     errors: {
       name: "Názov musí mať 1–40 znakov.",
-      icon: "Zadaj ikonu, napríklad emoji.",
+      icon: "Vyber ikonu.",
       target: "Cieľ musí byť celé číslo väčšie ako 0.",
       min: "Minimum musí byť celé číslo väčšie ako 0 a menšie ako cieľ.",
       days: "Vyber aspoň jeden deň.",
@@ -349,7 +346,7 @@ export const sk = (currency: string): Texts => ({
     frequencyWarning:
       "Zmena frekvencie prepočíta aj minulé dni (séria a konzistencia). Uložiť?",
     frequencyConfirm: "Uložiť aj tak",
-    establishedNotice: (name: string) => `${name}: návyk je zabehnutý 🎉`,
+    establishedNotice: (name: string) => `${name}: návyk je zabehnutý`,
     pastRest: "Voľno sa dá nastaviť len na dnešok a ďalej.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? ["týždeň", "týždne", "týždňov"] : ["deň", "dni", "dní"])}`,
@@ -371,7 +368,7 @@ export const sk = (currency: string): Texts => ({
     valueHint: "0 záznam zmaže. Pravý klik alebo Shift+Enter na bunke.",
     valueError: "Zadaj celé číslo 0 alebo väčšie.",
     autoName: "Deň bez míňania",
-    autoTemplate: "💸 Deň bez míňania (automatický)",
+    autoTemplate: "Deň bez míňania (automatický)",
     autoHint:
       "Počíta sa sám z výdavkov: deň bez ručného výdavku je splnený. Opakované platby sa nepočítajú. Do limitu 3 budovaných návykov sa nepočíta.",
     autoExists:
@@ -648,6 +645,24 @@ export const sk = (currency: string): Texts => ({
     "🏦": "Banka",
     "🔀": "Prevod",
     "📈": "Investícia",
+    "✅": "Fajka",
+    "😴": "Mesiac",
+    "💧": "Voda",
+    "💸": "Peňaženka",
+    "🌿": "Rastlina",
+    "✍️": "Písanie",
+    "🧠": "Myseľ",
+    "🏃": "Kroky",
+    "🚲": "Bicykel",
+    "🎵": "Hudba",
+    "💻": "Notebook",
+    "🗣️": "Jazyky",
+    "❤️": "Srdce",
+    "☀️": "Slnko",
+    "🔥": "Oheň",
+    "🎯": "Terč",
+    "🏖️": "Pláž",
+    "🏆": "Pohár",
   },
   loadError: "Dáta sa nepodarilo načítať.",
   saveError: "Uloženie sa nepodarilo.",

@@ -22,6 +22,8 @@ import {
 import { formatAmountInput, formatMoney } from "../../lib/money";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 import { DepositDialog } from "./DepositDialog";
+import { IconPicker, InvestmentLabel } from "../CategoryIcon";
+import { INVESTMENT_ICONS } from "../../lib/categoryIcons";
 
 const t = ui.investments;
 
@@ -82,9 +84,9 @@ export function InvestmentsSection(props: {
         className="row flex flex-wrap items-center gap-4 px-5 py-3"
       >
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">
-            {investment.icon} {investment.name}
-          </p>
+          <div className="font-semibold">
+            <InvestmentLabel investment={investment} />
+          </div>
           <p className="text-2xl font-semibold">
             {formatMoney(investment.value)}
           </p>
@@ -241,14 +243,12 @@ function InvestmentDialog(props: {
             className="field"
           />
         </label>
-        <label className="block">
-          <span className="label">{t.icon}</span>
-          <input
-            value={values.icon}
-            onChange={(e) => set({ icon: e.target.value })}
-            className="field w-24"
-          />
-        </label>
+        <IconPicker
+          icons={INVESTMENT_ICONS}
+          fallback="📈"
+          value={values.icon}
+          onChange={(icon) => set({ icon })}
+        />
         <label className="block">
           <span className="label">{t.value}</span>
           <input

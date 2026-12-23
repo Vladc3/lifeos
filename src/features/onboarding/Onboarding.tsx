@@ -18,6 +18,7 @@ import { BudgetSetting } from "../settings/BudgetSetting";
 import { CategorySettings } from "../settings/CategorySettings";
 import { LanguageSetting } from "../settings/LanguageSetting";
 import { CheckinSettings } from "../settings/SettingsScreen";
+import { GoalLabel, HabitLabel } from "../CategoryIcon";
 
 const t = ui.onboarding;
 const steps = ["language", "budget", "habits", "goal", "end"] as const;
@@ -166,7 +167,7 @@ function HabitsStep({ db }: { db: Db }) {
             className="row flex items-center gap-3 px-5 py-3"
           >
             <span className="flex-1">
-              {template.icon} {template.name}
+              <HabitLabel habit={template} />
             </span>
             <button
               type="button"
@@ -180,7 +181,7 @@ function HabitsStep({ db }: { db: Db }) {
         ))}
         <li className="row flex items-center gap-3 px-5 py-3">
           <span className="flex-1">
-            {ui.habits.autoTemplate}
+            <HabitLabel habit={{ icon: "💸", name: ui.habits.autoTemplate }} />
             <span className="block text-sm text-text-muted">{t.autoNote}</span>
           </span>
           <button
@@ -250,7 +251,7 @@ function GoalStep({ db, today }: { db: Db; today: string }) {
         <ul className="list">
           {goals.map((goal) => (
             <li key={goal.id} className="px-5 py-3">
-              {goal.icon} {goal.name}
+              <GoalLabel goal={goal} />
             </li>
           ))}
         </ul>

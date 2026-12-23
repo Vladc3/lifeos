@@ -33,6 +33,7 @@ import { DepositDialog } from "./DepositDialog";
 import { FinanceOverview } from "./FinanceOverview";
 import { GoalDialog } from "./GoalDialog";
 import { InvestmentsSection } from "./InvestmentsSection";
+import { GoalLabel } from "../CategoryIcon";
 
 const t = ui.goals;
 
@@ -274,9 +275,9 @@ export function GoalsScreen(props: {
         <ProgressRing percent={view.percent} over={view.over} />
         {/* basis: when the buttons don't fit beside a readable text, they wrap */}
         <div className="min-w-0 flex-1 basis-64">
-          <p className="font-semibold">
-            {goal.icon} {goal.name}
-          </p>
+          <div className="font-semibold">
+            <GoalLabel goal={goal} />
+          </div>
           <p className="text-sm text-text-muted">{view.summary}</p>
           {view.status && <p className="text-sm">{view.status}</p>}
           {overdue && <p className="text-sm text-warning">{t.overdue}</p>}

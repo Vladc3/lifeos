@@ -232,7 +232,6 @@ export const en = (currency: string) => ({
     editGoal: "Edit goal",
     empty: "No goals yet. Add one, like a holiday you want to save for.",
     name: "Name",
-    icon: "Icon",
     amount: `Target amount (${currency})`,
     deadline: "Deadline",
     edit: "Edit",
@@ -272,7 +271,7 @@ export const en = (currency: string) => ({
     progress: (percent: number) => `${percent}% reached`,
     errors: {
       name: "Enter a name, 40 characters at most.",
-      icon: "Enter an icon, for example an emoji.",
+      icon: "Pick an icon.",
       amount: "Enter an amount above 0 with at most 2 decimal places.",
       deadline: "Enter a deadline in the future.",
       date: "Enter today's date or an earlier one.",
@@ -287,7 +286,6 @@ export const en = (currency: string) => ({
     editInvestment: "Edit investment",
     empty: "No investments yet.",
     name: "Name",
-    icon: "Icon",
     value: `Current value (${currency})`,
     valueHint:
       "Saving a changed value overwrites it. Deposits so far are already included.",
@@ -298,7 +296,7 @@ export const en = (currency: string) => ({
     done: "This month's deposit is done",
     errors: {
       name: "Enter a name, 40 characters at most.",
-      icon: "Enter an icon, for example an emoji.",
+      icon: "Pick an icon.",
       value: "Enter an amount of 0 or more with at most 2 decimal places.",
       monthlyDeposit:
         "Enter an amount of 0 or more with at most 2 decimal places.",
@@ -313,7 +311,6 @@ export const en = (currency: string) => ({
     template: "Template",
     noTemplate: "My own habit",
     name: "Name",
-    icon: "Icon (emoji)",
     identity: "Identity (who you want to be)",
     type: "Type",
     types: { check: "Yes/no", count: "Count", duration: "Time (minutes)" },
@@ -332,7 +329,7 @@ export const en = (currency: string) => ({
     anchor: "Anchor (what I do it after)",
     errors: {
       name: "The name must have 1–40 characters.",
-      icon: "Enter an icon, for example an emoji.",
+      icon: "Pick an icon.",
       target: "The target must be a whole number above 0.",
       min: "The minimum must be a whole number above 0 and below the target.",
       days: "Pick at least one day.",
@@ -353,7 +350,7 @@ export const en = (currency: string) => ({
     frequencyWarning:
       "Changing the frequency also recalculates past days (streak and consistency). Save?",
     frequencyConfirm: "Save anyway",
-    establishedNotice: (name: string) => `${name}: this habit has stuck 🎉`,
+    establishedNotice: (name: string) => `${name}: this habit has stuck`,
     pastRest: "A rest day can only be set for today or later.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? "week" : "day")}`,
@@ -375,7 +372,7 @@ export const en = (currency: string) => ({
     valueHint: "0 deletes the entry. Right-click or Shift+Enter on a cell.",
     valueError: "Enter a whole number, 0 or more.",
     autoName: "No-spend day",
-    autoTemplate: "💸 No-spend day (automatic)",
+    autoTemplate: "No-spend day (automatic)",
     autoHint:
       "Counted from your expenses: a day without a manual expense is done. Recurring payments don't count. It is not part of the limit of 3 habits.",
     autoExists:
@@ -653,6 +650,24 @@ export const en = (currency: string) => ({
     "🏦": "Bank",
     "🔀": "Transfer",
     "📈": "Investment",
+    "✅": "Tick",
+    "😴": "Moon",
+    "💧": "Water",
+    "💸": "Wallet",
+    "🌿": "Plant",
+    "✍️": "Writing",
+    "🧠": "Mind",
+    "🏃": "Steps",
+    "🚲": "Bike",
+    "🎵": "Music",
+    "💻": "Laptop",
+    "🗣️": "Languages",
+    "❤️": "Heart",
+    "☀️": "Sun",
+    "🔥": "Fire",
+    "🎯": "Target",
+    "🏖️": "Beach",
+    "🏆": "Trophy",
   } as Record<string, string>,
   loadError: "The data could not be loaded.",
   saveError: "Saving failed.",

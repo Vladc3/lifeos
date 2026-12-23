@@ -20,6 +20,7 @@ import {
   weekSuccesses,
   type DayStatus,
 } from "../../lib/habits";
+import { HabitLabel } from "../CategoryIcon";
 
 const t = ui.today;
 const h = ui.habits;
@@ -162,7 +163,7 @@ export function HabitsCard(props: {
                 )}
               </button>
               <span className="min-w-0 flex-1">
-                {row.habit.icon} {row.habit.name}
+                <HabitLabel habit={row.habit} />
                 <span className="block text-sm text-text-muted">
                   {weekly
                     ? t.weekProgress(

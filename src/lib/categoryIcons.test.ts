@@ -4,8 +4,20 @@ import {
   ACCOUNT_ICONS,
   CATEGORY_ICONS,
   ENTRY_ICONS,
+  GOAL_ICONS,
+  HABIT_ICONS,
+  INVESTMENT_ICONS,
   categoryIcon,
 } from "./categoryIcons";
+import { HABIT_TEMPLATES, emptyHabitForm } from "./habitForm";
+
+const PICKERS = {
+  CATEGORY_ICONS,
+  ACCOUNT_ICONS,
+  HABIT_ICONS,
+  GOAL_ICONS,
+  INVESTMENT_ICONS,
+};
 
 describe("FIN-03 category icons", () => {
   it("every default category has its own icon", () => {
@@ -31,11 +43,23 @@ describe("FIN-03 category icons", () => {
     expect(categoryIcon("🦄").id).toBe("📦");
   });
 
-  it("the picker offers no icon or drawing twice", () => {
-    for (const key of ["id", "path"] as const)
-      expect(new Set(CATEGORY_ICONS.map((i) => i[key])).size).toBe(
-        CATEGORY_ICONS.length,
-      );
+  it("it can be another drawing: a habit gets a tick, not a box", () => {
+    expect(categoryIcon("🦄", "✅").id).toBe("✅");
+    expect(categoryIcon("📖", "✅").id).toBe("📖");
+  });
+
+  it.each(Object.entries(PICKERS))(
+    "%s offers no icon or drawing twice",
+    (_, icons) => {
+      for (const key of ["id", "path"] as const)
+        expect(new Set(icons.map((i) => i[key])).size).toBe(icons.length);
+    },
+  );
+
+  it("every habit the app offers has its icon in the picker", () => {
+    const ids = HABIT_ICONS.map((i) => i.id);
+    for (const { icon } of [...HABIT_TEMPLATES, emptyHabitForm, { icon: "💸" }])
+      expect(ids).toContain(icon);
   });
 
   it("FIN-13: every default account and every kind of entry is drawn", () => {
@@ -62,7 +86,7 @@ describe("FIN-03 category icons", () => {
       a: 7,
       z: 0,
     };
-    const broken = [...CATEGORY_ICONS, ...ACCOUNT_ICONS, ...ENTRY_ICONS].filter(
+    const broken = [...Object.values(PICKERS).flat(), ...ENTRY_ICONS].filter(
       ({ path }) =>
         [...path.matchAll(/([a-z])([^a-z]*)/gi)].some(([, command, args]) => {
           const count = args.match(/-?(\d*\.\d+|\d+)/g)?.length ?? 0;

@@ -236,7 +236,6 @@ export const pl = (currency: string): Texts => ({
     empty:
       "Nie masz jeszcze żadnego celu. Dodaj na przykład wakacje, na które chcesz odłożyć.",
     name: "Nazwa",
-    icon: "Ikona",
     amount: `Kwota docelowa (${currency})`,
     deadline: "Termin",
     edit: "Edytuj",
@@ -276,7 +275,7 @@ export const pl = (currency: string): Texts => ({
     progress: (percent: number) => `Osiągnięto ${percent}%`,
     errors: {
       name: "Podaj nazwę, najwyżej 40 znaków.",
-      icon: "Podaj ikonę, na przykład emoji.",
+      icon: "Wybierz ikonę.",
       amount: "Podaj kwotę większą niż 0, najwyżej 2 miejsca po przecinku.",
       deadline: "Podaj termin w przyszłości.",
       date: "Podaj dzisiejszą lub wcześniejszą datę.",
@@ -291,7 +290,6 @@ export const pl = (currency: string): Texts => ({
     editInvestment: "Edytuj inwestycję",
     empty: "Nie masz jeszcze żadnej inwestycji.",
     name: "Nazwa",
-    icon: "Ikona",
     value: `Aktualna wartość (${currency})`,
     valueHint:
       "Zapisanie zmienionej wartości nadpisze ją, dotychczasowe wpłaty już w niej są.",
@@ -303,7 +301,7 @@ export const pl = (currency: string): Texts => ({
     done: "Wpłata za ten miesiąc jest gotowa",
     errors: {
       name: "Podaj nazwę, najwyżej 40 znaków.",
-      icon: "Podaj ikonę, na przykład emoji.",
+      icon: "Wybierz ikonę.",
       value: "Podaj kwotę 0 lub większą, najwyżej 2 miejsca po przecinku.",
       monthlyDeposit:
         "Podaj kwotę 0 lub większą, najwyżej 2 miejsca po przecinku.",
@@ -318,7 +316,6 @@ export const pl = (currency: string): Texts => ({
     template: "Szablon",
     noTemplate: "Własny nawyk",
     name: "Nazwa",
-    icon: "Ikona (emoji)",
     identity: "Tożsamość (kim chcesz być)",
     type: "Typ",
     types: { check: "Tak/nie", count: "Liczba", duration: "Czas (minuty)" },
@@ -337,7 +334,7 @@ export const pl = (currency: string): Texts => ({
     anchor: "Kotwica (po czym to zrobię)",
     errors: {
       name: "Nazwa musi mieć 1–40 znaków.",
-      icon: "Podaj ikonę, na przykład emoji.",
+      icon: "Wybierz ikonę.",
       target: "Cel musi być liczbą całkowitą większą niż 0.",
       min: "Minimum musi być liczbą całkowitą większą niż 0 i mniejszą niż cel.",
       days: "Wybierz co najmniej jeden dzień.",
@@ -358,7 +355,7 @@ export const pl = (currency: string): Texts => ({
     frequencyWarning:
       "Zmiana częstotliwości przelicza też minione dni (serię i regularność). Zapisać?",
     frequencyConfirm: "Zapisz mimo to",
-    establishedNotice: (name: string) => `${name}: nawyk się utrwalił 🎉`,
+    establishedNotice: (name: string) => `${name}: nawyk się utrwalił`,
     pastRest: "Dzień wolny można ustawić tylko na dziś lub później.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? weeksOf : days)}`,
@@ -380,7 +377,7 @@ export const pl = (currency: string): Texts => ({
     valueHint: "0 usuwa wpis. Prawy przycisk myszy lub Shift+Enter na polu.",
     valueError: "Podaj liczbę całkowitą, 0 lub większą.",
     autoName: "Dzień bez wydatków",
-    autoTemplate: "💸 Dzień bez wydatków (automatyczny)",
+    autoTemplate: "Dzień bez wydatków (automatyczny)",
     autoHint:
       "Liczy się sam z wydatków: dzień bez ręcznie dodanego wydatku jest zaliczony. Płatności cykliczne się nie liczą. Nie wchodzi do limitu 3 nawyków.",
     autoExists:
@@ -659,6 +656,24 @@ export const pl = (currency: string): Texts => ({
     "🏦": "Bank",
     "🔀": "Przelew",
     "📈": "Inwestycja",
+    "✅": "Ptaszek",
+    "😴": "Księżyc",
+    "💧": "Woda",
+    "💸": "Portfel",
+    "🌿": "Roślina",
+    "✍️": "Pisanie",
+    "🧠": "Umysł",
+    "🏃": "Kroki",
+    "🚲": "Rower",
+    "🎵": "Muzyka",
+    "💻": "Laptop",
+    "🗣️": "Języki",
+    "❤️": "Serce",
+    "☀️": "Słońce",
+    "🔥": "Ogień",
+    "🎯": "Tarcza",
+    "🏖️": "Plaża",
+    "🏆": "Puchar",
   },
   loadError: "Nie udało się wczytać danych.",
   saveError: "Nie udało się zapisać.",

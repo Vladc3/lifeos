@@ -56,8 +56,7 @@ export const DEMO_EN: Record<string, string> = {
   Běžný: "Checking",
   "Fakturu mám z krku. Večer běh, hlava čistá.":
     "The invoice is finally out. Evening run, clear head.",
-  "Málo spánku, celý den mlha. Dnes jdu spát dřív.":
-    "Too little sleep, foggy all day. Going to bed early tonight.",
+  "Dlouhý den, na vaření už nebyla síla.": "Long day, too tired to cook.",
   "Oběd s tátou, dlouho jsme se neviděli.":
     "Lunch with Dad, it had been a while.",
   "Dočetl jsem knihu, další mám připravenou.":
@@ -492,7 +491,7 @@ export function demoTasks(
 export function demoJournal(today: string) {
   const days: [string, number | null, number | null][] = [
     ["Fakturu mám z krku. Večer běh, hlava čistá.", 4, 4],
-    ["Málo spánku, celý den mlha. Dnes jdu spát dřív.", 2, 1],
+    ["Dlouhý den, na vaření už nebyla síla.", 2, 1],
     ["Oběd s tátou, dlouho jsme se neviděli.", 5, 3],
     ["", 3, 3],
     ["Dočetl jsem knihu, další mám připravenou.", 4, 3],

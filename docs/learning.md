@@ -14,6 +14,14 @@ Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 2. **Testy a app můžou běžet na jiné verzi stejné knihovny.** App používá SQLite 3.46 (zabalený v sqlx), testy 3.53 (Node). Zjištěno v `Cargo.lock`, proto se migrace ověřily i spuštěním app. A pozor na `NULL` v SQL: `CHECK (date(date) = date)` by pustil „26.10.2026“, protože `date()` vrátí NULL a CHECK NULL propustí. Proto `IS` (`src-tauri/migrations/0002_finance.sql`).
 3. **Událost se může ztratit, uložený stav ne.** Kliknutí na „Nový výdaj“ hned po startu by poslalo událost dřív, než ji JS poslouchá. Rust si proto kliknutí uloží a frontend si ho vyzvedne (`src-tauri/src/lib.rs`, `NewExpenseRequested`; `src/App.tsx`). Ověřeno kliknutím přes D-Bus 4,5 s po startu.
 
+## Účty a převody (1.1.0)
+
+1. **„Nevím“ není nula.** Účet, u kterého jsi ještě nenapsal zůstatek, má `NULL` a app ho do součtu nepočítá (`src/lib/accounts.ts`, `accountBalance` a `moneyTotals`). S nulou by app tvrdila, že jsi v minusu o všechno, co jsi kdy utratil.
+2. **Zůstatek se neukládá, počítá se.** Uložený je jen počáteční stav a pohyby (`src/db/accounts.ts`, `listAccounts`). Smazaná transakce se tak promítne sama a nemá se co rozejít. Oprava zůstatku jen posune počáteční stav (`openingFor`).
+3. **Převod do výdajů nepatří, proto má vlastní tabulku.** Rozpočet, denní limit i Den bez utrácení čtou jen `transactions` (`src-tauri/migrations/0010_accounts.sql`), takže se nemusely měnit. Doložilo to srovnání starého a nového buildu nad stejnými daty.
+
+**Co zdrželo:** test obnovy zálohy spadl jen na Windows v CI. Nebyla to náhoda: po odmítnuté záloze zůstala databáze chvíli otevřená a Windows otevřený soubor nesmaže (`src-tauri/src/backup.rs`, `check`). Chybu nejdřív hledej v kódu, teprve pak v testu.
+
 ## Aktualizace z appky (1.1.0)
 
 1. **Podpis je důležitější než adresa.** Appka má v sobě veřejný klíč a přijme jen soubor podepsaný tím soukromým. Kdo by ovládl server, podvrženou verzi stejně nenainstaluje. Jádro: `src-tauri/src/update.rs`.

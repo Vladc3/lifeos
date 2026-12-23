@@ -2,6 +2,7 @@
 // No runtime imports: Node runs the script directly (type stripping), and only
 // type imports are erased.
 import type { CategoryKind } from "../db/categories";
+import type { TransferInput } from "../db/accounts";
 import type { TransactionInput } from "../db/transactions";
 import type { HabitInput } from "../db/habits";
 
@@ -15,6 +16,13 @@ export const DEMO_LIMITS: Record<string, number> = {
   Doprava: 80000,
   Zábava: 150000,
 };
+
+/** FIN-13: made-up accounts, the same three every new database starts with. */
+export const DEMO_ACCOUNTS = [
+  { id: 1, name: "Běžný", icon: "💳", opening_balance: 1840000 },
+  { id: 2, name: "Hotovost", icon: "💵", opening_balance: 60000 },
+  { id: 3, name: "Spořicí", icon: "🐷", opening_balance: 2500000 },
+];
 
 /**
  * Path of the DEV database, where plugin-sql keeps it (Tauri app_config_dir).
@@ -140,11 +148,26 @@ export function demoTransactions(
           amount: rule.amount(day, position),
           category_id: categoryId,
           note: rule.note ?? null,
+          account_id: rule.category === "Jídlo venku" ? 2 : 1,
         });
       }
     }
   }
   return result;
+}
+
+/** FIN-14: cash for eating out and saving after the payday, this and 2 months before. */
+export function demoTransfers(today: string): TransferInput[] {
+  return [-2, -1, 0]
+    .flatMap((delta) => {
+      const month = shiftedMonth(today, delta);
+      const from = { from_account_id: 1, note: null };
+      return [
+        { ...from, date: `${month}-03`, amount: 120000, to_account_id: 2 },
+        { ...from, date: `${month}-26`, amount: 500000, to_account_id: 3 },
+      ];
+    })
+    .filter((transfer) => transfer.date <= today);
 }
 
 export interface DemoRecurring {

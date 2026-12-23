@@ -133,13 +133,6 @@ export function MonthOverview(props: {
                   formatter={(value) => formatMoney(Number(value))}
                 />
                 <Bar
-                  dataKey="income"
-                  name={t.income}
-                  fill="var(--color-success)"
-                  radius={[3, 3, 0, 0]}
-                  isAnimationActive={false}
-                />
-                <Bar
                   dataKey="expense"
                   name={t.expenses}
                   fill="var(--color-text)"

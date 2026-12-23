@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { listAccounts, type Account } from "../../db/accounts";
 import { listCategories, type Category } from "../../db/categories";
 import {
   archiveRecurring,
@@ -9,6 +10,7 @@ import {
 } from "../../db/recurring";
 import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
+import { accountOptions } from "../../lib/accounts";
 import { formatAmountInput, formatMoney } from "../../lib/money";
 import {
   validateRecurringForm,
@@ -16,6 +18,7 @@ import {
 } from "../../lib/recurringForm";
 import { categoryOptions } from "../../lib/transactionForm";
 import { CategoryLabel } from "../CategoryIcon";
+import { AccountSelect } from "../finance/AccountSelect";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 
 const t = cs.recurring;
@@ -24,19 +27,25 @@ const t = cs.recurring;
 export function RecurringSettings({ db, today }: { db: Db; today: string }) {
   const [payments, setPayments] = useState<Recurring[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState<Recurring | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([listRecurring(db), listCategories(db)]).then(
-      ([recurring, list]) => {
+    Promise.all([
+      listRecurring(db),
+      listCategories(db),
+      listAccounts(db, today),
+    ]).then(
+      ([recurring, list, accounts]) => {
+        setAccounts(accounts);
         setPayments(recurring);
         setCategories(list);
       },
       () => setError(cs.loadError),
     );
-  }, [db, version]);
+  }, [db, today, version]);
 
   const reload = () => setVersion((v) => v + 1);
 
@@ -61,6 +70,8 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
             <CategoryLabel category={category} text={payment.name} />
           </span>
           <span className="order-1 text-sm text-text-muted">
+            {accounts.length > 1 &&
+              `${accounts.find((a) => a.id === payment.account_id)?.name ?? ""} · `}
             {t.everyMonth(payment.day_of_month)}
           </span>
           <span className="order-2 min-w-20 text-right">
@@ -125,6 +136,7 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
           db={db}
           today={today}
           categories={categories}
+          accounts={accounts}
           payment={editing === "new" ? null : editing}
           onClose={() => setEditing(null)}
           onSaved={() => {
@@ -141,6 +153,7 @@ function RecurringDialog(props: {
   db: Db;
   today: string;
   categories: Category[];
+  accounts: Account[];
   payment: Recurring | null;
   onClose: () => void;
   onSaved: () => void;
@@ -155,6 +168,10 @@ function RecurringDialog(props: {
     categoryId: payment ? String(payment.category_id) : "",
     day: payment ? String(payment.day_of_month) : "",
   }));
+  const choice = accountOptions(props.accounts, payment?.account_id ?? null);
+  const [accountId, setAccountId] = useState(
+    String(payment?.account_id ?? choice[0]?.id ?? ""),
+  );
   const [error, setError] = useState<string | null>(null);
 
   const set = (change: Partial<RecurringFormValues>) =>
@@ -168,9 +185,13 @@ function RecurringDialog(props: {
       setError(t.errors[result.error]);
       return;
     }
+    const input = {
+      ...result.value,
+      account_id: accountId ? Number(accountId) : undefined,
+    };
     try {
-      if (payment) await updateRecurring(db, payment.id, result.value, today);
-      else await createRecurring(db, result.value, today);
+      if (payment) await updateRecurring(db, payment.id, input, today);
+      else await createRecurring(db, input, today);
       props.onSaved();
     } catch {
       setError(cs.saveError);
@@ -238,6 +259,14 @@ function RecurringDialog(props: {
             ))}
           </select>
         </label>
+        {choice.length > 1 && (
+          <AccountSelect
+            label={cs.accounts.account}
+            accounts={choice}
+            value={accountId}
+            onChange={setAccountId}
+          />
+        )}
         <label className="block">
           <span className="label">{t.day}</span>
           <input

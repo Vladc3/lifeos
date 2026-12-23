@@ -5,6 +5,7 @@ import type { Db } from "../../db/types";
 import { cs } from "../../i18n/cs";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
 import { UpdateSettings, type Updates } from "../updates";
+import { AccountSettings } from "./AccountSettings";
 import { BackupSettings } from "./BackupSettings";
 import { BudgetSetting } from "./BudgetSetting";
 import { CategorySettings } from "./CategorySettings";
@@ -54,6 +55,7 @@ export function SettingsScreen({
         {tab === "finance" ? (
           <>
             <BudgetSetting db={db} />
+            <AccountSettings db={db} today={today} />
             <CategorySettings db={db} today={today} />
           </>
         ) : tab === "recurring" ? (

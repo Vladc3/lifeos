@@ -27,6 +27,7 @@ export function formatMoney(halere: number): string {
 
 /** Value for the amount field when editing: 12050 → "120,50", 100000 → "1000". */
 export function formatAmountInput(halere: number): string {
+  if (halere < 0) return `-${formatAmountInput(-halere)}`;
   const crowns = Math.floor(halere / 100);
   const rest = halere % 100;
   return rest === 0

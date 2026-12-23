@@ -255,6 +255,9 @@ function Shell({ db }: { db: Db }) {
               dataVersion={dataVersion}
               onNew={() => setDialog({ mode: "new", kind: "expense" })}
               onEdit={(transaction) => setDialog({ mode: "edit", transaction })}
+              onEditTransfer={(transfer) =>
+                setDialog({ mode: "edit-transfer", transfer })
+              }
               onChanged={changed}
               onOpenSettings={() => setActive("settings")}
             />
@@ -288,7 +291,7 @@ function Shell({ db }: { db: Db }) {
       )}
       {dialog && (
         <TransactionDialog
-          key={dialog.mode === "edit" ? `edit-${dialog.transaction.id}` : "new"}
+          key={dialog.mode}
           db={db}
           state={dialog}
           today={today}

@@ -87,11 +87,11 @@ export function listInvestmentDeposits(
 export async function addInvestmentDeposit(
   db: Db,
   investmentId: number,
-  input: DepositInput,
+  input: DepositInput & { account_id?: number | null }, // null = from elsewhere
 ): Promise<void> {
   await db.execute(
-    "INSERT INTO investment_deposits (investment_id, date, amount) VALUES ($1, $2, $3)",
-    [investmentId, input.date, input.amount],
+    "INSERT INTO investment_deposits (investment_id, date, amount, account_id) VALUES ($1, $2, $3, $4)",
+    [investmentId, input.date, input.amount, input.account_id ?? null],
   );
 }
 

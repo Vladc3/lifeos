@@ -71,6 +71,16 @@ describe("formatAmountInput (hodnota pole částky při úpravě)", () => {
   });
 });
 
+describe("formatAmountInput below zero (FIN-13: účet v minusu)", () => {
+  it.each([
+    [-5050, "-50,50"],
+    [-100, "-1"],
+    [-5, "-0,05"],
+  ])("%d → %j", (halere, text) => {
+    expect(formatAmountInput(halere)).toBe(text);
+  });
+});
+
 describe("parseOptionalAmount (rozpočet a limit: prázdné = bez limitu)", () => {
   it.each([
     ["", 0],

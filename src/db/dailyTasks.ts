@@ -41,7 +41,7 @@ export async function setTaskDone(
 ): Promise<void> {
   await db.execute("UPDATE daily_tasks SET done = $2 WHERE id = $1", [
     id,
-    done,
+    done ? 1 : 0, // plugin-sql would send a boolean as text
   ]);
 }
 

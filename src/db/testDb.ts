@@ -7,13 +7,14 @@ import type { Db } from "./types";
 const migrationsDir = join(import.meta.dirname, "../../src-tauri/migrations");
 
 // plugin-sql binds positional $1, $2…; node:sqlite only binds those by name.
-// Booleans and undefined are mapped the way plugin-sql stores them.
+// A boolean arrives as the text "true" (plugin-sql wrapper.rs binds it as JSON),
+// so code must send 0 or 1 itself.
 function toNamed(bindValues: unknown[] = []): Record<string, SQLInputValue> {
   return Object.fromEntries(
     bindValues.map((value, i) => [
       `$${i + 1}`,
       typeof value === "boolean"
-        ? Number(value)
+        ? String(value)
         : ((value ?? null) as SQLInputValue),
     ]),
   );

@@ -59,6 +59,8 @@ export const cs = {
         "Kategorii používají transakce, opakované platby nebo cíle, smazat ji nejde. Můžeš ji archivovat.",
       kindLocked:
         "Kategorii používá aktivní opakovaná platba nebo cíl, typ změnit nejde. Nejdřív je archivuj.",
+      archiveLocked:
+        "Kategorii používá aktivní opakovaná platba nebo cíl. Nejdřív je archivuj, jinak by platby chodily do skryté kategorie.",
     },
     kindChange: (count: number) =>
       `Změní se i ${count} ${transactionsWord(count)} této kategorie. Pokračovat?`,

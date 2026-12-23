@@ -1,6 +1,6 @@
 # Plán: Aktualizace z aplikace (SYS-04, verze 1.1.0)
 
-**Stav:** kód hotový a vyzkoušený, chybí podpisový klíč vlastníka · zadání vlastníka 2026-12-23, vybral variantu C (kontrola sama, nejvýš jednou denně) · **Větev:** `feat/SYS-04-aktualizace`
+**Stav:** hotové na Linuxu, veřejný klíč je v konfiguraci, chybí heslo klíče v GitHub Secrets a zkouška na Windows · zadání vlastníka 2026-12-23, vybral variantu C (kontrola sama, nejvýš jednou denně) · **Větev:** `feat/SYS-04-aktualizace`
 
 | # | Rozhodnutí | Proč |
 | --- | --- | --- |
@@ -27,6 +27,6 @@
 
 ## Zbývá
 
-1. Vlastník vytvoří klíč a vloží ho do GitHub Secrets (`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`).
-2. Do `tauri.release.conf.json` přidat `bundle.createUpdaterArtifacts`, `plugins.updater` s veřejným klíčem, `requireSignedVersion` a adresou `https://github.com/Vladc3/lifeos/releases/latest/download/latest.json`.
+1. Vlastník vloží do GitHub Secrets heslo klíče (`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). Samotný klíč tam už je.
+2. První podepsané vydání (1.1.0) a jeho `latest.json`.
 3. Vyzkoušet na Windows.

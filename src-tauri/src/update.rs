@@ -81,9 +81,20 @@ mod tests {
     #[test]
     fn a_development_build_has_no_updater() {
         assert!(!configured(&config(include_str!("../tauri.conf.json"))));
-        assert!(configured(&config(
-            r#"{"identifier":"x","plugins":{"updater":{"pubkey":"k"}}}"#
-        )));
+    }
+
+    #[test]
+    fn the_release_build_takes_signed_updates_from_this_repository() {
+        let release = config(include_str!("../tauri.release.conf.json"));
+        assert!(configured(&release));
+        let updater = &release.plugins.0["updater"];
+        assert_eq!(
+            updater["endpoints"][0],
+            "https://github.com/Vladc3/lifeos/releases/latest/download/latest.json"
+        );
+        assert_eq!(updater["requireSignedVersion"], true);
+        assert!(updater["pubkey"].as_str().is_some_and(|k| k.len() > 100));
+        assert_eq!(updater.get("dangerousInsecureTransportProtocol"), None);
     }
 
     #[test]

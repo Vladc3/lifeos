@@ -8,7 +8,7 @@ use sqlx::{Connection, SqliteConnection, sqlite::SqliteConnectOptions};
 use std::{
     fs, io,
     path::{Path, PathBuf},
-    time::UNIX_EPOCH,
+    time::{Duration, UNIX_EPOCH},
 };
 use tauri_plugin_sql::Migration;
 
@@ -61,8 +61,29 @@ fn beside(db: &Path, suffix: &str) -> PathBuf {
     name.into()
 }
 
+/// Everything that belongs to a database file; the file itself goes last, so
+/// an interrupted swap never leaves it without its log.
+const FILES: [&str; 4] = ["-wal", "-shm", "-journal", ""];
+
+/// Content only: `fs::copy` would also copy a read-only flag.
+fn copy(from: &Path, to: &Path) -> io::Result<()> {
+    io::copy(&mut fs::File::open(from)?, &mut fs::File::create(to)?)?;
+    Ok(())
+}
+
+/// An antivirus on Windows may hold a file for a moment.
+fn rename(from: &Path, to: &Path) -> io::Result<()> {
+    for _ in 0..4 {
+        if fs::rename(from, to).is_ok() {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    fs::rename(from, to)
+}
+
 fn remove_db(db: &Path) {
-    for suffix in ["", "-wal", "-shm", "-journal"] {
+    for suffix in FILES {
         let _ = fs::remove_file(beside(db, suffix));
     }
 }
@@ -77,11 +98,13 @@ pub async fn prepare(dir: &Path, source: &Path, known: Vec<Migration>) -> Result
     let candidate = dir.join(CANDIDATE);
     remove_db(&candidate); // from an attempt that crashed
     let result = async {
-        fs::copy(&real_source, &candidate).map_err(|_| Refusal::Failed)?;
-        // A plain copy of a DB (e.g. after a crash) may have its last writes in the log.
-        let wal = beside(&real_source, "-wal");
-        if wal.exists() {
-            fs::copy(wal, beside(&candidate, "-wal")).map_err(|_| Refusal::Failed)?;
+        copy(&real_source, &candidate).map_err(|_| Refusal::Failed)?;
+        // A plain copy of a DB (e.g. after a crash) may need its log or journal.
+        for suffix in ["-wal", "-journal"] {
+            let log = beside(&real_source, suffix);
+            if log.exists() {
+                copy(&log, &beside(&candidate, suffix)).map_err(|_| Refusal::Failed)?;
+            }
         }
         check(&candidate, known).await?;
         keep_pin(&live, &candidate)
@@ -135,23 +158,22 @@ async fn check(candidate: &Path, known: Vec<Migration>) -> Result<(), Refusal> {
     db.close().await.map_err(|_| Refusal::Failed)
 }
 
+/// None also when the live database is damaged: restoring is the way out then.
+async fn current_pin(live: &Path) -> Option<String> {
+    let options = SqliteConnectOptions::new().filename(live).read_only(true);
+    let mut db = SqliteConnection::connect_with(&options).await.ok()?;
+    let pin = sqlx::query_scalar("SELECT value FROM settings WHERE key = 'pin_hash'")
+        .fetch_optional(&mut db)
+        .await;
+    let _ = db.close().await;
+    pin.ok()?
+}
+
 /// G7: an old, forgotten PIN from the backup must not lock the user out.
 async fn keep_pin(live: &Path, candidate: &Path) -> sqlx::Result<()> {
-    let mut db =
-        SqliteConnection::connect_with(&SqliteConnectOptions::new().filename(live).read_only(true))
-            .await?;
-    let pin: Option<String> =
-        sqlx::query_scalar("SELECT value FROM settings WHERE key = 'pin_hash'")
-            .fetch_optional(&mut db)
-            .await?;
-    db.close().await?;
-
-    let mut db =
-        SqliteConnection::connect_with(&SqliteConnectOptions::new().filename(candidate)).await?;
-    // One file without a log, so a single rename moves all of it.
-    sqlx::query("PRAGMA journal_mode = DELETE")
-        .execute(&mut db)
-        .await?;
+    let pin = current_pin(live).await;
+    let options = SqliteConnectOptions::new().filename(candidate);
+    let mut db = SqliteConnection::connect_with(&options).await?;
     sqlx::query("DELETE FROM settings WHERE key = 'pin_hash'")
         .execute(&mut db)
         .await?;
@@ -161,11 +183,17 @@ async fn keep_pin(live: &Path, candidate: &Path) -> sqlx::Result<()> {
             .execute(&mut db)
             .await?;
     }
+    // The mode a new database gets from plugin-sql; VACUUM INTO does not keep it.
+    // Closing the only connection writes the log back, so one file is left.
+    sqlx::query("PRAGMA journal_mode = WAL")
+        .execute(&mut db)
+        .await?;
     db.close().await
 }
 
 /// On start, before the DB is opened: swaps a prepared backup in. Returns
-/// where the replaced database went.
+/// where the replaced database went. After an error the old database is back
+/// and the backup is forgotten: a retry days later would drop newer data.
 pub fn apply_pending(dir: &Path) -> io::Result<Option<PathBuf>> {
     let pending = dir.join(PENDING);
     if !pending.exists() {
@@ -174,26 +202,33 @@ pub fn apply_pending(dir: &Path) -> io::Result<Option<PathBuf>> {
     let live = dir.join(LIVE);
     // From the pending file, not the clock: a start after a crash in the middle
     // continues with the same name, so the DB and its log stay together.
-    let stamp = fs::metadata(&pending)?
+    let mut stamp = fs::metadata(&pending)?
         .modified()?
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let old = dir.join(format!("life-os-before-restore-{stamp}.db"));
+    let name = |stamp: u64| dir.join(format!("life-os-before-restore-{stamp}.db"));
+    while live.exists() && name(stamp).exists() {
+        stamp += 1; // never over an older copy
+    }
+    let old = name(stamp);
     let mut moved = Vec::new();
-    let result = ["-wal", "-shm", ""]
+    let result = FILES
         .iter()
         .map(|suffix| (beside(&live, suffix), beside(&old, suffix)))
         .filter(|(from, _)| from.exists())
         .try_for_each(|(from, to)| {
-            fs::rename(&from, &to)?;
+            rename(&from, &to)?;
             moved.push((from, to));
             Ok(())
         })
-        .and_then(|()| fs::rename(&pending, &live));
+        .and_then(|()| rename(&pending, &live));
     if let Err(error) = result {
         // Put everything back: starting without the DB would create an empty one.
         for (from, to) in moved.iter().rev() {
-            fs::rename(to, from)?;
+            rename(to, from)?;
+        }
+        if live.exists() {
+            remove_db(&pending);
         }
         return Err(error);
     }
@@ -418,5 +453,108 @@ mod tests {
         let old = apply_pending(&dir).expect("swap").expect("pending");
         assert!(!dir.join("life-os.db-wal").exists());
         assert!(PathBuf::from(format!("{}-wal", old.display())).exists());
+    }
+
+    /// Windows keeps the modified time when copying, so two restores of one
+    /// backup can look the same.
+    fn stamp_pending(dir: &Path) {
+        fs::File::options()
+            .write(true)
+            .open(dir.join(PENDING))
+            .and_then(|f| f.set_modified(UNIX_EPOCH + std::time::Duration::from_secs(1000)))
+            .expect("mtime");
+    }
+
+    #[test]
+    fn restoring_the_same_backup_twice_keeps_both_replaced_databases() {
+        let dir = folder("twice");
+        let backup = folder("twice-from").join("backup.db");
+        database(&dir.join(LIVE), all(), "original");
+        database(&backup, all(), "200");
+        block_on(prepare(&dir, &backup, migrations())).expect("valid");
+        stamp_pending(&dir);
+        let first = apply_pending(&dir).expect("swap").expect("pending");
+        block_on(prepare(&dir, &backup, migrations())).expect("valid");
+        stamp_pending(&dir);
+        let second = apply_pending(&dir).expect("swap").expect("pending");
+        assert_ne!(first, second);
+        assert_eq!(
+            setting(&first, "monthly_budget").as_deref(),
+            Some("original")
+        );
+    }
+
+    #[test]
+    fn a_leftover_rollback_journal_goes_away_with_the_old_database() {
+        let dir = folder("journal");
+        let backup = dir.join("backup.db");
+        database(&dir.join(LIVE), all(), "100");
+        database(&backup, all(), "200");
+        block_on(prepare(&dir, &backup, migrations())).expect("valid");
+        fs::write(dir.join("life-os.db-journal"), "stale").expect("write");
+        apply_pending(&dir).expect("swap");
+        assert!(!dir.join("life-os.db-journal").exists());
+    }
+
+    #[test]
+    fn a_read_only_backup_can_be_restored() {
+        let dir = folder("read-only");
+        let backup = dir.join("backup.db");
+        database(&dir.join(LIVE), all(), "100");
+        database(&backup, all(), "200");
+        let mut permissions = fs::metadata(&backup).expect("metadata").permissions();
+        permissions.set_readonly(true);
+        fs::set_permissions(&backup, permissions).expect("chmod");
+        assert_eq!(block_on(prepare(&dir, &backup, migrations())), Ok(()));
+    }
+
+    #[test]
+    fn a_damaged_live_database_does_not_block_the_restore() {
+        let dir = folder("damaged-live");
+        let backup = dir.join("backup.db");
+        fs::write(dir.join(LIVE), "damaged beyond repair").expect("write");
+        database(&backup, all(), "200");
+        assert_eq!(block_on(prepare(&dir, &backup, migrations())), Ok(()));
+        apply_pending(&dir).expect("swap");
+        assert_eq!(
+            setting(&dir.join(LIVE), "monthly_budget").as_deref(),
+            Some("200")
+        );
+    }
+
+    #[test]
+    fn a_failed_swap_changes_nothing_and_is_not_tried_again_later() {
+        let dir = folder("failed-swap");
+        let backup = dir.join("backup.db");
+        database(&dir.join(LIVE), all(), "100");
+        database(&backup, all(), "200");
+        block_on(prepare(&dir, &backup, migrations())).expect("valid");
+        stamp_pending(&dir);
+        // A folder in the way of the log: the rename fails on every system.
+        fs::write(dir.join("life-os.db-wal"), "").expect("write");
+        fs::create_dir(dir.join("life-os-before-restore-1000.db-wal")).expect("mkdir");
+        assert!(apply_pending(&dir).is_err());
+        assert_eq!(
+            setting(&dir.join(LIVE), "monthly_budget").as_deref(),
+            Some("100")
+        );
+        assert_eq!(apply_pending(&dir).expect("next start"), None);
+    }
+
+    #[test]
+    fn the_restored_database_keeps_the_wal_mode_of_a_new_one() {
+        let dir = folder("wal-mode");
+        let backup = dir.join("backup.db");
+        database(&dir.join(LIVE), all(), "100");
+        database(&backup, all(), "200");
+        block_on(prepare(&dir, &backup, migrations())).expect("valid");
+        apply_pending(&dir).expect("swap");
+        let mode: String = block_on(async {
+            sqlx::query_scalar("PRAGMA journal_mode")
+                .fetch_one(&mut open(&dir.join(LIVE)).await)
+                .await
+                .expect("pragma")
+        });
+        assert_eq!(mode, "wal");
     }
 }

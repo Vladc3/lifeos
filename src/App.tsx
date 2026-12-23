@@ -15,6 +15,7 @@ import { GoalsScreen } from "./features/goals/GoalsScreen";
 import { HabitDialog } from "./features/habits/HabitDialog";
 import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { ReviewScreen } from "./features/review/ReviewScreen";
+import { BackupSettings } from "./features/settings/BackupSettings";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
 import { LockScreen } from "./features/lock/LockScreen";
 import { Onboarding } from "./features/onboarding/Onboarding";
@@ -54,7 +55,7 @@ export default function App() {
 
   if (dbError)
     return (
-      <main className="p-8">
+      <main className="mx-auto max-w-2xl space-y-8 p-8">
         <div
           role="alert"
           className="rounded-md border border-danger p-4 text-danger"
@@ -62,6 +63,7 @@ export default function App() {
           <p className="font-semibold">{cs.dbError}</p>
           <p className="mt-1 text-sm text-text-muted">{dbError}</p>
         </div>
+        <BackupSettings db={null} />
       </main>
     );
   if (!db) return null;
@@ -139,6 +141,12 @@ function Shell({ db }: { db: Db }) {
     return () => window.removeEventListener("focus", refresh);
   }, []);
 
+  // NFR-05: a restore that failed during the start must not go unnoticed.
+  const [restoreFailed, setRestoreFailed] = useState(false);
+  useEffect(() => {
+    invoke<boolean>("restore_failed").then(setRestoreFailed, () => undefined);
+  }, []);
+
   // HAB-07: a click on a check-in makes Rust show the window and emit this.
   useEffect(() => {
     const unlisten = listen("open-today", () => setActive("today"));
@@ -190,6 +198,14 @@ function Shell({ db }: { db: Db }) {
         ))}
       </nav>
       <main className="overflow-auto p-8">
+        {restoreFailed && (
+          <p
+            role="alert"
+            className="mb-6 rounded-md border border-danger p-4 text-danger"
+          >
+            {cs.backup.restoreFailed}
+          </p>
+        )}
         <h1 className="mb-6 text-4xl font-semibold">{cs.modules[active]}</h1>
         {active === "today" ? (
           <TodayScreen

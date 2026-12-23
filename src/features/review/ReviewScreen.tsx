@@ -8,6 +8,7 @@ import {
   type StoredLog,
   type StoredPause,
 } from "../../db/habits";
+import { generateRecurring } from "../../db/recurring";
 import {
   listReviews,
   saveReview,
@@ -70,7 +71,11 @@ export function ReviewScreen(props: {
       .then(() => saveReview(db, review.week_start, review))
       .then(
         () => setError(null),
-        () => setError(cs.saveError),
+        () => {
+          // Kept for the next flush, unless something newer waits already.
+          unsaved.current ??= review;
+          setError(cs.saveError);
+        },
       );
   }, [db]);
   // G3: leaving the module (also by Ctrl+1–6) must not lose the last words.
@@ -220,13 +225,18 @@ function WeekOverview(props: {
 
   useEffect(() => {
     let current = true;
-    Promise.all([
-      listHabits(db),
-      listLogs(db, today),
-      listPauses(db),
-      expensesBetween(db, week, addDays(week, 6)),
-      listCategories(db),
-    ]).then(
+    // Payments due today first, or the week would miss them (plan F4, E2).
+    const load = async () => {
+      await generateRecurring(db, today);
+      return Promise.all([
+        listHabits(db),
+        listLogs(db, today),
+        listPauses(db),
+        expensesBetween(db, week, addDays(week, 6)),
+        listCategories(db),
+      ]);
+    };
+    load().then(
       ([habits, logs, pauses, expenses, categories]) => {
         if (!current) return;
         setData({ week, habits, logs, pauses, expenses, categories });

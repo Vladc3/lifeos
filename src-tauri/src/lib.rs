@@ -62,6 +62,16 @@ async fn restore_backup(app: AppHandle, path: String) -> Result<(), &'static str
     Ok(())
 }
 
+/// NFR-05: the last restore did not happen, the user must know. Read, not taken:
+/// StrictMode asks twice.
+#[derive(Default)]
+struct RestoreFailed(AtomicBool);
+
+#[tauri::command]
+fn restore_failed(failed: State<RestoreFailed>) -> bool {
+    failed.0.load(Ordering::SeqCst)
+}
+
 /// Swaps a prepared backup in. A plugin, because plugins start before any
 /// window exists, so nothing can have the DB open yet.
 fn restore_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
@@ -69,8 +79,9 @@ fn restore_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .setup(|app, _| {
             let dir = app.path().app_config_dir()?;
             if let Err(error) = backup::apply_pending(&dir) {
-                // The old DB is back in place; the next start tries again.
+                // The old DB is back in place; the frontend tells the user.
                 eprintln!("restore failed: {error}");
+                app.state::<RestoreFailed>().0.store(true, Ordering::SeqCst);
                 if !dir.join("life-os.db").exists() {
                     return Err(error.into());
                 }
@@ -100,6 +111,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             show_main_window(app)
         }))
+        .manage(RestoreFailed::default())
         .plugin(restore_plugin()) // after single-instance: only one process may swap
         .plugin(
             tauri_plugin_sql::Builder::default()
@@ -114,7 +126,8 @@ pub fn run() {
             take_new_expense,
             hash_pin,
             verify_pin,
-            restore_backup
+            restore_backup,
+            restore_failed
         ])
         .setup(|app| {
             // The only UI strings outside src/i18n/cs.ts: the tray menu is native

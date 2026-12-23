@@ -13,8 +13,11 @@ const t = cs.backup;
 const refusal = (code: unknown) =>
   t.refusal[code as keyof typeof t.refusal] ?? t.refusal.failed;
 
-/** NFR-05: export to a chosen folder, restore from a chosen file. */
-export function BackupSettings({ db }: { db: Db }) {
+/**
+ * NFR-05: export to a chosen folder, restore from a chosen file. Without a DB
+ * (it does not open) only the restore is left, right when it is needed most.
+ */
+export function BackupSettings({ db }: { db: Db | null }) {
   const [message, setMessage] = useState<{
     text: string;
     failed: boolean;
@@ -36,7 +39,7 @@ export function BackupSettings({ db }: { db: Db }) {
     setBusy(false);
   }
 
-  const save = () =>
+  const save = (db: Db) =>
     run(
       async () => {
         const folder = await open({ directory: true, title: t.exportTitle });
@@ -74,14 +77,16 @@ export function BackupSettings({ db }: { db: Db }) {
         {t.heading}
       </h2>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          className="btn"
-          disabled={busy}
-          onClick={() => void save()}
-        >
-          {t.export}
-        </button>
+        {db && (
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => void save(db)}
+          >
+            {t.export}
+          </button>
+        )}
         <button
           type="button"
           className="btn"

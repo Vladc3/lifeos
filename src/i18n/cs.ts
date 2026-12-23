@@ -378,6 +378,8 @@ export const cs = {
       `Obnovit data ze souboru ${file}? Nahradí všechno, co je teď v aplikaci, a aplikace se restartuje. Současná data zůstanou jako soubor life-os-before-restore-….db ve složce s daty.`,
     confirmButton: "Obnovit a restartovat",
     cancel: "Zrušit",
+    restoreFailed:
+      "Obnova ze zálohy se nepovedla, máš původní data. Zkus to znovu v Nastavení → Systém.",
     refusal: {
       not_backup: "Tenhle soubor není záloha Life OS. Nic se nezměnilo.",
       newer:

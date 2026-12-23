@@ -70,6 +70,12 @@ pub fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/0011_journal.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 12,
+            description: "delete",
+            sql: include_str!("../migrations/0012_delete.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

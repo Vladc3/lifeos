@@ -229,7 +229,6 @@ export const sk = (currency: string): Texts => ({
     empty:
       "Zatiaľ tu nemáš žiadny cieľ. Pridaj si napríklad dovolenku, na ktorú chceš nasporiť.",
     name: "Názov",
-    icon: "Ikona",
     amount: `Cieľová suma (${currency})`,
     deadline: "Termín",
     edit: "Upraviť",
@@ -269,7 +268,7 @@ export const sk = (currency: string): Texts => ({
     progress: (percent: number) => `Splnené ${percent} %`,
     errors: {
       name: "Zadaj názov, najviac 40 znakov.",
-      icon: "Zadaj ikonu, napríklad emoji.",
+      icon: "Vyber ikonu.",
       amount: "Zadaj sumu väčšiu ako 0, najviac 2 desatinné miesta.",
       deadline: "Zadaj termín v budúcnosti.",
       date: "Zadaj dnešný alebo minulý dátum.",
@@ -284,7 +283,6 @@ export const sk = (currency: string): Texts => ({
     editInvestment: "Upraviť investíciu",
     empty: "Zatiaľ tu nemáš žiadnu investíciu.",
     name: "Názov",
-    icon: "Ikona",
     value: `Aktuálna hodnota (${currency})`,
     valueHint:
       "Uložením zmenenej hodnoty ju prepíšeš, doterajšie vklady v nej sú.",
@@ -295,7 +293,7 @@ export const sk = (currency: string): Texts => ({
     done: "Vklad tohto mesiaca je hotový",
     errors: {
       name: "Zadaj názov, najviac 40 znakov.",
-      icon: "Zadaj ikonu, napríklad emoji.",
+      icon: "Vyber ikonu.",
       value: "Zadaj sumu 0 alebo viac, najviac 2 desatinné miesta.",
       monthlyDeposit: "Zadaj sumu 0 alebo viac, najviac 2 desatinné miesta.",
     },
@@ -309,7 +307,6 @@ export const sk = (currency: string): Texts => ({
     template: "Šablóna",
     noTemplate: "Vlastný návyk",
     name: "Názov",
-    icon: "Ikona (emoji)",
     identity: "Identita (kým chceš byť)",
     type: "Typ",
     types: { check: "Áno/nie", count: "Počet", duration: "Čas (minúty)" },
@@ -328,7 +325,7 @@ export const sk = (currency: string): Texts => ({
     anchor: "Kotva (po čom to urobím)",
     errors: {
       name: "Názov musí mať 1–40 znakov.",
-      icon: "Zadaj ikonu, napríklad emoji.",
+      icon: "Vyber ikonu.",
       target: "Cieľ musí byť celé číslo väčšie ako 0.",
       min: "Minimum musí byť celé číslo väčšie ako 0 a menšie ako cieľ.",
       days: "Vyber aspoň jeden deň.",
@@ -349,7 +346,7 @@ export const sk = (currency: string): Texts => ({
     frequencyWarning:
       "Zmena frekvencie prepočíta aj minulé dni (séria a konzistencia). Uložiť?",
     frequencyConfirm: "Uložiť aj tak",
-    establishedNotice: (name: string) => `${name}: návyk je zabehnutý 🎉`,
+    establishedNotice: (name: string) => `${name}: návyk je zabehnutý`,
     pastRest: "Voľno sa dá nastaviť len na dnešok a ďalej.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? ["týždeň", "týždne", "týždňov"] : ["deň", "dni", "dní"])}`,
@@ -371,7 +368,7 @@ export const sk = (currency: string): Texts => ({
     valueHint: "0 záznam zmaže. Pravý klik alebo Shift+Enter na bunke.",
     valueError: "Zadaj celé číslo 0 alebo väčšie.",
     autoName: "Deň bez míňania",
-    autoTemplate: "💸 Deň bez míňania (automatický)",
+    autoTemplate: "Deň bez míňania (automatický)",
     autoHint:
       "Počíta sa sám z výdavkov: deň bez ručného výdavku je splnený. Opakované platby sa nepočítajú. Do limitu 3 budovaných návykov sa nepočíta.",
     autoExists:
@@ -429,6 +426,7 @@ export const sk = (currency: string): Texts => ({
     step: (step: number, of: number) => `Krok ${step} z ${of}`,
     titles: {
       language: "Vitaj",
+      overview: "Kde čo je",
       budget: "Rozpočet",
       habits: "Návyky",
       goal: "Prvý cieľ",
@@ -437,6 +435,8 @@ export const sk = (currency: string): Texts => ({
     intros: {
       language:
         "Vyber jazyk a menu. Oboje sa dá neskôr zmeniť v Nastavenia → Systém.",
+      overview:
+        "Sedem obrazoviek. Každá sa ti ešte predstaví, keď ju prvýkrát otvoríš.",
       budget:
         "Koľko môžeš za mesiac minúť? Z toho sa počíta denný limit. Limity kategórií sú voliteľné, 0 = bez limitu. Krok sa dá preskočiť.",
       habits:
@@ -582,6 +582,102 @@ export const sk = (currency: string): Texts => ({
     spending: "Útrata",
     noSpending: "V ten deň nie sú žiadne výdavky.",
   },
+  calendar: {
+    heading: "Kalendár",
+    today: "Dnes v kalendári",
+    nothing: "Nič naplánované.",
+    allDay: "Celý deň",
+    until: (time: string) => `do ${time}`,
+    untitled: "Bez názvu",
+    stale: (time: string) => `neaktualizované od ${time}`,
+    updated: (time: string) => `aktualizované ${time}`,
+    broken: "Niektorý kalendár sa nedá prečítať.",
+    name: "Názov",
+    url: "iCal adresa",
+    add: "Pridať kalendár",
+    working: "Pracujem…",
+    refresh: "Aktualizovať teraz",
+    remove: "Odobrať",
+    confirmRemove: "Naozaj odobrať",
+    cancel: "Zrušiť",
+    nameMissing: "Pomenuj kalendár.",
+    hint: "Len na čítanie: Life OS ukazuje kalendár, ktorý už používaš, a nikdy ho nezmení. Adresa zostáva len v tomto počítači, mimo databázy a záloh.",
+    warning:
+      "Kto adresu má, kalendár si prečíta, tak ju nikomu nedávaj. Google ju vie vymeniť za novú (Resetovať).",
+    where: "Kde adresu nájdem",
+    guide: [
+      "Google Kalendár na počítači: Nastavenia → vľavo vyber svoj kalendár → Integrovať kalendár → skopíruj „Tajná adresa vo formáte iCal“. Ak ju pracovný alebo školský účet neukazuje, vypol ju správca.",
+      "Apple (iCloud): v appke Kalendár klepni pri kalendári na (i) → zapni Verejný kalendár → Zdieľať odkaz → skopíruj. Apple tajnú adresu nemá, takže kalendár si prečíta každý, kto má tento odkaz.",
+    ],
+    errors: {
+      url: "Adresa musí začínať https:// alebo webcal://.",
+      network:
+        "Kalendár sa nepodarilo stiahnuť. Skontroluj adresu a pripojenie.",
+      too_big: "Kalendár je väčší ako 5 MB.",
+      not_calendar: "Na tejto adrese nie je kalendár. Je to tajná iCal adresa?",
+      storage: "Kalendár sa nepodarilo uložiť do počítača.",
+    },
+  },
+  remove: {
+    title: (name: string) => `Zmazať „${name}“?`,
+    button: "Zmazať",
+    confirm: "Zmazať natrvalo",
+    cancel: "Zrušiť",
+    restore: "Obnoviť",
+    archivedGoals: "Archivované ciele",
+    archivedInvestments: "Archivované investície",
+    habit:
+      "Zmiznú aj všetky jeho zapísané dni. Ak chceš len prestať a históriu nechať, radšej ho archivuj.",
+    goal: "Zmiznú aj všetky jeho vklady. Ak ho chceš len skryť, radšej ho archivuj.",
+    investment:
+      "Zmiznú aj všetky jej vklady a peniaze, ktoré na ňu išli z účtu, sa vrátia do jeho zostatku. Ak chceš históriu nechať, radšej ju archivuj.",
+    recurring: "Ďalšie platby už nepribudnú.",
+    account: "Účet z appky zmizne.",
+    entry: "Text, nálada aj energia tohto dňa budú preč.",
+    entryTitle: "Zmazať zápis tohto dňa?",
+    paymentUsed:
+      "Patria k nej minulé platby vo Financiách, preto sa dá len archivovať. Ak ju chceš preč úplne, zmaž najprv ich.",
+    accountUsed:
+      "Účet používajú transakcie, prevody, vklady alebo platby, preto sa dá len archivovať.",
+    accountLast: "Je to jediný aktívny účet, takže musí zostať.",
+    goalCategory:
+      "Jeho kategória je archivovaná. Najprv ju obnov v Nastaveniach.",
+  },
+  intro: {
+    gotIt: "Rozumiem",
+    again: "Ukázať úvody znova",
+    againDone: "Každá obrazovka sa ti znova predstaví.",
+    modules: {
+      today: {
+        what: "Tvoj deň na jednej obrazovke: koľko ešte môžeš minúť, dnešné návyky, tri hlavné úlohy a hlavný cieľ.",
+        how: "Začni tu každé ráno. Návyk odškrtneš jedným klikom, výdavok zapíšeš cez Ctrl+N.",
+      },
+      habits: {
+        what: "Všetky návyky a všetky dni mesiaca v jednej tabuľke.",
+        how: "Klikom na deň ho označíš: splnené, minimum, prázdne. Naraz buduješ najviac tri návyky, viac sa ich málokedy udrží. Keď sa jeden zabehne, môžeš pridať ďalší.",
+      },
+      finance: {
+        what: "Tvoje účty, výdavky, príjmy a prevody.",
+        how: "Všetko zapisuješ ručne, appka nie je napojená na banku. Najprv doplň, koľko na ktorom účte dnes je. Prevod medzi vlastnými účtami nie je útrata.",
+      },
+      goals: {
+        what: "Na čo šetríš a čo chceš obmedziť.",
+        how: "Ciele idú podľa priority a to, čo si odkladáš, sa najprv odpočíta z denného limitu. Investície sú pod nimi.",
+      },
+      review: {
+        what: "Krátke obzretie za týždňom.",
+        how: "Raz týždenne, najlepšie v nedeľu: čo sa podarilo, čo nie a jedna zmena na budúci týždeň. Čísla sa doplnia samy.",
+      },
+      journal: {
+        what: "Pár slov, nálada a energia pre každý deň.",
+        how: "Vedľa uvidíš návyky, úlohy a útratu toho dňa. Všetko sa ukladá samo a zostáva v tomto počítači, šifrované to však nie je.",
+      },
+      settings: {
+        what: "Rozpočet, účty, kategórie, opakované platby, kalendár a zálohy.",
+        how: "Najprv nastav mesačný rozpočet, počíta sa z neho denný limit. Občas si urob zálohu, dáta nikde inde nie sú.",
+      },
+    },
+  },
   icons: {
     "🛒": "Nákup",
     "🍽️": "Príbor",
@@ -612,6 +708,24 @@ export const sk = (currency: string): Texts => ({
     "🏦": "Banka",
     "🔀": "Prevod",
     "📈": "Investícia",
+    "✅": "Fajka",
+    "😴": "Mesiac",
+    "💧": "Voda",
+    "💸": "Peňaženka",
+    "🌿": "Rastlina",
+    "✍️": "Písanie",
+    "🧠": "Myseľ",
+    "🏃": "Kroky",
+    "🚲": "Bicykel",
+    "🎵": "Hudba",
+    "💻": "Notebook",
+    "🗣️": "Jazyky",
+    "❤️": "Srdce",
+    "☀️": "Slnko",
+    "🔥": "Oheň",
+    "🎯": "Terč",
+    "🏖️": "Pláž",
+    "🏆": "Pohár",
   },
   loadError: "Dáta sa nepodarilo načítať.",
   saveError: "Uloženie sa nepodarilo.",

@@ -5,6 +5,9 @@ import {
   ACCOUNT_ICONS,
   CATEGORY_ICONS,
   ENTRY_ICONS,
+  GOAL_ICONS,
+  HABIT_ICONS,
+  INVESTMENT_ICONS,
 } from "../lib/categoryIcons";
 import { formatAmountInput, formatMoney, parseAmount } from "../lib/money";
 import { cs } from "./cs";
@@ -61,9 +64,14 @@ describe.each(LANGUAGES)("NFR-09 texts in %s", (language: Language) => {
     expect(broken.map(([path]) => path)).toEqual([]);
   });
 
+  it("no text has an emoji, icons are drawn", () => {
+    const emoji = /\p{Extended_Pictographic}/u;
+    expect(all.filter(([, value]) => emoji.test(text(value)))).toEqual([]);
+  });
+
   it("nothing is left in another language", () => {
     const foreign = {
-      en: /[^\p{ASCII}\p{Extended_Pictographic}\uFE0F×÷−–…·¤→“”’\u00a0]/u,
+      en: /[^\p{ASCII}×÷−–…·¤→“”’\u00a0]/u,
       cs: /[ľĺŕôäąćęłńśźż]/i,
       sk: /[ěřůąćęłńśźż]/i,
       pl: /[ěščřžýáíéúůťďňľ]/i,
@@ -75,7 +83,14 @@ describe.each(LANGUAGES)("NFR-09 texts in %s", (language: Language) => {
     const names: Record<string, string> = dictionaries[language]("¤").icons;
     const ids = (icons: { id: string }[]) => icons.map((i) => names[i.id]);
     expect(
-      ids([...CATEGORY_ICONS, ...ACCOUNT_ICONS, ...ENTRY_ICONS]),
+      ids([
+        ...CATEGORY_ICONS,
+        ...ACCOUNT_ICONS,
+        ...ENTRY_ICONS,
+        ...HABIT_ICONS,
+        ...GOAL_ICONS,
+        ...INVESTMENT_ICONS,
+      ]),
     ).not.toContain(undefined);
     expect(new Set(ids(CATEGORY_ICONS)).size).toBe(CATEGORY_ICONS.length);
   });

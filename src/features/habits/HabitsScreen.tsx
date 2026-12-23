@@ -41,6 +41,9 @@ import { limitMessage } from "./HabitDialog";
 import { cellLook } from "./cellLook";
 import { habitRows } from "./habitRows";
 import { HabitStats } from "./HabitStats";
+import { HabitLabel } from "../CategoryIcon";
+import { deleteHabit } from "../../db/remove";
+import { DeleteButton } from "../DeleteButton";
 
 const t = ui.habits;
 
@@ -296,7 +299,7 @@ export function HabitsScreen(props: {
                       className="sticky left-0 z-1 bg-surface py-1 pr-4 pl-2 text-left font-normal whitespace-nowrap"
                     >
                       <span>
-                        {row.habit.icon} {row.habit.name}
+                        <HabitLabel habit={row.habit} />
                       </span>
                       <span className="grid text-sm *:[grid-area:1/1]">
                         <span className="streak text-text-muted">
@@ -353,6 +356,14 @@ export function HabitsScreen(props: {
                           >
                             {t.archive}
                           </button>
+                          <DeleteButton
+                            className="underline"
+                            name={row.habit.name}
+                            warning={ui.remove.habit}
+                            onDelete={() =>
+                              act(() => deleteHabit(db, row.habit.id))
+                            }
+                          />
                         </span>
                       </span>
                     </th>
@@ -414,7 +425,7 @@ export function HabitsScreen(props: {
                   className="row flex items-center gap-3 px-5 py-3"
                 >
                   <span className="flex-1">
-                    {habit.icon} {habit.name}
+                    <HabitLabel habit={habit} />
                   </span>
                   <button
                     type="button"
@@ -427,6 +438,11 @@ export function HabitsScreen(props: {
                   >
                     {t.restore}
                   </button>
+                  <DeleteButton
+                    name={habit.name}
+                    warning={ui.remove.habit}
+                    onDelete={() => act(() => deleteHabit(db, habit.id))}
+                  />
                 </li>
               ))}
           </ul>

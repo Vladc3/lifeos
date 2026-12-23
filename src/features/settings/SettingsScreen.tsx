@@ -4,6 +4,7 @@ import { getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
+import { CalendarSettings } from "../calendar";
 import { UpdateSettings, type Updates } from "../updates";
 import { AccountSettings } from "./AccountSettings";
 import { BackupSettings } from "./BackupSettings";
@@ -12,6 +13,7 @@ import { CategorySettings } from "./CategorySettings";
 import { LanguageSetting } from "./LanguageSetting";
 import { PinSettings } from "./PinSettings";
 import { RecurringSettings } from "./RecurringSettings";
+import { IntroSettings } from "../ScreenIntro";
 
 // Settings in tabs: finance, recurring payments, system (check-ins, backup, PIN).
 export function SettingsScreen({
@@ -65,7 +67,9 @@ export function SettingsScreen({
           <>
             <LanguageSetting db={db} />
             <SystemSettings />
+            <IntroSettings db={db} />
             <CheckinSettings db={db} />
+            <CalendarSettings />
             <BackupSettings db={db} />
             <PinSettings db={db} />
             <UpdateSettings db={db} updates={updates} />

@@ -35,6 +35,7 @@ import {
   moduleForShortcut,
   type ModuleId,
 } from "./lib/shortcuts";
+import { ScreenIntro } from "./features/ScreenIntro";
 
 /**
  * The gate: opens the DB and, with a PIN set (NFR-06), shows nothing else until
@@ -241,6 +242,7 @@ function Shell({ db }: { db: Db }) {
               {ui.modules[active]}
             </h1>
           )}
+          <ScreenIntro db={db} module={active} />
           {active === "today" ? (
             <TodayScreen
               db={db}

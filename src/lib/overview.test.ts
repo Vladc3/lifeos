@@ -106,8 +106,13 @@ describe("financeOverview (FIN-11, D6)", () => {
         [],
       ).goals,
     ).toEqual([
-      { name: "🏖️ Dovolená", saved: 600000, target: 3000000, percent: 20 },
-      { name: "🏖️ Kurz", saved: 100000, target: 200000, percent: 50 },
+      {
+        name: "Dovolená",
+        saved: 600000,
+        target: 3000000,
+        percent: 20,
+      },
+      { name: "Kurz", saved: 100000, target: 200000, percent: 50 },
     ]);
   });
 

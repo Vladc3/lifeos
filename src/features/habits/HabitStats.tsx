@@ -10,6 +10,7 @@ import {
 import { ui } from "../../i18n";
 import { monthStats, type StatsRow } from "../../lib/stats";
 import { ProgressRing } from "../goals/GoalsScreen";
+import { HabitLabel } from "../CategoryIcon";
 
 const t = ui.stats;
 
@@ -107,7 +108,7 @@ export function HabitStats(props: {
               {top.map((habit, i) => (
                 <li key={i} className="flex justify-between gap-3">
                   <span className="min-w-0 truncate">
-                    {habit.icon} {habit.name}
+                    <HabitLabel habit={habit} />
                   </span>
                   <span className="whitespace-nowrap">
                     {ui.percent(habit.percent)}

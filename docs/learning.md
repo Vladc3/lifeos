@@ -2,6 +2,22 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Mazání a úvod (1.4.0)
+
+1. **Úklid podřízených řádků patří do databáze.** Trigger smaže s návykem i jeho dny v jednom příkazu, takže pád uprostřed nenechá půlku (`src-tauri/migrations/0012_delete.sql`). Appka má pak jen jeden `DELETE` (`src/db/remove.ts`).
+2. **Mazání má říct, co zmizí, a kdy to nejde.** Platba a účet s historií smazat nejdou, protože by se změnila minulost. Podmínka je přímo v SQL (`deleteRecurring` v `src/db/remove.ts`), okno jen ukáže důvod (`src/features/DeleteButton.tsx`).
+3. **Vysvětlení dej tam, kde ho člověk potřebuje.** Místo dlouhé prohlídky se každá obrazovka představí při prvním otevření (`src/features/ScreenIntro.tsx`).
+
+**Co zdrželo:** okno mazání bylo průhledné, protože vzniklo mimo prvek, který nastavuje barvy skla. Všech 870 testů prošlo, chybu ukázal až snímek okna. Nové okno proto vždy i vyfotit.
+
+## Kalendář (KAL-01, 1.4.0)
+
+1. **Připoj se k tomu, co lidé už mají.** Google i Apple umí dát kalendář jako iCal adresu. Stačí ji přečíst: žádné přihlašování, žádný další kalendář a appka v něm nemůže nic pokazit.
+2. **Tajemství drž na jednom místě.** Adresa funguje jako heslo. Zná ji jen Rust (`src-tauri/src/calendar.rs`, `Listed` ji nemá), leží mimo databázi, a proto se nedostane ani do zálohy.
+3. **Dlouhou řadu nepočítej od začátku.** Denní událost z roku 2016 má tisíce výskytů a sto takových trvalo 4 sekundy. `skipAhead` v `src/lib/calendar.ts` začne těsně před hledaným dnem, posunutý o celé týdny, aby seděl rytmus.
+
+**Co zdrželo:** kontrola „adresa není v záloze“ poprvé vypsala prázdno místo nuly a vypadala jako splněná. Když hledáš, že něco chybí, hledej zároveň něco, co tam být musí.
+
 ## Deník (DEN-01, 1.3.0)
 
 1. **Data nekopíruj, čti je znovu.** Pohled na den nemá vlastní tabulku. Úkoly, návyky a útratu skládá z toho, co už je uložené (`src/features/journal/DayOverview.tsx`), takže se nemá co rozejít.

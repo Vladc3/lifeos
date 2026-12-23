@@ -18,12 +18,21 @@ import { BudgetSetting } from "../settings/BudgetSetting";
 import { CategorySettings } from "../settings/CategorySettings";
 import { LanguageSetting } from "../settings/LanguageSetting";
 import { CheckinSettings } from "../settings/SettingsScreen";
+import { GoalLabel, HabitLabel } from "../CategoryIcon";
+import { ScreenList } from "../ScreenIntro";
 
 const t = ui.onboarding;
-const steps = ["language", "budget", "habits", "goal", "end"] as const;
+const steps = [
+  "language",
+  "overview",
+  "budget",
+  "habits",
+  "goal",
+  "end",
+] as const;
 
 /**
- * ONB-01 to ONB-05 (plan F9, E8): language → budget → habits → goal → end. Every step
+ * ONB-01 to ONB-06 (plan F9, E8): language → overview → budget → habits → goal → end. Every step
  * reuses the forms from Settings, Návyky and Cíle, and saves on its own, so a
  * skipped step writes nothing. Done or skipped, it never shows again.
  */
@@ -61,6 +70,7 @@ export function Onboarding(props: {
       </header>
 
       {current === "language" && <LanguageSetting db={db} renameDefaults />}
+      {current === "overview" && <ScreenList />}
       {current === "budget" && (
         <div className="space-y-4">
           <BudgetSetting db={db} />
@@ -166,7 +176,7 @@ function HabitsStep({ db }: { db: Db }) {
             className="row flex items-center gap-3 px-5 py-3"
           >
             <span className="flex-1">
-              {template.icon} {template.name}
+              <HabitLabel habit={template} />
             </span>
             <button
               type="button"
@@ -180,7 +190,7 @@ function HabitsStep({ db }: { db: Db }) {
         ))}
         <li className="row flex items-center gap-3 px-5 py-3">
           <span className="flex-1">
-            {ui.habits.autoTemplate}
+            <HabitLabel habit={{ icon: "💸", name: ui.habits.autoTemplate }} />
             <span className="block text-sm text-text-muted">{t.autoNote}</span>
           </span>
           <button
@@ -250,7 +260,7 @@ function GoalStep({ db, today }: { db: Db; today: string }) {
         <ul className="list">
           {goals.map((goal) => (
             <li key={goal.id} className="px-5 py-3">
-              {goal.icon} {goal.name}
+              <GoalLabel goal={goal} />
             </li>
           ))}
         </ul>

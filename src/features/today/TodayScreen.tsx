@@ -1,6 +1,7 @@
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { formatDay } from "../../lib/dates";
+import { CalendarCard } from "../calendar";
 import { JournalEditor } from "../journal/JournalEditor";
 import { DailyLimitCard } from "./DailyLimitCard";
 import { GoalCard } from "./GoalCard";
@@ -55,6 +56,7 @@ export function TodayScreen(props: Props) {
         />
         <HabitsCard db={db} today={today} dataVersion={dataVersion} />
         <div className="stagger flex flex-col gap-4">
+          <CalendarCard today={today} dataVersion={dataVersion} />
           <TasksCard db={db} today={today} dataVersion={dataVersion} />
           <GoalCard
             db={db}

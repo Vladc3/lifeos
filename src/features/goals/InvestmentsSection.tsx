@@ -22,6 +22,16 @@ import {
 import { formatAmountInput, formatMoney } from "../../lib/money";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 import { DepositDialog } from "./DepositDialog";
+import { IconPicker, InvestmentLabel } from "../CategoryIcon";
+import { INVESTMENT_ICONS } from "../../lib/categoryIcons";
+import {
+  deleteInvestment,
+  listArchivedInvestments,
+  restoreInvestment,
+  type Archived,
+} from "../../db/remove";
+import { DeleteButton } from "../DeleteButton";
+import { ArchivedList } from "./ArchivedList";
 
 const t = ui.investments;
 
@@ -34,6 +44,7 @@ export function InvestmentsSection(props: {
 }) {
   const { db, today, dataVersion } = props;
   const [investments, setInvestments] = useState<Investment[] | null>(null);
+  const [archived, setArchived] = useState<Archived[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState<Investment | "new" | null>(null);
@@ -45,9 +56,11 @@ export function InvestmentsSection(props: {
     Promise.all([
       listInvestments(db, monthOf(today)),
       listAccounts(db, today),
+      listArchivedInvestments(db),
     ]).then(
-      ([list, accounts]) => {
+      ([list, accounts, archived]) => {
         if (!current) return;
+        setArchived(archived);
         setAccounts(accountOptions(accounts));
         setError(null);
         setInvestments(list);
@@ -64,10 +77,10 @@ export function InvestmentsSection(props: {
     props.onChanged();
   };
 
-  async function archive(id: number) {
+  async function run(action: () => Promise<void>) {
     setError(null);
     try {
-      await archiveInvestment(db, id, today);
+      await action();
       reload();
     } catch {
       setError(ui.saveError);
@@ -82,9 +95,9 @@ export function InvestmentsSection(props: {
         className="row flex flex-wrap items-center gap-4 px-5 py-3"
       >
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">
-            {investment.icon} {investment.name}
-          </p>
+          <div className="font-semibold">
+            <InvestmentLabel investment={investment} />
+          </div>
           <p className="text-2xl font-semibold">
             {formatMoney(investment.value)}
           </p>
@@ -113,10 +126,17 @@ export function InvestmentsSection(props: {
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => void archive(investment.id)}
+            onClick={() =>
+              void run(() => archiveInvestment(db, investment.id, today))
+            }
           >
             {ui.goals.archive}
           </button>
+          <DeleteButton
+            name={investment.name}
+            warning={ui.remove.investment}
+            onDelete={() => run(() => deleteInvestment(db, investment.id))}
+          />
         </span>
       </li>
     );
@@ -143,6 +163,14 @@ export function InvestmentsSection(props: {
       {investments && investments.length > 0 && (
         <ul className="list">{investments.map(row)}</ul>
       )}
+      <ArchivedList
+        title={ui.remove.archivedInvestments}
+        fallback="📈"
+        items={archived}
+        warning={ui.remove.investment}
+        onRestore={(id) => void run(() => restoreInvestment(db, id))}
+        onDelete={(id) => run(() => deleteInvestment(db, id))}
+      />
       {depositing && (
         <DepositDialog
           key={depositing.id}
@@ -241,14 +269,12 @@ function InvestmentDialog(props: {
             className="field"
           />
         </label>
-        <label className="block">
-          <span className="label">{t.icon}</span>
-          <input
-            value={values.icon}
-            onChange={(e) => set({ icon: e.target.value })}
-            className="field w-24"
-          />
-        </label>
+        <IconPicker
+          icons={INVESTMENT_ICONS}
+          fallback="📈"
+          value={values.icon}
+          onChange={(icon) => set({ icon })}
+        />
         <label className="block">
           <span className="label">{t.value}</span>
           <input

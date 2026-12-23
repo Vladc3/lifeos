@@ -1,4 +1,5 @@
 mod backup;
+mod calendar;
 mod migrations;
 mod pin;
 mod update;
@@ -135,6 +136,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(NewExpenseRequested::default())
         .manage(update::Pending::default())
+        .manage(calendar::Lock::default())
         .invoke_handler(tauri::generate_handler![
             take_new_expense,
             set_tray_labels,
@@ -142,6 +144,12 @@ pub fn run() {
             verify_pin,
             restore_backup,
             restore_failed,
+            calendar::list_calendars,
+            calendar::add_calendar,
+            calendar::enable_calendar,
+            calendar::delete_calendar,
+            calendar::refresh_calendars,
+            calendar::read_calendars,
             update::update_supported,
             update::check_update,
             update::install_update

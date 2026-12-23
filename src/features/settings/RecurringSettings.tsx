@@ -20,10 +20,12 @@ import { categoryOptions } from "../../lib/transactionForm";
 import { CategoryLabel } from "../CategoryIcon";
 import { AccountSelect } from "../finance/AccountSelect";
 import { dialogClass, useModalDialog } from "../useModalDialog";
+import { deleteRecurring } from "../../db/remove";
+import { DeleteButton } from "../DeleteButton";
 
 const t = ui.recurring;
 
-/** FIN-05: add, edit and archive recurring payments. */
+/** FIN-05: add, edit, archive and delete recurring payments. */
 export function RecurringSettings({ db, today }: { db: Db; today: string }) {
   const [payments, setPayments] = useState<Recurring[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -77,24 +79,35 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
           <span className="order-2 min-w-20 text-right">
             {formatMoney(payment.amount)}
           </span>
-          {!payment.archived_at && (
-            <span className="quiet flex gap-1">
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => setEditing(payment)}
-              >
-                {t.edit}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => void archive(payment.id)}
-              >
-                {t.archive}
-              </button>
-            </span>
-          )}
+          <span className="quiet flex gap-1">
+            {!payment.archived_at && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setEditing(payment)}
+                >
+                  {t.edit}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => void archive(payment.id)}
+                >
+                  {t.archive}
+                </button>
+              </>
+            )}
+            <DeleteButton
+              name={payment.name}
+              warning={ui.remove.recurring}
+              onDelete={async () => {
+                if ((await deleteRecurring(db, payment.id)) === "in_use")
+                  return ui.remove.paymentUsed;
+                reload();
+              }}
+            />
+          </span>
         </div>
       </li>
     );

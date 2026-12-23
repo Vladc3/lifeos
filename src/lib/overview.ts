@@ -67,7 +67,6 @@ export function categoryShares<T extends CategoryLabel>(
 interface OverviewGoal {
   type: GoalType;
   name: string;
-  icon: string;
   target_amount: number | null;
   saved: number;
   deposited: number;
@@ -84,7 +83,7 @@ export function financeOverview(
       const saved = g.saved + g.deposited;
       const target = g.target_amount ?? 0;
       return {
-        name: `${g.icon} ${g.name}`,
+        name: g.name,
         saved,
         target,
         percent: Math.min(100, Math.floor((saved / target) * 100)),

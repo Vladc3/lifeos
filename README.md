@@ -1,6 +1,6 @@
 # Life OS
 
-A local-first desktop app for habits and personal finance, built with Tauri 2, React, TypeScript and SQLite. One user, offline, Windows and Linux (including Hyprland). No server, no accounts, no telemetry. Your data stays on your disk. The only thing it asks the internet for is a new version, once a day, and you can turn that off.
+A local-first desktop app for habits and personal finance, built with Tauri 2, React, TypeScript and SQLite. One user, offline, Windows and Linux (including Hyprland). No server, no accounts, no telemetry. Your data stays on your disk. It goes online for two things only: a new version, once a day, which you can turn off, and the calendar you connect yourself, if you do.
 
 Built in public as a learning project: getting better at building software with AI, one tested phase at a time.
 
@@ -16,7 +16,7 @@ It also answers one question every morning: how much can I spend today?
 
 ## Status
 
-1.3.0, everything from the original spec plus accounts, updates from the app, four languages and a diary:
+1.4.0, everything from the original spec plus accounts, updates from the app, four languages, a diary and events from your calendar:
 
 - **Today**: three main tasks, one-click habit logging, how much you can spend today, your top goal. A first-run wizard sets it up.
 - **Habits**: monthly matrix, streaks with "never miss twice", at most three habits being built at once, monthly consistency, trend, top habits and identity votes. A "no-spend day" habit fills itself in from your expenses.
@@ -24,6 +24,7 @@ It also answers one question every morning: how much can I spend today?
 - **Goals**: saving, limit and no-spend goals with priorities, investment accounts.
 - **Review**: a short weekly review next to the week's habits and spending, offered every Sunday.
 - **Diary**: a few words, mood and energy for each day, next to that day's tasks, habits and spending. Search finds words without accents.
+- **Calendar**: today's events from the Google, iCloud or other calendar you already use, read only, through its iCal address.
 - **System**: morning and evening check-ins, start on login, backup and restore, optional PIN lock.
 
 The UI speaks English, Czech, Slovak and Polish, with amounts in euros, Czech crowns or Polish złoty. The first run follows your system language; you can change both in **Settings → System**. Changing the currency does not convert amounts.

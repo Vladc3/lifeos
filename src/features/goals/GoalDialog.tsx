@@ -7,6 +7,8 @@ import { validateGoalForm, type GoalFormValues } from "../../lib/goalForm";
 import { formatAmountInput } from "../../lib/money";
 import { categoryOptions } from "../../lib/transactionForm";
 import { dialogClass, useModalDialog } from "../useModalDialog";
+import { IconPicker } from "../CategoryIcon";
+import { GOAL_ICONS } from "../../lib/categoryIcons";
 
 const t = ui.goals;
 
@@ -86,14 +88,12 @@ export function GoalDialog(props: {
             className="field"
           />
         </label>
-        <label className="block">
-          <span className="label">{t.icon}</span>
-          <input
-            value={values.icon}
-            onChange={(e) => set({ icon: e.target.value })}
-            className="field w-24"
-          />
-        </label>
+        <IconPicker
+          icons={GOAL_ICONS}
+          fallback="🎯"
+          value={values.icon}
+          onChange={(icon) => set({ icon })}
+        />
         {!goal && (
           <fieldset className="flex flex-wrap gap-6">
             <legend className="label mb-1">{t.type}</legend>

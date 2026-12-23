@@ -1,5 +1,5 @@
-//! SYS-04: the only code in the app that uses the network. It asks GitHub for a
-//! newer version and, after a click, installs it. The updater checks the signature.
+//! SYS-04: with calendar.rs the only code in the app that uses the network. It
+//! asks GitHub for a newer version and, after a click, installs it. The updater checks the signature.
 
 use serde::Serialize;
 use std::{ffi::OsStr, sync::Mutex, time::Duration};

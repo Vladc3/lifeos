@@ -236,7 +236,6 @@ export const pl = (currency: string): Texts => ({
     empty:
       "Nie masz jeszcze żadnego celu. Dodaj na przykład wakacje, na które chcesz odłożyć.",
     name: "Nazwa",
-    icon: "Ikona",
     amount: `Kwota docelowa (${currency})`,
     deadline: "Termin",
     edit: "Edytuj",
@@ -276,7 +275,7 @@ export const pl = (currency: string): Texts => ({
     progress: (percent: number) => `Osiągnięto ${percent}%`,
     errors: {
       name: "Podaj nazwę, najwyżej 40 znaków.",
-      icon: "Podaj ikonę, na przykład emoji.",
+      icon: "Wybierz ikonę.",
       amount: "Podaj kwotę większą niż 0, najwyżej 2 miejsca po przecinku.",
       deadline: "Podaj termin w przyszłości.",
       date: "Podaj dzisiejszą lub wcześniejszą datę.",
@@ -291,7 +290,6 @@ export const pl = (currency: string): Texts => ({
     editInvestment: "Edytuj inwestycję",
     empty: "Nie masz jeszcze żadnej inwestycji.",
     name: "Nazwa",
-    icon: "Ikona",
     value: `Aktualna wartość (${currency})`,
     valueHint:
       "Zapisanie zmienionej wartości nadpisze ją, dotychczasowe wpłaty już w niej są.",
@@ -303,7 +301,7 @@ export const pl = (currency: string): Texts => ({
     done: "Wpłata za ten miesiąc jest gotowa",
     errors: {
       name: "Podaj nazwę, najwyżej 40 znaków.",
-      icon: "Podaj ikonę, na przykład emoji.",
+      icon: "Wybierz ikonę.",
       value: "Podaj kwotę 0 lub większą, najwyżej 2 miejsca po przecinku.",
       monthlyDeposit:
         "Podaj kwotę 0 lub większą, najwyżej 2 miejsca po przecinku.",
@@ -318,7 +316,6 @@ export const pl = (currency: string): Texts => ({
     template: "Szablon",
     noTemplate: "Własny nawyk",
     name: "Nazwa",
-    icon: "Ikona (emoji)",
     identity: "Tożsamość (kim chcesz być)",
     type: "Typ",
     types: { check: "Tak/nie", count: "Liczba", duration: "Czas (minuty)" },
@@ -337,7 +334,7 @@ export const pl = (currency: string): Texts => ({
     anchor: "Kotwica (po czym to zrobię)",
     errors: {
       name: "Nazwa musi mieć 1–40 znaków.",
-      icon: "Podaj ikonę, na przykład emoji.",
+      icon: "Wybierz ikonę.",
       target: "Cel musi być liczbą całkowitą większą niż 0.",
       min: "Minimum musi być liczbą całkowitą większą niż 0 i mniejszą niż cel.",
       days: "Wybierz co najmniej jeden dzień.",
@@ -358,7 +355,7 @@ export const pl = (currency: string): Texts => ({
     frequencyWarning:
       "Zmiana częstotliwości przelicza też minione dni (serię i regularność). Zapisać?",
     frequencyConfirm: "Zapisz mimo to",
-    establishedNotice: (name: string) => `${name}: nawyk się utrwalił 🎉`,
+    establishedNotice: (name: string) => `${name}: nawyk się utrwalił`,
     pastRest: "Dzień wolny można ustawić tylko na dziś lub później.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? weeksOf : days)}`,
@@ -380,7 +377,7 @@ export const pl = (currency: string): Texts => ({
     valueHint: "0 usuwa wpis. Prawy przycisk myszy lub Shift+Enter na polu.",
     valueError: "Podaj liczbę całkowitą, 0 lub większą.",
     autoName: "Dzień bez wydatków",
-    autoTemplate: "💸 Dzień bez wydatków (automatyczny)",
+    autoTemplate: "Dzień bez wydatków (automatyczny)",
     autoHint:
       "Liczy się sam z wydatków: dzień bez ręcznie dodanego wydatku jest zaliczony. Płatności cykliczne się nie liczą. Nie wchodzi do limitu 3 nawyków.",
     autoExists:
@@ -438,6 +435,7 @@ export const pl = (currency: string): Texts => ({
     step: (step: number, of: number) => `Krok ${step} z ${of}`,
     titles: {
       language: "Witaj",
+      overview: "Co gdzie jest",
       budget: "Budżet",
       habits: "Nawyki",
       goal: "Pierwszy cel",
@@ -446,6 +444,8 @@ export const pl = (currency: string): Texts => ({
     intros: {
       language:
         "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → System.",
+      overview:
+        "Siedem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
       budget:
         "Ile możesz wydać w miesiącu? Z tego liczony jest dzienny limit. Limity kategorii są opcjonalne, 0 = bez limitu. Ten krok można pominąć.",
       habits:
@@ -593,6 +593,102 @@ export const pl = (currency: string): Texts => ({
     spending: "Wydatki",
     noSpending: "Tego dnia nie ma wydatków.",
   },
+  calendar: {
+    heading: "Kalendarz",
+    today: "Dziś w kalendarzu",
+    nothing: "Nic zaplanowanego.",
+    allDay: "Cały dzień",
+    until: (time: string) => `do ${time}`,
+    untitled: "Bez nazwy",
+    stale: (time: string) => `nieaktualizowany od ${time}`,
+    updated: (time: string) => `zaktualizowano ${time}`,
+    broken: "Nie można odczytać jednego z kalendarzy.",
+    name: "Nazwa",
+    url: "Adres iCal",
+    add: "Dodaj kalendarz",
+    working: "Pracuję…",
+    refresh: "Odśwież teraz",
+    remove: "Usuń",
+    confirmRemove: "Na pewno usuń",
+    cancel: "Anuluj",
+    nameMissing: "Nazwij kalendarz.",
+    hint: "Tylko do odczytu: Life OS pokazuje kalendarz, którego już używasz, i nigdy go nie zmienia. Adres zostaje tylko na tym komputerze, poza bazą i kopiami.",
+    warning:
+      "Kto ma adres, może czytać kalendarz, więc nikomu go nie dawaj. Google może zamienić go na nowy (Resetuj).",
+    where: "Gdzie znajdę adres",
+    guide: [
+      "Kalendarz Google na komputerze: Ustawienia → po lewej wybierz swój kalendarz → Integracja kalendarza → skopiuj „Tajny adres w formacie iCal”. Jeśli konto służbowe lub szkolne go nie pokazuje, wyłączył go administrator.",
+      "Apple (iCloud): w aplikacji Kalendarz stuknij (i) przy kalendarzu → włącz Kalendarz publiczny → Udostępnij łącze → skopiuj. Apple nie ma tajnego adresu, więc kalendarz przeczyta każdy, kto ma to łącze.",
+    ],
+    errors: {
+      url: "Adres musi zaczynać się od https:// lub webcal://.",
+      network: "Nie udało się pobrać kalendarza. Sprawdź adres i połączenie.",
+      too_big: "Kalendarz ma ponad 5 MB.",
+      not_calendar:
+        "Pod tym adresem nie ma kalendarza. Czy to tajny adres iCal?",
+      storage: "Nie udało się zapisać kalendarza na komputerze.",
+    },
+  },
+  remove: {
+    title: (name: string) => `Usunąć „${name}”?`,
+    button: "Usuń",
+    confirm: "Usuń na zawsze",
+    cancel: "Anuluj",
+    restore: "Przywróć",
+    archivedGoals: "Zarchiwizowane cele",
+    archivedInvestments: "Zarchiwizowane inwestycje",
+    habit:
+      "Znikną też wszystkie jego zapisane dni. Jeśli chcesz tylko przestać i zachować historię, lepiej go zarchiwizuj.",
+    goal: "Znikną też wszystkie jego wpłaty. Jeśli chcesz go tylko ukryć, lepiej go zarchiwizuj.",
+    investment:
+      "Znikną też wszystkie jej wpłaty, a pieniądze przelane na nią z konta wrócą do jego salda. Jeśli chcesz zachować historię, lepiej ją zarchiwizuj.",
+    recurring: "Kolejne płatności nie będą już dodawane.",
+    account: "Konto zniknie z aplikacji.",
+    entry: "Tekst, nastrój i energia z tego dnia znikną.",
+    entryTitle: "Usunąć wpis z tego dnia?",
+    paymentUsed:
+      "Należą do niej wcześniejsze płatności w Finansach, więc można ją tylko zarchiwizować. Jeśli ma zniknąć całkiem, najpierw usuń je.",
+    accountUsed:
+      "Z konta korzystają transakcje, przelewy, wpłaty lub płatności, więc można je tylko zarchiwizować.",
+    accountLast: "To jedyne aktywne konto, więc musi zostać.",
+    goalCategory:
+      "Jego kategoria jest w archiwum. Najpierw przywróć ją w Ustawieniach.",
+  },
+  intro: {
+    gotIt: "Rozumiem",
+    again: "Pokaż wprowadzenia ponownie",
+    againDone: "Każdy ekran przedstawi się jeszcze raz.",
+    modules: {
+      today: {
+        what: "Twój dzień na jednym ekranie: ile możesz jeszcze wydać, dzisiejsze nawyki, trzy główne zadania i główny cel.",
+        how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem, wydatek zapiszesz przez Ctrl+N.",
+      },
+      habits: {
+        what: "Wszystkie nawyki i wszystkie dni miesiąca w jednej tabeli.",
+        how: "Kliknij dzień, aby go oznaczyć: zrobione, minimum, puste. Naraz budujesz najwyżej trzy nawyki, więcej rzadko się utrzymuje. Gdy jeden się utrwali, możesz dodać kolejny.",
+      },
+      finance: {
+        what: "Twoje konta, wydatki, przychody i przelewy.",
+        how: "Wszystko zapisujesz ręcznie, aplikacja nie łączy się z bankiem. Najpierw uzupełnij, ile jest dziś na każdym koncie. Przelew między własnymi kontami to nie wydatek.",
+      },
+      goals: {
+        what: "Na co oszczędzasz i co chcesz ograniczyć.",
+        how: "Cele idą według priorytetu, a to, co odkładasz, najpierw odejmuje się od limitu dziennego. Inwestycje są pod nimi.",
+      },
+      review: {
+        what: "Krótkie spojrzenie na miniony tydzień.",
+        how: "Raz w tygodniu, najlepiej w niedzielę: co się udało, co nie i jedna zmiana na następny tydzień. Liczby uzupełnią się same.",
+      },
+      journal: {
+        what: "Kilka słów, nastrój i energia na każdy dzień.",
+        how: "Obok widać nawyki, zadania i wydatki z tego dnia. Wszystko zapisuje się samo i zostaje na tym komputerze, ale nie jest zaszyfrowane.",
+      },
+      settings: {
+        what: "Budżet, konta, kategorie, płatności cykliczne, kalendarz i kopie zapasowe.",
+        how: "Najpierw ustaw miesięczny budżet, z niego liczy się limit dzienny. Od czasu do czasu zrób kopię, danych nie ma nigdzie indziej.",
+      },
+    },
+  },
   icons: {
     "🛒": "Zakupy",
     "🍽️": "Sztućce",
@@ -623,6 +719,24 @@ export const pl = (currency: string): Texts => ({
     "🏦": "Bank",
     "🔀": "Przelew",
     "📈": "Inwestycja",
+    "✅": "Ptaszek",
+    "😴": "Księżyc",
+    "💧": "Woda",
+    "💸": "Portfel",
+    "🌿": "Roślina",
+    "✍️": "Pisanie",
+    "🧠": "Umysł",
+    "🏃": "Kroki",
+    "🚲": "Rower",
+    "🎵": "Muzyka",
+    "💻": "Laptop",
+    "🗣️": "Języki",
+    "❤️": "Serce",
+    "☀️": "Słońce",
+    "🔥": "Ogień",
+    "🎯": "Tarcza",
+    "🏖️": "Plaża",
+    "🏆": "Puchar",
   },
   loadError: "Nie udało się wczytać danych.",
   saveError: "Nie udało się zapisać.",

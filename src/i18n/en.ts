@@ -232,7 +232,6 @@ export const en = (currency: string) => ({
     editGoal: "Edit goal",
     empty: "No goals yet. Add one, like a holiday you want to save for.",
     name: "Name",
-    icon: "Icon",
     amount: `Target amount (${currency})`,
     deadline: "Deadline",
     edit: "Edit",
@@ -272,7 +271,7 @@ export const en = (currency: string) => ({
     progress: (percent: number) => `${percent}% reached`,
     errors: {
       name: "Enter a name, 40 characters at most.",
-      icon: "Enter an icon, for example an emoji.",
+      icon: "Pick an icon.",
       amount: "Enter an amount above 0 with at most 2 decimal places.",
       deadline: "Enter a deadline in the future.",
       date: "Enter today's date or an earlier one.",
@@ -287,7 +286,6 @@ export const en = (currency: string) => ({
     editInvestment: "Edit investment",
     empty: "No investments yet.",
     name: "Name",
-    icon: "Icon",
     value: `Current value (${currency})`,
     valueHint:
       "Saving a changed value overwrites it. Deposits so far are already included.",
@@ -298,7 +296,7 @@ export const en = (currency: string) => ({
     done: "This month's deposit is done",
     errors: {
       name: "Enter a name, 40 characters at most.",
-      icon: "Enter an icon, for example an emoji.",
+      icon: "Pick an icon.",
       value: "Enter an amount of 0 or more with at most 2 decimal places.",
       monthlyDeposit:
         "Enter an amount of 0 or more with at most 2 decimal places.",
@@ -313,7 +311,6 @@ export const en = (currency: string) => ({
     template: "Template",
     noTemplate: "My own habit",
     name: "Name",
-    icon: "Icon (emoji)",
     identity: "Identity (who you want to be)",
     type: "Type",
     types: { check: "Yes/no", count: "Count", duration: "Time (minutes)" },
@@ -332,7 +329,7 @@ export const en = (currency: string) => ({
     anchor: "Anchor (what I do it after)",
     errors: {
       name: "The name must have 1–40 characters.",
-      icon: "Enter an icon, for example an emoji.",
+      icon: "Pick an icon.",
       target: "The target must be a whole number above 0.",
       min: "The minimum must be a whole number above 0 and below the target.",
       days: "Pick at least one day.",
@@ -353,7 +350,7 @@ export const en = (currency: string) => ({
     frequencyWarning:
       "Changing the frequency also recalculates past days (streak and consistency). Save?",
     frequencyConfirm: "Save anyway",
-    establishedNotice: (name: string) => `${name}: this habit has stuck 🎉`,
+    establishedNotice: (name: string) => `${name}: this habit has stuck`,
     pastRest: "A rest day can only be set for today or later.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? "week" : "day")}`,
@@ -375,7 +372,7 @@ export const en = (currency: string) => ({
     valueHint: "0 deletes the entry. Right-click or Shift+Enter on a cell.",
     valueError: "Enter a whole number, 0 or more.",
     autoName: "No-spend day",
-    autoTemplate: "💸 No-spend day (automatic)",
+    autoTemplate: "No-spend day (automatic)",
     autoHint:
       "Counted from your expenses: a day without a manual expense is done. Recurring payments don't count. It is not part of the limit of 3 habits.",
     autoExists:
@@ -433,6 +430,7 @@ export const en = (currency: string) => ({
     step: (step: number, of: number) => `Step ${step} of ${of}`,
     titles: {
       language: "Welcome",
+      overview: "What is where",
       budget: "Budget",
       habits: "Habits",
       goal: "First goal",
@@ -441,6 +439,8 @@ export const en = (currency: string) => ({
     intros: {
       language:
         "Pick your language and currency. You can change both later in Settings → System.",
+      overview:
+        "Seven screens. Each one introduces itself again when you first open it.",
       budget:
         "How much can you spend in a month? Your daily limit comes from it. Category limits are optional, 0 = no limit. You can skip this step.",
       habits:
@@ -586,6 +586,103 @@ export const en = (currency: string) => ({
     spending: "Spending",
     noSpending: "No expenses that day.",
   },
+  calendar: {
+    heading: "Calendar",
+    today: "Today in your calendar",
+    nothing: "Nothing planned.",
+    allDay: "All day",
+    until: (time: string) => `until ${time}`,
+    untitled: "Untitled",
+    stale: (time: string) => `not updated since ${time}`,
+    updated: (time: string) => `updated ${time}`,
+    broken: "A calendar could not be read.",
+    name: "Name",
+    url: "iCal address",
+    add: "Add calendar",
+    working: "Working…",
+    refresh: "Refresh now",
+    remove: "Remove",
+    confirmRemove: "Really remove",
+    cancel: "Cancel",
+    nameMissing: "Give the calendar a name.",
+    hint: "Read only: Life OS shows the calendar you already use and never changes it. The address is kept only on this computer, outside the database and backups.",
+    warning:
+      "Anyone who has the address can read the calendar, so share it with nobody. Google can replace it with a new one (Reset).",
+    where: "Where to find the address",
+    guide: [
+      "Google Calendar on a computer: Settings → pick your calendar on the left → Integrate calendar → copy “Secret address in iCal format”. If a work or school account does not show it, the admin turned it off.",
+      "Apple (iCloud): in the Calendar app tap the info button (i) next to the calendar → turn on Public Calendar → Share Link → copy. Apple has no secret address, so anyone with this link can read the calendar.",
+    ],
+    errors: {
+      url: "The address must start with https:// or webcal://.",
+      network:
+        "The calendar could not be downloaded. Check the address and your connection.",
+      too_big: "The calendar is larger than 5 MB.",
+      not_calendar:
+        "There is no calendar at this address. Is it the secret iCal address?",
+      storage: "The calendar could not be stored on this computer.",
+    },
+  },
+  remove: {
+    title: (name: string) => `Delete “${name}”?`,
+    button: "Delete",
+    confirm: "Delete for good",
+    cancel: "Cancel",
+    restore: "Restore",
+    archivedGoals: "Archived goals",
+    archivedInvestments: "Archived investments",
+    habit:
+      "All its logged days go with it. To stop but keep the history, archive it instead.",
+    goal: "All its deposits go with it. To hide it but keep them, archive it instead.",
+    investment:
+      "All its deposits go with it, and money you moved there from an account returns to that account’s balance. To keep the history, archive it instead.",
+    recurring: "No more payments will be added.",
+    account: "The account disappears from the app.",
+    entry: "The text, mood and energy of this day will be gone.",
+    entryTitle: "Delete this day’s entry?",
+    paymentUsed:
+      "Past payments in Finance belong to it, so it can only be archived. Delete those first if you want it gone.",
+    accountUsed:
+      "Transactions, transfers, deposits or payments use this account, so it can only be archived.",
+    accountLast: "This is your only active account, so it has to stay.",
+    goalCategory:
+      "Its category is archived. Restore the category in Settings first.",
+  },
+  intro: {
+    gotIt: "Got it",
+    again: "Show the introductions again",
+    againDone: "Every screen will introduce itself once more.",
+    modules: {
+      today: {
+        what: "Your day on one screen: what you can still spend, today’s habits, three main tasks and your main goal.",
+        how: "Start here every morning. Tick a habit with one click, log an expense with Ctrl+N.",
+      },
+      habits: {
+        what: "Every habit and every day of the month in one table.",
+        how: "Click a day to mark it: done, minimum, empty. Three habits at once at most, because more rarely stick. When one is established, you can add another.",
+      },
+      finance: {
+        what: "Your accounts, expenses, income and transfers.",
+        how: "You log everything yourself, there is no bank connection. First fill in what each account holds today. Moving your own money between accounts is not spending.",
+      },
+      goals: {
+        what: "What you are saving for and what you want to limit.",
+        how: "Goals go by priority: what you put aside is taken off your daily limit first. Investments are below.",
+      },
+      review: {
+        what: "A short look back at the week.",
+        how: "Once a week, best on Sunday: what worked, what did not and one change for next week. The numbers fill themselves in.",
+      },
+      journal: {
+        what: "A few words, mood and energy for each day.",
+        how: "Next to them you see that day’s habits, tasks and spending. Everything saves itself and stays on this computer, but it is not encrypted.",
+      },
+      settings: {
+        what: "Budget, accounts, categories, recurring payments, calendar and backups.",
+        how: "Set the monthly budget first, the daily limit comes from it. Make a backup now and then, your data has no other copy.",
+      },
+    },
+  },
   icons: {
     "🛒": "Shopping",
     "🍽️": "Cutlery",
@@ -616,6 +713,24 @@ export const en = (currency: string) => ({
     "🏦": "Bank",
     "🔀": "Transfer",
     "📈": "Investment",
+    "✅": "Tick",
+    "😴": "Moon",
+    "💧": "Water",
+    "💸": "Wallet",
+    "🌿": "Plant",
+    "✍️": "Writing",
+    "🧠": "Mind",
+    "🏃": "Steps",
+    "🚲": "Bike",
+    "🎵": "Music",
+    "💻": "Laptop",
+    "🗣️": "Languages",
+    "❤️": "Heart",
+    "☀️": "Sun",
+    "🔥": "Fire",
+    "🎯": "Target",
+    "🏖️": "Beach",
+    "🏆": "Trophy",
   } as Record<string, string>,
   loadError: "The data could not be loaded.",
   saveError: "Saving failed.",

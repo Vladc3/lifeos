@@ -7,6 +7,7 @@ import {
 import { useEffect } from "react";
 import { loadDailyLimit } from "../../db/dailyLimit";
 import { listHabits, listLogs, listPauses } from "../../db/habits";
+import { listReviews } from "../../db/reviews";
 import { claimCheckin, getSetting } from "../../db/settings";
 import { spentOn } from "../../db/transactions";
 import type { Db } from "../../db/types";
@@ -17,15 +18,17 @@ import {
 } from "../../lib/checkin";
 import { todayLocal } from "../../lib/dates";
 import { isLoggable } from "../../lib/habits";
+import { reviewDue } from "../../lib/stats";
 
 /** CALC-12 input from the DB: today's loggable habits, limit and spending. */
 async function checkinInput(db: Db, kind: CheckinKind, today: string) {
-  const [habits, logs, pauses, limit, spentToday] = await Promise.all([
+  const [habits, logs, pauses, limit, spentToday, reviews] = await Promise.all([
     listHabits(db),
     listLogs(db, today),
     listPauses(db),
     loadDailyLimit(db, today),
     spentOn(db, today),
+    listReviews(db),
   ]);
   return {
     kind,
@@ -47,6 +50,10 @@ async function checkinInput(db: Db, kind: CheckinKind, today: string) {
       })),
     limit: limit?.shown ?? null,
     spentToday,
+    reviewDue: reviewDue(
+      today,
+      reviews.map((r) => r.week_start),
+    ),
   };
 }
 

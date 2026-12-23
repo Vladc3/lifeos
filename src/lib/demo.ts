@@ -393,3 +393,34 @@ export function demoTasks(
     { date: today, title: "Projít rozpočet", done: false, position: 1 },
   ];
 }
+
+/** PUB-04 reviews (REV-03): the last three weeks, this one stays to be written. */
+export function demoReviews(today: string) {
+  const texts = [
+    [
+      "Učení každý den, dva tréninky.",
+      "Pozdě do postele.",
+      "Telefon v 22:00 pryč.",
+    ],
+    [
+      "Čtení skoro denně.",
+      "Moc jídla venku.",
+      "Uvařit si v neděli na dva dny.",
+    ],
+    [
+      "Založený rozpočet a první návyky.",
+      "Vynechaný trénink.",
+      "Trénovat hned po škole.",
+    ],
+  ];
+  const monday = shift(
+    today,
+    -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7),
+  );
+  return texts.map(([went_well, went_badly, change_next], i) => ({
+    week_start: shift(monday, -7 * (i + 1)),
+    went_well,
+    went_badly,
+    change_next,
+  }));
+}

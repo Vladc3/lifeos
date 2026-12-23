@@ -77,6 +77,7 @@ describe("checkinContent (CALC-12)", () => {
       ],
       limit: 26539,
       spentToday: 0,
+      reviewDue: false,
     });
     expect(title).toBe("Dobré ráno");
     expect(body).toContain("2 návyky");
@@ -90,6 +91,7 @@ describe("checkinContent (CALC-12)", () => {
       habits: [],
       limit: null,
       spentToday: 0,
+      reviewDue: false,
     });
     expect(body).toContain("žádný návyk");
     expect(body).not.toContain("Kč");
@@ -106,6 +108,7 @@ describe("checkinContent (CALC-12)", () => {
       ],
       limit: null,
       spentToday: 75900,
+      reviewDue: false,
     });
     expect(body).toContain("Čtení, Pitný režim");
     expect(body).not.toContain("Den bez utrácení");
@@ -119,9 +122,23 @@ describe("checkinContent (CALC-12)", () => {
       habits: [habit("Čtení", true)],
       limit: null,
       spentToday: 0,
+      reviewDue: false,
     });
     expect(body).not.toContain("Čtení");
     expect(body).toContain("Všechny návyky");
     expect(body).toContain(formatMoney(0));
+  });
+
+  it("REV-01: Sunday evening without a review asks for it, morning does not", () => {
+    const input = { habits: [], limit: null, spentToday: 0, reviewDue: true };
+    expect(checkinContent({ ...input, kind: "evening" }).body).toContain(
+      "týdenní review",
+    );
+    expect(checkinContent({ ...input, kind: "morning" }).body).not.toContain(
+      "review",
+    );
+    expect(
+      checkinContent({ ...input, kind: "evening", reviewDue: false }).body,
+    ).not.toContain("review");
   });
 });

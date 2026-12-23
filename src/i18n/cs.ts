@@ -12,7 +12,6 @@ export const cs = {
     review: "Review",
     settings: "Nastavení",
   } satisfies Record<ModuleId, string>,
-  placeholder: "Tenhle modul přijde v některé z dalších fází.",
   dbError: "Databázi se nepodařilo otevřít.",
   settings: {
     tabs: {
@@ -364,6 +363,35 @@ export const cs = {
     habitLimit:
       "Máš 3 budované návyky, víc najednou nejde (CALC-06). Další přidáš, až se některý zaběhne.",
     addGoal: "Přidat cíl",
+  },
+  stats: {
+    heading: "Konzistence měsíce",
+    trend: "Trend po dnech",
+    trendHint: "Návyky „X× týdně“ v trendu nejsou, nemají pevné dny.",
+    top: "Nejlepší návyky",
+    votes: "Hlasy pro identitu",
+    vote: (count: number) =>
+      `${count} ${plural(count, ["hlas", "hlasy", "hlasů"])}`,
+    none: "–",
+    empty: "V tomhle měsíci zatím není co počítat.",
+  },
+  review: {
+    previousWeek: "Předchozí týden",
+    nextWeek: "Další týden",
+    thisWeek: "Tento týden",
+    went_well: "Co šlo",
+    went_badly: "Co nešlo",
+    change_next: "Co příští týden změním",
+    autosave: "Ukládá se samo.",
+    habits: "Návyky v týdnu",
+    noHabits: "V tomhle týdnu nebyl žádný návyk na plánu.",
+    spending: "Výdaje týdne",
+    noSpending: "V tomhle týdnu nejsou žádné výdaje.",
+    history: "Historie",
+    noHistory: "Zatím nemáš žádné review.",
+    dueTitle: "Je neděle: ohlédni se za týdnem",
+    dueText: "Tři krátké odpovědi: co šlo, co nešlo a co změníš.",
+    open: "Napsat review",
   },
   loadError: "Data se nepodařilo načíst.",
   saveError: "Uložení se nepovedlo.",

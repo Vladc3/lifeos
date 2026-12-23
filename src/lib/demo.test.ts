@@ -4,6 +4,7 @@ import {
   demoGoals,
   demoHabits,
   demoInvestments,
+  demoReviews,
   demoTasks,
   demoRecurring,
   demoTransactions,
@@ -295,5 +296,12 @@ describe("demoTasks (PUB-04, DNE-01, plan F5 K2)", () => {
       expect(new Set(positions).size).toBe(positions.length);
       expect(positions.every((p) => p >= 1 && p <= 3)).toBe(true);
     }
+  });
+});
+
+describe("demoReviews (PUB-04, REV-03)", () => {
+  it("are past Mondays, this week stays free", () => {
+    const weeks = demoReviews("2026-12-23").map((r) => r.week_start);
+    expect(weeks).toEqual(["2026-12-14", "2026-12-07", "2026-11-30"]);
   });
 });

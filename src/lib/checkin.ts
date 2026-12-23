@@ -47,6 +47,7 @@ export interface CheckinInput {
   habits: { name: string; logged: boolean; auto: boolean }[];
   limit: number | null; // CALC-07 shown value in haléře, null = no budget
   spentToday: number; // haléře
+  reviewDue: boolean; // REV-01, see stats.ts
 }
 
 function habitsWord(count: number) {
@@ -54,7 +55,7 @@ function habitsWord(count: number) {
   return rule === "one" ? "návyk" : rule === "few" ? "návyky" : "návyků";
 }
 
-/** CALC-12. The review prompt joins in phase 6 (REV-01, plan E3). */
+/** CALC-12. The evening one also asks for the weekly review (REV-01). */
 export function checkinContent(input: CheckinInput): {
   title: string;
   body: string;
@@ -72,7 +73,9 @@ export function checkinContent(input: CheckinInput): {
     return { title: "Dobré ráno", body: parts.join(" ") };
   }
   const missing = habits.filter((h) => !h.logged).map((h) => h.name);
-  const spent = `Dnes utraceno ${formatMoney(input.spentToday)}.`;
+  const spent =
+    `Dnes utraceno ${formatMoney(input.spentToday)}.` +
+    (input.reviewDue ? " Je neděle, vyplň týdenní review." : "");
   return {
     title: "Večerní check-in",
     body:

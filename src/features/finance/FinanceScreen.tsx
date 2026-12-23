@@ -6,7 +6,7 @@ import {
   deleteTransaction,
   listTransactions,
   monthExpenses,
-  type MonthExpenses,
+  type ExpenseTotals,
   type Transaction,
 } from "../../db/transactions";
 import type { Db } from "../../db/types";
@@ -31,7 +31,7 @@ interface Data {
   categories: Category[];
   transactions: Transaction[];
   monthRows: Transaction[]; // FIN-09 ignores the category filter
-  expenses: MonthExpenses;
+  expenses: ExpenseTotals;
   budget: number; // settings.monthly_budget in haléře, 0 = not set
 }
 

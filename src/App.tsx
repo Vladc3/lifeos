@@ -13,6 +13,7 @@ import {
 import { GoalsScreen } from "./features/goals/GoalsScreen";
 import { HabitDialog } from "./features/habits/HabitDialog";
 import { HabitsScreen } from "./features/habits/HabitsScreen";
+import { ReviewScreen } from "./features/review/ReviewScreen";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
 import { Onboarding } from "./features/onboarding/Onboarding";
 import { TodayScreen } from "./features/today/TodayScreen";
@@ -165,6 +166,7 @@ export default function App() {
               onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
               onOpenSettings={() => setActive("settings")}
               onOpenGoals={() => setActive("goals")}
+              onOpenReview={() => setActive("review")}
             />
           )
         ) : active === "finance" ? (
@@ -190,10 +192,10 @@ export default function App() {
           )
         ) : active === "goals" ? (
           db && <GoalsScreen db={db} today={today} dataVersion={dataVersion} />
-        ) : active === "settings" ? (
-          <SettingsScreen db={db} today={today} />
+        ) : active === "review" ? (
+          db && <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
         ) : (
-          <p className="text-text-muted">{cs.placeholder}</p>
+          <SettingsScreen db={db} today={today} />
         )}
       </main>
       {habitDialog && db && (

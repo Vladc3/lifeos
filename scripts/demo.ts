@@ -10,6 +10,7 @@ import {
   demoHabits,
   demoInvestments,
   demoRecurring,
+  demoReviews,
   demoTasks,
   demoTransactions,
   devDbPath,
@@ -162,6 +163,12 @@ try {
   );
   for (const t of demoTasks(today))
     addTask.run(t.date, t.title, t.done ? 1 : 0, t.position);
+  db.exec("DELETE FROM weekly_reviews");
+  const addReview = db.prepare(
+    "INSERT INTO weekly_reviews (week_start, went_well, went_badly, change_next) VALUES (?, ?, ?, ?)",
+  );
+  for (const r of demoReviews(today))
+    addReview.run(r.week_start, r.went_well, r.went_badly, r.change_next);
   // ONB-01: demo data is a used DB, the wizard would only be in the way.
   db.exec(
     "INSERT INTO settings (key, value) VALUES ('onboarding_done', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value",

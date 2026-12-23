@@ -25,7 +25,7 @@ export interface HabitLog {
   value: number | null;
 }
 
-const isSuccess = (status: DayStatus) =>
+export const isSuccess = (status: DayStatus) =>
   status === "done" || status === "minimum";
 
 function isPaused(pauses: Pause[], date: string): boolean {
@@ -130,7 +130,7 @@ const judgeDay = (status: DayStatus): Judged =>
  * week, the week of the start and a week with a pause count only when done
  * (PRD v0.7, P6): otherwise they are skipped, not missed.
  */
-function weekResults(
+export function weekResults(
   habit: HabitRule,
   pauses: Pause[],
   logs: HabitLog[],
@@ -230,21 +230,24 @@ export function statusForValue(
   return min !== null && value >= min ? "minimum" : "missed";
 }
 
+export interface Units {
+  done: number;
+  planned: number;
+}
+
 /**
- * CALC-04: successful scheduled days ÷ scheduled days in the window, up to
- * yesterday (today only once it is a success), rest days left out, rounded
- * to whole %. null when there is no such day ("–").
+ * CALC-04: successful scheduled days and scheduled days in the window, up to
+ * yesterday (today only once it is a success), rest days left out.
  */
-export function consistency(
+export function dayUnits(
   habit: HabitRule,
   pauses: Pause[],
   logs: HabitLog[],
   from: string,
   to: string,
   today: string,
-): number | null {
-  let scheduled = 0;
-  let successes = 0;
+): Units {
+  const units = { done: 0, planned: 0 };
   for (const [date, status] of dayStatuses(
     habit,
     pauses,
@@ -255,10 +258,18 @@ export function consistency(
   )) {
     if (date > today || status === "rest" || status === "unscheduled") continue;
     if (date === today && !isSuccess(status)) continue;
-    scheduled++;
-    if (isSuccess(status)) successes++;
+    units.planned++;
+    if (isSuccess(status)) units.done++;
   }
-  return scheduled === 0 ? null : Math.round((successes / scheduled) * 100);
+  return units;
+}
+
+/** CALC-04 in whole %, null when there is no such day ("–"). */
+export function consistency(
+  ...args: Parameters<typeof dayUnits>
+): number | null {
+  const { done, planned } = dayUnits(...args);
+  return planned === 0 ? null : Math.round((done / planned) * 100);
 }
 
 const ESTABLISH_DAYS = 66;

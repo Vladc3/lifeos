@@ -8,7 +8,7 @@ import {
   YAxis,
 } from "recharts";
 import type { Category } from "../../db/categories";
-import type { MonthExpenses, Transaction } from "../../db/transactions";
+import type { ExpenseTotals, Transaction } from "../../db/transactions";
 import { cs } from "../../i18n/cs";
 import { formatMoney } from "../../lib/money";
 import { categoryShares, dailySeries, monthTotals } from "../../lib/overview";
@@ -31,11 +31,41 @@ function Stat(props: { label: string; value: number; negative?: boolean }) {
   );
 }
 
+/** Expenses by category as bars (FIN-09 month, REV-02 week). */
+export function CategoryShares({
+  shares,
+}: {
+  shares: ReturnType<typeof categoryShares<Category>>;
+}) {
+  return (
+    <ul className="space-y-2">
+      {shares.map((share) => (
+        <li key={share.id}>
+          <div className="flex justify-between gap-4 text-sm">
+            <span>
+              {share.icon} {share.name}
+            </span>
+            <span className="text-text-muted">
+              {formatMoney(share.amount)} · {share.percent} %
+            </span>
+          </div>
+          <div className="mt-1 h-2 rounded-full bg-border">
+            <div
+              className="h-2 rounded-full"
+              style={{ width: `${share.percent}%`, background: share.color }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** FIN-09: the month by days and categories, with its totals. */
 export function MonthOverview(props: {
   month: string;
   rows: Transaction[];
-  expenses: MonthExpenses;
+  expenses: ExpenseTotals;
   categories: Category[];
 }) {
   const totals = monthTotals(props.rows);
@@ -111,29 +141,7 @@ export function MonthOverview(props: {
           {shares.length > 0 && (
             <div>
               <h4 className="label mb-2">{t.byCategory}</h4>
-              <ul className="space-y-2">
-                {shares.map((share) => (
-                  <li key={share.id}>
-                    <div className="flex justify-between gap-4 text-sm">
-                      <span>
-                        {share.icon} {share.name}
-                      </span>
-                      <span className="text-text-muted">
-                        {formatMoney(share.amount)} · {share.percent} %
-                      </span>
-                    </div>
-                    <div className="mt-1 h-2 rounded-full bg-border">
-                      <div
-                        className="h-2 rounded-full"
-                        style={{
-                          width: `${share.percent}%`,
-                          background: share.color,
-                        }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <CategoryShares shares={shares} />
             </div>
           )}
         </>

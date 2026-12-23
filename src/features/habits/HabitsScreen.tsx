@@ -39,6 +39,8 @@ import {
 } from "../../lib/habits";
 import { dialogClass, useModalDialog } from "../useModalDialog";
 import { limitMessage } from "./HabitDialog";
+import { habitRows } from "./habitRows";
+import { HabitStats } from "./HabitStats";
 
 const t = cs.habits;
 
@@ -110,18 +112,22 @@ export function HabitsScreen(props: {
   const days: string[] = [];
   for (let d = first; d <= last; d = addDays(d, 1)) days.push(d);
 
-  const habits = data?.habits.filter((h) => !h.archived_at) ?? [];
-  const rows = habits.map((habit) => {
-    const pauses = data?.pauses.filter((p) => p.habit_id === habit.id) ?? [];
-    const logs = data?.logs.filter((l) => l.habit_id === habit.id) ?? [];
-    return {
-      habit,
-      pauses,
-      logs,
-      statuses: dayStatuses(habit, pauses, logs, first, last, today),
-      ...habitStreak(habit, pauses, logs, today),
-    };
-  });
+  // With archived ones: archiving must not improve past months (plan F6, G2).
+  const all = habitRows(data);
+  const rows = all
+    .filter((row) => !row.habit.archived_at)
+    .map((row) => ({
+      ...row,
+      statuses: dayStatuses(
+        row.habit,
+        row.pauses,
+        row.logs,
+        first,
+        last,
+        today,
+      ),
+      ...habitStreak(row.habit, row.pauses, row.logs, today),
+    }));
 
   type Row = (typeof rows)[number];
 
@@ -252,11 +258,13 @@ export function HabitsScreen(props: {
         </p>
       )}
 
-      {data && habits.length === 0 && (
+      {data && rows.length === 0 && (
         <p className="text-text-muted">{t.empty}</p>
       )}
 
-      {habits.length > 0 && (
+      {all.length > 0 && <HabitStats rows={all} month={month} today={today} />}
+
+      {rows.length > 0 && (
         <div className="overflow-x-auto">
           <table
             ref={grid}

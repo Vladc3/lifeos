@@ -3,6 +3,7 @@ import { cs } from "../../i18n/cs";
 import { DailyLimitCard } from "./DailyLimitCard";
 import { GoalCard } from "./GoalCard";
 import { HabitsCard } from "./HabitsCard";
+import { ReviewCard } from "./ReviewCard";
 import { TasksCard } from "./TasksCard";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
   onNewExpense: () => void;
   onOpenSettings: () => void;
   onOpenGoals: () => void;
+  onOpenReview: () => void;
 }
 
 /** Dnes (PRD kap. 3, DNE-01 až DNE-06): the start screen, a grid of cards. */
@@ -27,6 +29,12 @@ export function TodayScreen(props: Props) {
       >
         {cs.today.newExpense}
       </button>
+      <ReviewCard
+        db={db}
+        today={today}
+        dataVersion={dataVersion}
+        onOpenReview={props.onOpenReview}
+      />
       <div className="grid gap-4 md:grid-cols-2">
         <DailyLimitCard
           db={db}

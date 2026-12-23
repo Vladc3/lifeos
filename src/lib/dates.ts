@@ -64,6 +64,12 @@ export function weekStart(date: string): string {
   return addDays(date, 1 - isoWeekday(date));
 }
 
+/** Monday → "9. 11. – 15. 11. 2026" */
+export function formatWeek(monday: string): string {
+  const [, m, d] = monday.split("-").map(Number);
+  return `${d}. ${m}. – ${formatDate(addDays(monday, 6))}`;
+}
+
 /** Whole days from `from` to `to` (0 for the same day). */
 export function daysBetween(from: string, to: string): number {
   return Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);

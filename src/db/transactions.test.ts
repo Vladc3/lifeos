@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { listCategories, updateCategory } from "./categories";
 import {
   createTransaction,
+  expensesBetween,
   spentOn,
   deleteTransaction,
   listTransactions,
@@ -145,5 +146,25 @@ describe("spentOn (CALC-12 evening: today's spending in total)", () => {
     );
     expect(await spentOn(db, "2026-11-12")).toBe(76900);
     expect(await spentOn(db, "2026-11-13")).toBe(0);
+  });
+});
+
+describe("expensesBetween (REV-02: the week by category)", () => {
+  it("takes both ends, across a month, without incomes", async () => {
+    const categories = await listCategories(db);
+    const [food, out] = categories.filter((c) => c.kind === "expense");
+    const income = must(categories.find((c) => c.kind === "income"));
+    const add = (date: string, amount: number, category_id: number) =>
+      createTransaction(db, { date, amount, category_id, note: null });
+    await add("2026-10-25", 100, food.id); // Sunday before
+    await add("2026-10-26", 200, food.id);
+    await add("2026-11-01", 300, food.id);
+    await add("2026-10-31", 50, out.id);
+    await add("2026-10-31", 9999, income.id);
+    await add("2026-11-02", 100, food.id); // Monday after
+    expect(await expensesBetween(db, "2026-10-26", "2026-11-01")).toEqual({
+      total: 550,
+      byCategory: { [food.id]: 500, [out.id]: 50 },
+    });
   });
 });

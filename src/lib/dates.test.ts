@@ -3,6 +3,7 @@ import {
   addDays,
   daysBetween,
   formatDate,
+  formatWeek,
   isoWeekday,
   formatMonth,
   monthOf,
@@ -51,6 +52,11 @@ describe("months", () => {
 describe("Czech formatting (NFR-09: Intl cs-CZ)", () => {
   it("formatMonth names the month", () => {
     expect(formatMonth("2026-10")).toBe("říjen 2026");
+  });
+
+  it("formatWeek runs from Monday to Sunday, also over a year", () => {
+    expect(formatWeek("2026-11-09")).toBe("9. 11. – 15. 11. 2026");
+    expect(formatWeek("2026-12-28")).toBe("28. 12. – 3. 1. 2027");
   });
 
   it("formatDate is day. month. year", () => {

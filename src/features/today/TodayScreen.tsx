@@ -1,3 +1,4 @@
+import type { Transaction } from "../../db/transactions";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { formatDay } from "../../lib/dates";
@@ -16,6 +17,7 @@ interface Props {
   moneyHidden: boolean; // FIN-16
   onNewExpense: () => void;
   onOpenFinance: () => void;
+  onEdit: (transaction: Transaction) => void; // FIN-17
   onOpenGoals: () => void;
   onOpenReview: () => void;
 }
@@ -57,6 +59,7 @@ export function TodayScreen(props: Props) {
             today={today}
             dataVersion={dataVersion}
             onOpenFinance={props.onOpenFinance}
+            onEdit={props.onEdit}
           />
         )}
         <HabitsCard db={db} today={today} dataVersion={dataVersion} />

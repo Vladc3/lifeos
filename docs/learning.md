@@ -2,6 +2,14 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Týdenní součet a výplata (1.6.0)
+
+1. **Rozšiř pravidlo na jednom místě.** Série, procenta i Dnes se ptají na týden stejných funkcí. Stačilo naučit je sčítat čísla: `weekGoal`, `dayAmount` a `weekResults` v `src/lib/habits.ts`.
+2. **Ulož, co se stalo, a hodnocení dopočítej.** Den má uložené kilometry, a proto jde cíl změnit a staré běhy se započítají samy.
+3. **Automatika má přiznat, že hádá.** Výplata se připíše podle plánu, ale appka se zeptá, jestli sedí (`payToCheck` v `src/db/moneyToday.ts`).
+
+**Co se zadrhlo:** testy prošly, ale v okně Dnes ukazovalo 25 km a Týden 14,75 km. Dvě místa sčítala jiné dny. Když totéž číslo ukazují dvě obrazovky, porovnat je vedle sebe.
+
 ## Peníze do výplaty (1.5.0)
 
 1. **Číslo musí odpovědět na otázku, kterou si člověk klade.** „Rozpočet děleno dny“ se počítal správně, ale sliboval víc, než bylo na účtu. Nový výpočet jde od zůstatků k výplatě: `src/lib/untilPayday.ts` počítá, `src/db/moneyToday.ts` sbírá vstupy.

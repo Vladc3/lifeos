@@ -8,12 +8,17 @@ import {
 } from "./accounts";
 import { addDeposit, archiveGoal, createGoal } from "./goals";
 import { createInvestment } from "./investments";
-import { categoriesOver, loadMoneyToday } from "./moneyToday";
-import { createRecurring } from "./recurring";
+import {
+  categoriesOver,
+  loadMoneyToday,
+  payChecked,
+  payToCheck,
+} from "./moneyToday";
+import { createRecurring, generateRecurring } from "./recurring";
 import { deleteAccount } from "./remove";
 import { setSetting } from "./settings";
 import { createTestDb, must } from "./testDb";
-import { createTransaction } from "./transactions";
+import { createTransaction, updateTransaction } from "./transactions";
 import type { Db } from "./types";
 
 const kc = (crowns: number) => crowns * 100;
@@ -276,5 +281,37 @@ describe("UX-01 categories over their limit", () => {
     expect(await categoriesOver(db, TODAY)).toEqual([
       { name: "Jídlo", over: kc(200) },
     ]);
+  });
+});
+
+describe("FIN-17 a pay booked by the plan", () => {
+  const PAYDAY = "2027-02-10";
+  beforeEach(async () => {
+    await balance(CHECKING, 1000);
+    await regular("Pay", 30000, 10, WORK);
+    await regular("Rent", 9000, 10);
+    await generateRecurring(db, PAYDAY);
+  });
+
+  it("asks once, a week long, and only about income", async () => {
+    const pay = must((await payToCheck(db, PAYDAY)) ?? undefined);
+    expect(pay).toMatchObject({ note: "Pay", amount: kc(30000), date: PAYDAY });
+    expect(await payToCheck(db, "2027-02-16")).not.toBeNull();
+    expect(await payToCheck(db, "2027-02-17")).toBeNull();
+    await payChecked(db, pay.id);
+    expect(await payToCheck(db, PAYDAY)).toBeNull();
+  });
+
+  it("a corrected amount is an answer", async () => {
+    const pay = must((await payToCheck(db, PAYDAY)) ?? undefined);
+    await updateTransaction(db, pay.id, { ...pay, amount: kc(28000) });
+    expect(await payToCheck(db, PAYDAY)).toBeNull();
+  });
+
+  it("a pay moved to a later day is the next payday", async () => {
+    const pay = must((await payToCheck(db, PAYDAY)) ?? undefined);
+    await updateTransaction(db, pay.id, { ...pay, date: "2027-02-12" });
+    expect(await payToCheck(db, PAYDAY)).toBeNull();
+    expect(await load(PAYDAY)).toMatchObject({ payday: "2027-02-12", days: 2 });
   });
 });

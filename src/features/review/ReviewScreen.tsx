@@ -288,8 +288,13 @@ function WeekOverview(props: {
               <span className="whitespace-nowrap">
                 <span className="text-text-muted">
                   {habit.type !== "check" &&
+                    !habit.per_week &&
                     `${formatValue(sum, habit.unit)} · `}
-                  {result.done}/{result.planned}
+                  {formatValue(result.done, null)}/
+                  {formatValue(
+                    result.planned,
+                    habit.per_week ? habit.unit : null,
+                  )}
                 </span>{" "}
                 · {ui.percent(result.percent)}
               </span>

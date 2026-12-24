@@ -128,6 +128,10 @@ export const cs = (currency: string): Texts => ({
       bills: "Ještě odejde",
       setAside: "Stranou na cíle",
       toSplit: "Na rozdělení mezi dny",
+      payBooked: (name: string, amount: string, date: string) =>
+        `Připsáno podle plánu: ${name} ${amount}, ${date}. Sedí to?`,
+      payRight: "Sedí",
+      payWrong: "Nesedí, upravit",
       accountsBefore: "Na běžných účtech před dnešní útratou",
       free: "Volné",
       ceilingFree: "Zbývá do stropu",
@@ -344,6 +348,8 @@ export const cs = (currency: string): Texts => ({
     type: "Typ",
     types: { check: "Ano/ne", count: "Počet", duration: "Čas (minuty)" },
     target: "Cíl na jeden den",
+    targetWeek: "Cíl na celý týden",
+    weekTotal: "Součet za týden",
     atMost: "Cíl je strop, chci ubírat",
     unit: "Jednotka",
     minValue: "Jako minimum se počítá od (nepovinné)",
@@ -398,6 +404,7 @@ export const cs = (currency: string): Texts => ({
     matrix: "Měsíční matice návyků",
     value: (unit: string | null) => (unit ? `Hodnota (${unit})` : "Hodnota"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueWeek: (target: string) => `${target} za týden`,
     valueAtMost: (target: string) => `Nejvýš ${target}`,
     valueTarget: (target: string) => `Cíl: ${target}`,
     valueClear: "Vymazat den",
@@ -453,7 +460,7 @@ export const cs = (currency: string): Texts => ({
     todayWord: "dnes",
     enterValue: "Zapsat číslo",
     weekSum: (amount: string) => `${amount} tento týden`,
-    weekProgress: (done: number, target: number) =>
+    weekProgress: (done: string, target: string) =>
       `${done}/${target} tento týden`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks

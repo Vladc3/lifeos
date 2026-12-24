@@ -46,7 +46,14 @@ export function ValueDialog(props: {
     void (value === 0 && !habit.at_most
       ? save(null, null)
       : save(
-          statusForValue(value, target, habit.min_value, habit.at_most === 1),
+          habit.per_week // HAB-12: every number adds to the week
+            ? "done"
+            : statusForValue(
+                value,
+                target,
+                habit.min_value,
+                habit.at_most === 1,
+              ),
           value,
         ));
   }
@@ -73,9 +80,11 @@ export function ValueDialog(props: {
             className="field text-2xl"
           />
           <span className="text-sm text-text-muted">
-            {(habit.at_most ? t.valueAtMost : t.valueTarget)(
-              formatValue(target, habit.unit),
-            )}
+            {(habit.per_week
+              ? t.valueWeek
+              : habit.at_most
+                ? t.valueAtMost
+                : t.valueTarget)(formatValue(target, habit.unit))}
           </span>
         </label>
         {error && (

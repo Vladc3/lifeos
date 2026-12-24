@@ -325,3 +325,22 @@ it("HAB-11: at most is stored and edited, time without a unit is in minutes", as
   await updateHabit(db, id, { ...cigarettes, at_most: 0 });
   expect((await listHabits(db))[0]?.at_most).toBe(0);
 });
+
+it("HAB-12: the total for the week is stored and can be switched off", async () => {
+  const run: HabitInput = {
+    ...named("Běh"),
+    type: "count",
+    target_value: 25,
+    unit: "km",
+    frequency: "weekly_count",
+    weekly_target: 1,
+    per_week: 1,
+  };
+  const id = (await createHabit(db, run, TODAY)) as number;
+  expect((await listHabits(db))[0]?.per_week).toBe(1);
+  await updateHabit(db, id, { ...run, per_week: 0, weekly_target: 3 });
+  expect((await listHabits(db))[0]).toMatchObject({
+    per_week: 0,
+    weekly_target: 3,
+  });
+});

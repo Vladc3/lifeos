@@ -135,6 +135,10 @@ export const pl = (currency: string): Texts => ({
       bills: "Do zapłacenia",
       setAside: "Odłożone na cele",
       toSplit: "Do podziału na dni",
+      payBooked: (name: string, amount: string, date: string) =>
+        `Zapisano według planu: ${name} ${amount}, ${date}. Zgadza się?`,
+      payRight: "Zgadza się",
+      payWrong: "Nie, popraw",
       accountsBefore: "Na codziennych kontach przed dzisiejszymi wydatkami",
       free: "Wolne",
       ceilingFree: "Zostaje do pułapu",
@@ -355,6 +359,8 @@ export const pl = (currency: string): Texts => ({
     type: "Typ",
     types: { check: "Tak/nie", count: "Liczba", duration: "Czas (minuty)" },
     target: "Cel na jeden dzień",
+    targetWeek: "Cel na cały tydzień",
+    weekTotal: "Suma na tydzień",
     atMost: "Cel to górna granica, chcę ograniczać",
     unit: "Jednostka",
     minValue: "Jako minimum liczy się od (nieobowiązkowe)",
@@ -410,6 +416,7 @@ export const pl = (currency: string): Texts => ({
     matrix: "Miesięczna tabela nawyków",
     value: (unit: string | null) => (unit ? `Wartość (${unit})` : "Wartość"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueWeek: (target: string) => `${target} na tydzień`,
     valueAtMost: (target: string) => `Najwyżej ${target}`,
     valueTarget: (target: string) => `Cel: ${target}`,
     valueClear: "Wyczyść dzień",
@@ -467,7 +474,7 @@ export const pl = (currency: string): Texts => ({
     todayWord: "dziś",
     enterValue: "Wpisz liczbę",
     weekSum: (amount: string) => `${amount} w tym tygodniu`,
-    weekProgress: (done: number, target: number) =>
+    weekProgress: (done: string, target: string) =>
       `${done}/${target} w tym tygodniu`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks

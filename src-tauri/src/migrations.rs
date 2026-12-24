@@ -94,6 +94,12 @@ pub fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/0015_at_most.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 16,
+            description: "week_total",
+            sql: include_str!("../migrations/0016_week_total.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

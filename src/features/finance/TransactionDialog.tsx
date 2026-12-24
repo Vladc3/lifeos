@@ -78,6 +78,7 @@ function initialValues(state: TransactionDialogState, today: string): Values {
     categoryId: String(tx.category_id),
     date: tx.date,
     note: tx.note ?? "",
+    refund: tx.refund === 1,
     accountId: String(tx.account_id),
     toId: "",
   };
@@ -170,7 +171,12 @@ export function TransactionDialog({
       editing?.category_id ?? null,
     );
     if (!result.ok) {
-      setError(t.errors[result.error]);
+      const minus = /^\s*[-−]/.test(values.amount);
+      setError(
+        result.error === "amount" && kind === "expense" && minus
+          ? t.errors.minus
+          : t.errors[result.error],
+      );
       return null;
     }
     const input = {
@@ -266,6 +272,20 @@ export function TransactionDialog({
               ))}
             </select>
           </label>
+        )}
+
+        {values.kind === "expense" && (
+          <label className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={values.refund ?? false}
+              onChange={(e) => set({ refund: e.target.checked })}
+            />
+            {t.refund}
+          </label>
+        )}
+        {values.kind === "expense" && values.refund && (
+          <p className="text-sm text-text-muted">{t.refundHint}</p>
         )}
 
         {(isTransfer || accountChoice.length > 1) && (

@@ -2,10 +2,12 @@ import { useEffect, useState, type CSSProperties } from "react";
 import {
   categoriesOver,
   loadMoneyToday,
+  payChecked,
+  payToCheck,
   type MoneyToday,
 } from "../../db/moneyToday";
 import { generateRecurring } from "../../db/recurring";
-import { spentByDay } from "../../db/transactions";
+import { spentByDay, type Transaction } from "../../db/transactions";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { budgetSplit } from "../../lib/dailyLimit";
@@ -23,13 +25,16 @@ export function MoneyCard(props: {
   db: Db;
   today: string;
   dataVersion: number;
+  onNewExpense: () => void;
   onOpenFinance: () => void;
+  onEdit: (transaction: Transaction) => void;
 }) {
   const { db, today, dataVersion } = props;
   // null = no balance and no ceiling; undefined = still loading
   const [money, setMoney] = useState<MoneyToday | null | undefined>();
   const [week, setWeek] = useState<{ date: string; spent: number }[]>([]);
   const [over, setOver] = useState<{ name: string; over: number }[]>([]);
+  const [pay, setPay] = useState<Transaction | null>(null); // FIN-17
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,14 +53,16 @@ export function MoneyCard(props: {
         return;
       }
       const dates = [6, 5, 4, 3, 2, 1, 0].map((back) => addDays(today, -back));
-      const [value, spent, overLimit] = await Promise.all([
+      const [value, spent, overLimit, booked] = await Promise.all([
         loadMoneyToday(db, today),
         spentByDay(db, addDays(today, -6), today),
         categoriesOver(db, today),
+        payToCheck(db, today),
       ]);
       if (!current) return;
       setMoney(value);
       setOver(overLimit);
+      setPay(booked);
       setWeek(dates.map((date) => ({ date, spent: spent[date] ?? 0 })));
       setError(null);
     }
@@ -69,17 +76,53 @@ export function MoneyCard(props: {
     <section
       aria-labelledby="money-today-heading"
       // The height is held while loading, so the cards below don't jump.
-      className={`panel p-6 md:col-span-2 ${money === undefined && !error ? "min-h-70" : ""}`}
+      className={`panel ${money === undefined && !error ? "min-h-40" : ""}`}
     >
-      <h2 id="money-today-heading" className="label">
-        {money ? heading(money) : t.title}
-      </h2>
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="money-today-heading" className="label">
+          {money ? heading(money) : t.title}
+        </h2>
+        {/* DNE-06: opens FIN-01, the same dialog as Ctrl+N. */}
+        <button type="button" className="btn" onClick={props.onNewExpense}>
+          {ui.today.newExpense}
+        </button>
+      </div>
       {error && (
         <p role="alert" className="mt-1 text-danger">
           {error}
         </p>
       )}
       {money && <Today money={money} week={week} />}
+      {pay && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p>
+            {t.payBooked(
+              pay.note ?? "",
+              formatMoney(pay.amount),
+              formatDate(pay.date),
+            )}
+          </p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() =>
+              void payChecked(db, pay.id).then(
+                () => payToCheck(db, today).then(setPay),
+                () => setError(ui.saveError),
+              )
+            }
+          >
+            {t.payRight}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => props.onEdit(pay)}
+          >
+            {t.payWrong}
+          </button>
+        </div>
+      )}
       {over.length > 0 && (
         <p className="mt-3 text-sm text-warning">
           {t.categoriesOver(
@@ -140,27 +183,22 @@ function Today(props: {
         : null;
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-        <div>
-          <p
-            className={`text-6xl font-semibold tracking-tighter whitespace-nowrap ${plan.state === "short" ? "text-danger" : plan.state === "over" ? "text-warning" : ""}`}
-          >
-            <AnimatedMoney value={amount} />
-          </p>
-          {plan.state === "over" && (
-            <p className="mt-2">{t.tomorrow(formatMoney(plan.tomorrow))}</p>
-          )}
-          <p className="mt-2 text-text-muted">{notes.join(" · ")}</p>
-        </div>
-        <LastDays days={week} />
-      </div>
-      <Split money={money} />
-      {hint && <p className="mt-3 text-sm text-text-muted">{hint}</p>}
+      <p
+        className={`mt-1 text-3xl font-semibold tracking-tight whitespace-nowrap ${plan.state === "short" ? "text-danger" : plan.state === "over" ? "text-warning" : ""}`}
+      >
+        <AnimatedMoney value={amount} />
+      </p>
+      {plan.state === "over" && (
+        <p className="mt-1">{t.tomorrow(formatMoney(plan.tomorrow))}</p>
+      )}
+      <p className="mt-1 text-sm text-text-muted">{notes.join(" · ")}</p>
       <details className="mt-3 text-sm text-text-muted">
         <summary className="w-fit cursor-pointer rounded-md transition-colors duration-150 hover:text-text">
           {t.how}
         </summary>
-        <dl className="mt-2 max-w-md space-y-1">
+        <Split money={money} />
+        {hint && <p className="mt-3">{hint}</p>}
+        <dl className="my-5 space-y-1">
           {steps(money).map(([label, value], i) => (
             <div key={i} className="flex justify-between gap-4">
               <dt>{label}</dt>
@@ -168,6 +206,7 @@ function Today(props: {
             </div>
           ))}
         </dl>
+        <LastDays days={week} />
       </details>
     </>
   );
@@ -183,7 +222,7 @@ function steps(money: MoneyToday): [string, string][] {
     : [spentToday > 0 ? t.accountsBefore : t.accounts, money.money];
   const taken: [string, number][] = byBudget
     ? [
-        [t.spent, budget.spentBefore + budget.paidToday],
+        [t.spentBefore, budget.spentBefore + budget.paidToday],
         [t.reserved, budget.reserved - budget.paidToday],
       ]
     : [
@@ -244,7 +283,7 @@ function Split({ money }: { money: MoneyToday }) {
     ],
   ] as const;
   return (
-    <div className="mt-7">
+    <div className="mt-4">
       <div
         aria-hidden
         className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-text/12"

@@ -46,7 +46,8 @@ export function CategoryShares({
           <div className="flex justify-between gap-4 text-sm">
             <CategoryLabel category={share} />
             <span className="text-text-muted">
-              {formatMoney(share.amount)} · {ui.percent(share.percent)}
+              {formatMoney(share.amount)}
+              {share.percent !== null && ` · ${ui.percent(share.percent)}`}
             </span>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border">
@@ -54,7 +55,7 @@ export function CategoryShares({
               className="bar h-full rounded-full"
               style={
                 {
-                  "--value": `${share.percent}%`,
+                  "--value": `${share.percent ?? 0}%`,
                   background: share.color,
                 } as CSSProperties
               }

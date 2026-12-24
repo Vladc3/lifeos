@@ -1,4 +1,4 @@
-import { daysBetween, monthOf, shiftMonth } from "../lib/dates";
+import { addDays, daysBetween, monthOf, shiftMonth } from "../lib/dates";
 import { goalPlan } from "../lib/goals";
 import {
   billsBefore,
@@ -13,6 +13,8 @@ import { loadDailyLimit, type DailyLimitData } from "./dailyLimit";
 import { listGoals } from "./goals";
 import { listInvestments } from "./investments";
 import { generateRecurring } from "./recurring";
+import { getSetting, setSetting } from "./settings";
+import type { Transaction } from "./transactions";
 import type { Db } from "./types";
 
 export interface MoneyToday {
@@ -67,22 +69,38 @@ export async function loadMoneyToday(
     "SELECT recurring_id, month FROM recurring_runs WHERE month >= $1",
     [month],
   );
-  const payday = nextIncomeDate(payments, today);
+  // FIN-17: a pay that is late and was moved to a later day comes first.
+  const [moved] = await db.select<{ date: string | null }[]>(
+    `SELECT min(t.date) AS date
+     FROM transactions t JOIN categories c ON c.id = t.category_id
+     WHERE c.kind = 'income' AND t.recurring_id IS NOT NULL AND t.date > $2
+       AND t.account_id IN (SELECT value FROM json_each($1))`,
+    [ids, today],
+  );
+  const payday =
+    [nextIncomeDate(payments, today), moved.date]
+      .filter((date) => date !== null)
+      .sort()[0] ?? null;
   const until = payday ?? `${shiftMonth(month, 1)}-01`;
   const days = daysBetween(today, until);
 
+  // FIN-19: a refund lowers today's spending in its category, not below zero.
+  // What is left of it is already in the balance, like any money that came.
   const [spent] = await db.select<{ today: number; paid: number }[]>(
-    `SELECT coalesce(sum(CASE WHEN t.recurring_id IS NULL THEN t.amount END), 0) AS today,
-       coalesce(sum(CASE WHEN t.recurring_id IS NOT NULL THEN t.amount END), 0) AS paid
-     FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.date = $2
-       AND t.account_id IN (SELECT value FROM json_each($1))`,
+    `SELECT coalesce(sum(max(0, today)), 0) AS today, coalesce(sum(paid), 0) AS paid
+     FROM (
+       SELECT sum(CASE WHEN t.recurring_id IS NULL OR t.refund = 1 THEN t.spent ELSE 0 END) AS today,
+         sum(CASE WHEN t.recurring_id IS NOT NULL AND t.refund = 0 THEN t.amount ELSE 0 END) AS paid
+       FROM transactions t JOIN categories c ON c.id = t.category_id
+       WHERE c.kind = 'expense' AND t.date = $2
+         AND t.account_id IN (SELECT value FROM json_each($1))
+       GROUP BY t.category_id)`,
     [ids, today],
   );
   const planned = await db.select<Bill[]>(
     `SELECT coalesce(t.note, c.name) AS name, t.amount, t.date
      FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.date > $2 AND t.date < $3
+     WHERE c.kind = 'expense' AND t.refund = 0 AND t.date > $2 AND t.date < $3
        AND t.account_id IN (SELECT value FROM json_each($1))`,
     [ids, today, until],
   );
@@ -158,11 +176,38 @@ export function categoriesOver(
   today: string,
 ): Promise<{ name: string; over: number }[]> {
   return db.select(
-    `SELECT c.name, sum(t.amount) - c.monthly_budget AS over
+    `SELECT c.name, sum(t.spent) - c.monthly_budget AS over
      FROM transactions t JOIN categories c ON c.id = t.category_id
      WHERE c.kind = 'expense' AND c.monthly_budget > 0 AND c.archived_at IS NULL
        AND substr(t.date, 1, 7) = $1
-     GROUP BY c.id HAVING sum(t.amount) > c.monthly_budget ORDER BY over DESC`,
+     GROUP BY c.id HAVING sum(t.spent) > c.monthly_budget ORDER BY over DESC`,
     [monthOf(today)],
   );
 }
+
+const PAY_CHECKED = "pay_checked"; // id of the last pay the user confirmed
+
+/**
+ * FIN-17: a regular income of the last 7 days booked by the plan and not
+ * confirmed yet. Real pay can be late or different, and the day's money depends
+ * on it. A corrected amount is an answer too, so it is not asked about again.
+ */
+export async function payToCheck(
+  db: Db,
+  today: string,
+): Promise<Transaction | null> {
+  const checked = Number((await getSetting(db, PAY_CHECKED)) ?? 0);
+  const rows = await db.select<Transaction[]>(
+    `SELECT t.id, t.date, t.amount, t.category_id, t.note, t.account_id, c.kind
+     FROM transactions t JOIN categories c ON c.id = t.category_id
+       JOIN recurring r ON r.id = t.recurring_id
+     WHERE c.kind = 'income' AND t.amount = r.amount AND t.id > $1
+       AND t.date BETWEEN $2 AND $3
+     ORDER BY t.id LIMIT 1`,
+    [checked, addDays(today, -6), today],
+  );
+  return rows[0] ?? null;
+}
+
+export const payChecked = (db: Db, id: number) =>
+  setSetting(db, PAY_CHECKED, String(id));

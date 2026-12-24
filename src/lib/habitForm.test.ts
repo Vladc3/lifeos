@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   HABIT_TEMPLATES,
+  templateForm,
   emptyHabitForm,
   validateHabitForm,
   type HabitFormValues,
@@ -34,6 +35,7 @@ describe("validateHabitForm (HAB-01, NFR-07)", () => {
         min_version: null,
         min_value: 1,
         at_most: 0,
+        per_week: 0,
       },
     });
   });
@@ -130,4 +132,39 @@ it("HAB-11: at most has no minimum and is kept only for a number", () => {
   });
   const check = validateHabitForm({ ...base, atMost: true });
   expect(check).toMatchObject({ ok: true, value: { at_most: 0 } });
+});
+
+it("HAB-12: a total for the week needs no times a week, minimum or ceiling", () => {
+  const run = {
+    ...emptyHabitForm,
+    name: "Running",
+    target: "25",
+    frequency: "weekly_count" as const,
+    perWeek: true,
+    minValue: "99",
+    atMost: true,
+  };
+  expect(validateHabitForm({ ...run, type: "count" })).toMatchObject({
+    ok: true,
+    value: {
+      frequency: "weekly_count",
+      weekly_target: 1,
+      per_week: 1,
+      target_value: 25,
+      min_value: null,
+      at_most: 0,
+    },
+  });
+  // Yes/no has nothing to add up, so it is asked how many times.
+  expect(validateHabitForm({ ...run, type: "check" })).toEqual({
+    ok: false,
+    error: "weekly",
+  });
+});
+
+describe("templateForm (HAB-09)", () => {
+  it("fills in the chosen template and an own habit starts empty", () => {
+    expect(templateForm("1")).toEqual(HABIT_TEMPLATES[1]);
+    expect(templateForm("")).toEqual(emptyHabitForm); // Number("") is 0
+  });
 });

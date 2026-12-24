@@ -4,19 +4,22 @@ import { ui } from "../i18n";
 import { formatMoney } from "./money";
 import type { UntilPayday } from "./untilPayday";
 
-export type CheckinKind = "morning" | "evening";
+export type CheckinKind = "morning" | "evening" | "journal";
 
-/** settings keys; null = missing (the default time), "" = turned off. */
+/** settings keys; null = missing (the default time, the diary is off), "" = turned off. */
 export interface CheckinSettings {
   checkin_morning: string | null; // "HH:MM"
   checkin_evening: string | null;
   checkin_sent_morning: string | null; // the day it was sent, YYYY-MM-DD
   checkin_sent_evening: string | null;
+  checkin_journal?: string | null; // NAS-02
+  checkin_sent_journal?: string | null;
 }
 
 export const DEFAULT_TIMES: Record<CheckinKind, string> = {
   morning: "07:30",
   evening: "21:00",
+  journal: "20:30",
 };
 
 const WINDOW = 120; // R3: sent only in [time, time + 2 min), never later
@@ -33,8 +36,10 @@ export function dueCheckin(
   settings: CheckinSettings,
 ): CheckinKind | null {
   const now = seconds(time);
-  for (const kind of ["morning", "evening"] as const) {
-    const set = settings[`checkin_${kind}`] ?? DEFAULT_TIMES[kind];
+  for (const kind of ["morning", "evening", "journal"] as const) {
+    const set =
+      settings[`checkin_${kind}`] ??
+      (kind === "journal" ? "" : DEFAULT_TIMES[kind]);
     if (set === "" || settings[`checkin_sent_${kind}`] === today) continue;
     // Seconds within one day, so the window never runs over midnight (P21).
     const start = seconds(set);
@@ -71,8 +76,9 @@ export function checkinContent(input: CheckinInput): {
   body: string;
 } {
   const t = ui.checkin;
-  const title = t[input.kind];
+  const title = input.kind === "journal" ? ui.modules.journal : t[input.kind];
   if (input.locked) return { title, body: t.locked };
+  if (input.kind === "journal") return { title, body: t.journal };
   const habits = input.habits.filter((h) => !h.auto);
   if (input.kind === "morning") {
     const parts = [habits.length === 0 ? t.noHabits : t.habits(habits.length)];

@@ -6,7 +6,7 @@ import {
 } from "@tauri-apps/plugin-notification";
 import { useEffect } from "react";
 import { listHabits, listLogs, listPauses } from "../../db/habits";
-import { journalDue } from "../../db/journal";
+import { hasEntry, journalDue } from "../../db/journal";
 import { loadMoneyToday } from "../../db/moneyToday";
 import { listReviews } from "../../db/reviews";
 import { claimCheckin, getSetting } from "../../db/settings";
@@ -22,7 +22,12 @@ import { isLoggable, needsToday } from "../../lib/habits";
 import { reviewDue } from "../../lib/stats";
 
 /** CALC-12 input from the DB: today's loggable habits, limit and spending. */
-async function checkinInput(db: Db, kind: CheckinKind, today: string) {
+async function checkinInput(
+  db: Db,
+  kind: CheckinKind,
+  today: string,
+  ownJournal: boolean, // it has a reminder of its own, not asked for twice
+) {
   const [habits, logs, pauses, money, spentToday, reviews, noEntry, hidden] =
     await Promise.all([
       listHabits(db),
@@ -60,7 +65,7 @@ async function checkinInput(db: Db, kind: CheckinKind, today: string) {
     money: hidden ? null : money,
     moneyHidden: !!hidden,
     spentToday,
-    journalDue: noEntry,
+    journalDue: noEntry && !ownJournal,
     reviewDue: reviewDue(
       today,
       reviews.map((r) => r.week_start),
@@ -85,27 +90,39 @@ export function useCheckins(db: Db | null, locked: boolean) {
         const now = new Date();
         const today = todayLocal(now);
         const time = now.toTimeString().slice(0, 8); // local HH:MM:SS
-        const [done, morning, evening, sentMorning, sentEvening] =
-          await Promise.all(
-            [
-              "onboarding_done",
-              "checkin_morning",
-              "checkin_evening",
-              "checkin_sent_morning",
-              "checkin_sent_evening",
-            ].map((key) => getSetting(db, key)),
-          );
+        const [
+          done,
+          morning,
+          evening,
+          journal,
+          sentMorning,
+          sentEvening,
+          sentJournal,
+        ] = await Promise.all(
+          [
+            "onboarding_done",
+            "checkin_morning",
+            "checkin_evening",
+            "checkin_journal",
+            "checkin_sent_morning",
+            "checkin_sent_evening",
+            "checkin_sent_journal",
+          ].map((key) => getSetting(db, key)),
+        );
         if (!done) return; // not before the onboarding (plan E3)
         const kind = dueCheckin(today, time, {
           checkin_morning: morning ?? null,
           checkin_evening: evening ?? null,
           checkin_sent_morning: sentMorning ?? null,
           checkin_sent_evening: sentEvening ?? null,
+          checkin_journal: journal ?? null,
+          checkin_sent_journal: sentJournal ?? null,
         });
         if (!kind) return;
+        if (kind === "journal" && (await hasEntry(db, today))) return;
         // Content first: a failed read must not leave the day claimed and lost.
         const content = checkinContent({
-          ...(await checkinInput(db, kind, today)),
+          ...(await checkinInput(db, kind, today, !!journal)),
           locked,
         });
         if (!(await claimCheckin(db, kind, today))) return;

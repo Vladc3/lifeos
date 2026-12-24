@@ -36,7 +36,11 @@ export function LanguageSetting(props: {
   function save(change: Promise<void>) {
     setFailed(false);
     change.then(
-      () => window.location.reload(),
+      () => {
+        // After the reload back here, not to the start screen (App.tsx).
+        if (!props.renameDefaults) sessionStorage.setItem("back", "settings");
+        window.location.reload();
+      },
       () => setFailed(true),
     );
   }

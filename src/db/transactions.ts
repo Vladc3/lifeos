@@ -7,6 +7,7 @@ export interface TransactionInput {
   category_id: number;
   note: string | null;
   account_id?: number; // missing: the DB takes the first active account (0010)
+  refund?: number; // FIN-19: 1 = money back, lowers its expense category
 }
 
 export interface Transaction extends TransactionInput {
@@ -22,13 +23,14 @@ export async function createTransaction(
   input: TransactionInput,
 ): Promise<void> {
   await db.execute(
-    "INSERT INTO transactions (date, amount, category_id, note, account_id) VALUES ($1, $2, $3, $4, $5)",
+    "INSERT INTO transactions (date, amount, category_id, note, account_id, refund) VALUES ($1, $2, $3, $4, $5, $6)",
     [
       input.date,
       input.amount,
       input.category_id,
       noteOrNull(input.note),
       input.account_id ?? null,
+      input.refund ?? 0,
     ],
   );
 }
@@ -39,13 +41,14 @@ export async function updateTransaction(
   input: TransactionInput,
 ): Promise<void> {
   await db.execute(
-    "UPDATE transactions SET date = $1, amount = $2, category_id = $3, note = $4, account_id = coalesce($5, account_id) WHERE id = $6",
+    "UPDATE transactions SET date = $1, amount = $2, category_id = $3, note = $4, account_id = coalesce($5, account_id), refund = $6 WHERE id = $7",
     [
       input.date,
       input.amount,
       input.category_id,
       noteOrNull(input.note),
       input.account_id ?? null,
+      input.refund ?? 0,
       id,
     ],
   );
@@ -62,7 +65,7 @@ export function listTransactions(
   categoryId: number | null = null,
 ): Promise<Transaction[]> {
   return db.select<Transaction[]>(
-    `SELECT t.id, t.date, t.amount, t.category_id, t.note, t.account_id, c.kind
+    `SELECT t.id, t.date, t.amount, t.category_id, t.note, t.account_id, t.refund, c.kind
      FROM transactions t JOIN categories c ON c.id = t.category_id
      WHERE substr(t.date, 1, 7) = $1 AND ($2 IS NULL OR t.category_id = $2)
      ORDER BY t.date DESC, t.id DESC`,
@@ -75,14 +78,17 @@ export interface ExpenseTotals {
   byCategory: Record<number, number>;
 }
 
-/** Expenses from day to day (both included) per category and in total, in haléře. */
+/**
+ * Expenses from day to day (both included) per category and in total, in haléře.
+ * Refunds (FIN-19) lower them, also below zero.
+ */
 export async function expensesBetween(
   db: Db,
   from: string,
   to: string,
 ): Promise<ExpenseTotals> {
   const rows = await db.select<{ category_id: number; spent: number }[]>(
-    `SELECT t.category_id, sum(t.amount) AS spent
+    `SELECT t.category_id, sum(t.spent) AS spent
      FROM transactions t JOIN categories c ON c.id = t.category_id
      WHERE c.kind = 'expense' AND t.date BETWEEN $1 AND $2
      GROUP BY t.category_id`,
@@ -99,28 +105,28 @@ export function monthExpenses(db: Db, month: string): Promise<ExpenseTotals> {
   return expensesBetween(db, `${month}-01`, `${month}-31`); // text order, any month length
 }
 
-/** CALC-12 evening: all expenses of one day in haléře, recurring included. */
+/** CALC-12 evening: what one day cost in haléře, recurring included. */
 export async function spentOn(db: Db, date: string): Promise<number> {
-  const [row] = await db.select<{ total: number }[]>(
-    `SELECT coalesce(sum(t.amount), 0) AS total
-     FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.date = $1`,
-    [date],
-  );
-  return row?.total ?? 0;
+  return (await spentByDay(db, date, date))[date] ?? 0;
 }
 
-/** Expenses per day (both ends included) in haléře; days without any are missing. */
+/**
+ * What each day cost (both ends included) in haléře; days without any are missing.
+ * A refund (FIN-19) lowers its category that day, but not below zero: money back
+ * for clothes does not hide today's lunch.
+ */
 export async function spentByDay(
   db: Db,
   from: string,
   to: string,
 ): Promise<Record<string, number>> {
   const rows = await db.select<{ date: string; spent: number }[]>(
-    `SELECT t.date, sum(t.amount) AS spent
-     FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.date BETWEEN $1 AND $2
-     GROUP BY t.date`,
+    `SELECT date, sum(max(0, spent)) AS spent FROM (
+       SELECT t.date, sum(t.spent) AS spent
+       FROM transactions t JOIN categories c ON c.id = t.category_id
+       WHERE c.kind = 'expense' AND t.date BETWEEN $1 AND $2
+       GROUP BY t.date, t.category_id)
+     GROUP BY date`,
     [from, to],
   );
   return Object.fromEntries(rows.map((r) => [r.date, r.spent]));

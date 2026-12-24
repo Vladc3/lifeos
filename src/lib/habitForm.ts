@@ -18,6 +18,7 @@ export interface HabitFormValues {
   minVersion: string;
   minValue: string;
   atMost: boolean; // HAB-11
+  perWeek: boolean; // HAB-12, with weekly_count
 }
 
 export type HabitFormResult =
@@ -41,6 +42,7 @@ export const emptyHabitForm: HabitFormValues = {
   minVersion: "",
   minValue: "",
   atMost: false,
+  perWeek: false,
 };
 
 const words = ui.habits.templates;
@@ -99,6 +101,11 @@ export const HABIT_TEMPLATES: (HabitFormValues & { name: string })[] = [
   },
 ];
 
+/** The form for a <select> value: an index above, "" = a habit of one's own. */
+export function templateForm(choice: string): HabitFormValues {
+  return choice === "" ? emptyHabitForm : HABIT_TEMPLATES[Number(choice)];
+}
+
 const whole = (text: string) =>
   /^\d+$/.test(text.trim()) ? Number(text.trim()) : null;
 const textOrNull = (text: string) => text.trim() || null;
@@ -110,12 +117,17 @@ export function validateHabitForm(values: HabitFormValues): HabitFormResult {
   const icon = values.icon.trim();
   if (!icon) return { ok: false, error: "icon" };
 
+  const perWeek =
+    values.perWeek &&
+    values.type !== "check" &&
+    values.frequency === "weekly_count";
+  const atMost = values.atMost && values.type !== "check" && !perWeek;
   let target: number | null = null;
   let minValue: number | null = null;
   if (values.type !== "check") {
     target = parseValue(values.target);
     if (target === null || target <= 0) return { ok: false, error: "target" };
-    if (values.minValue.trim() && !values.atMost) {
+    if (values.minValue.trim() && !atMost && !perWeek) {
       minValue = parseValue(values.minValue);
       if (minValue === null || minValue <= 0 || minValue >= target)
         return { ok: false, error: "min" };
@@ -126,7 +138,11 @@ export function validateHabitForm(values: HabitFormValues): HabitFormResult {
   if (daysMask !== null && (daysMask < 1 || daysMask > 127))
     return { ok: false, error: "days" };
   const weeklyTarget =
-    values.frequency === "weekly_count" ? whole(values.weeklyTarget) : null;
+    values.frequency !== "weekly_count"
+      ? null
+      : perWeek
+        ? 1 // the DB wants one, the total decides
+        : whole(values.weeklyTarget);
   if (
     values.frequency === "weekly_count" &&
     (weeklyTarget === null || weeklyTarget < 1 || weeklyTarget > 7)
@@ -148,7 +164,8 @@ export function validateHabitForm(values: HabitFormValues): HabitFormResult {
       anchor: textOrNull(values.anchor),
       min_version: textOrNull(values.minVersion),
       min_value: minValue,
-      at_most: values.type !== "check" && values.atMost ? 1 : 0,
+      at_most: atMost ? 1 : 0,
+      per_week: perWeek ? 1 : 0,
     },
   };
 }

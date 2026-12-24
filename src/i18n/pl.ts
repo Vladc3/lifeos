@@ -7,7 +7,7 @@ const days: [string, string, string] = ["dzień", "dni", "dni"];
 const weeksOf: [string, string, string] = ["tydzień", "tygodnie", "tygodni"];
 
 export const pl = (currency: string): Texts => ({
-  appName: "Life OS",
+  appName: "Daypane",
   nav: "Moduły",
   modules: {
     today: "Dziś",
@@ -36,10 +36,25 @@ export const pl = (currency: string): Texts => ({
   },
   settings: {
     tabs: {
-      finance: "Finanse",
-      recurring: "Płatności cykliczne",
-      system: "System",
+      general: "Ogólne",
+      today: "Dziś",
+      money: "Pieniądze",
+      calendar: "Kalendarz",
+      data: "Dane i bezpieczeństwo",
     },
+    todayCards: "Karty na ekranie Dziś",
+    columnLeft: "Lewa kolumna",
+    columnRight: "Prawa kolumna",
+    todayCardsHint: "W wąskim oknie prawa kolumna jest pod lewą.",
+    cards: {
+      habits: "Nawyki",
+      journal: "Dziennik",
+      calendar: "Kalendarz",
+      tasks: "Główne zadania",
+      money: "Pieniądze na dziś",
+      goal: "Główny cel",
+    },
+    startScreen: "Ekran po uruchomieniu",
     trackMoney: "Śledź pieniądze",
     trackMoneyHint:
       "Po wyłączeniu znikną ekrany Finanse i Cele oraz wszystkie kwoty w aplikacji i w przypomnieniach. Nic nie zostanie usunięte.",
@@ -50,6 +65,7 @@ export const pl = (currency: string): Texts => ({
     checkin: {
       morning: "Poranne przypomnienie",
       evening: "Wieczorne przypomnienie",
+      journal: "Przypomnienie o dzienniku",
     },
     checkinTime: (name: string) => `${name}: godzina`,
     checkinHint:
@@ -99,6 +115,7 @@ export const pl = (currency: string): Texts => ({
     income: "Przychód",
   },
   finance: {
+    refund: "Zwrot",
     monthOverview: "Podsumowanie miesiąca",
     income: "Przychody",
     expenses: "Wydatki",
@@ -128,18 +145,23 @@ export const pl = (currency: string): Texts => ({
         "Uzupełnij, ile masz na kontach, i zobacz, ile jest na każdy dzień.",
       fill: "Uzupełnij konta",
       addPay:
-        "Dodaj wypłatę lub inny stały przychód w Ustawienia → Płatności cykliczne, a liczenie będzie szło do wypłaty.",
+        "Dodaj wypłatę lub inny stały przychód w Ustawienia → Pieniądze, a liczenie będzie szło do wypłaty.",
       someUnknown: "Jedno z kont na co dzień nie ma salda, więc się nie liczy.",
       how: "Jak to jest liczone",
       accounts: "Na kontach na co dzień",
       bills: "Do zapłacenia",
       setAside: "Odłożone na cele",
       toSplit: "Do podziału na dni",
+      payBooked: (name: string, amount: string, date: string) =>
+        `Zapisano według planu: ${name} ${amount}, ${date}. Zgadza się?`,
+      payRight: "Zgadza się",
+      payWrong: "Nie, popraw",
       accountsBefore: "Na codziennych kontach przed dzisiejszymi wydatkami",
       free: "Wolne",
       ceilingFree: "Zostaje do pułapu",
       ceiling: "Miesięczny pułap",
       spent: "Wydane do tej pory",
+      spentBefore: "Wydane do tej pory bez dzisiejszych zakupów",
       reserved: "Rachunki i cele",
       perDay: (days: number) =>
         `Na dzień, razem ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
@@ -153,8 +175,9 @@ export const pl = (currency: string): Texts => ({
     budgetNotSet: "Miesięczny pułap nie jest ustawiony.",
     budgetOpenSettings: "Ustaw w Ustawieniach",
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
+    moreBack: (back: string) => `wróciło o ${back} więcej, niż wydano`,
     noCategoryLimits:
-      "Żadna kategoria nie ma limitu. Limity ustawisz w Ustawienia → Kategorie.",
+      "Żadna kategoria nie ma limitu. Limity ustawisz w Ustawienia → Pieniądze.",
     transactions: "Wpływy i wydatki",
     filter: "Kategoria",
     allCategories: "Wszystkie kategorie",
@@ -174,10 +197,14 @@ export const pl = (currency: string): Texts => ({
     kind: "Typ",
     category: "Kategoria",
     date: "Data",
+    refund: "Zwrot: pieniądze wracają i zmniejszają wydatki w kategorii",
+    refundHint:
+      "Liczy się z datą poniżej. Aby zobaczyć, ile naprawdę kosztował miniony miesiąc, wpisz datę zakupu.",
     note: "Notatka",
     save: "Zapisz",
     cancel: "Anuluj",
     errors: {
+      minus: "Podaj kwotę bez minusa. Jeśli to zwrot pieniędzy, zaznacz Zwrot.",
       amount: "Podaj kwotę większą niż 0, najwyżej 2 miejsca po przecinku.",
       category: "Wybierz kategorię.",
       date: "Podaj poprawną datę.",
@@ -355,6 +382,8 @@ export const pl = (currency: string): Texts => ({
     type: "Typ",
     types: { check: "Tak/nie", count: "Liczba", duration: "Czas (minuty)" },
     target: "Cel na jeden dzień",
+    targetWeek: "Cel na cały tydzień",
+    weekTotal: "Suma na tydzień",
     atMost: "Cel to górna granica, chcę ograniczać",
     unit: "Jednostka",
     minValue: "Jako minimum liczy się od (nieobowiązkowe)",
@@ -410,6 +439,7 @@ export const pl = (currency: string): Texts => ({
     matrix: "Miesięczna tabela nawyków",
     value: (unit: string | null) => (unit ? `Wartość (${unit})` : "Wartość"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueWeek: (target: string) => `${target} na tydzień`,
     valueAtMost: (target: string) => `Najwyżej ${target}`,
     valueTarget: (target: string) => `Cel: ${target}`,
     valueClear: "Wyczyść dzień",
@@ -432,7 +462,7 @@ export const pl = (currency: string): Texts => ({
   checkin: {
     morning: "Dzień dobry",
     evening: "Jaki był dzień?",
-    locked: "Odblokuj Life OS i spójrz na swój dzień.",
+    locked: "Odblokuj Daypane i spójrz na swój dzień.",
     noHabits: "Na dziś nie masz zaplanowanych nawyków.",
     habits: (count: number) =>
       `Dziś masz ${count} ${plural(count, ["nawyk", "nawyki", "nawyków"])}.`,
@@ -467,7 +497,7 @@ export const pl = (currency: string): Texts => ({
     todayWord: "dziś",
     enterValue: "Wpisz liczbę",
     weekSum: (amount: string) => `${amount} w tym tygodniu`,
-    weekProgress: (done: number, target: number) =>
+    weekProgress: (done: string, target: string) =>
       `${done}/${target} w tym tygodniu`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks
@@ -486,7 +516,7 @@ export const pl = (currency: string): Texts => ({
     },
     intros: {
       language:
-        "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → System.",
+        "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → Ogólne.",
       overview:
         "Siedem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
       budget:
@@ -494,7 +524,7 @@ export const pl = (currency: string): Texts => ({
       habits:
         "Wybierz najwyżej 3 nawyki, które chcesz budować. Kolejny dodasz, gdy któryś się utrwali.",
       goal: "Na co oszczędzasz? Cel możesz dodać też później w module Cele.",
-      end: "Ostatnie dwie rzeczy. Obie zmienisz później w Ustawienia → System.",
+      end: "Ostatnie dwie rzeczy. Obie zmienisz później w Ustawieniach.",
     },
     next: "Dalej",
     back: "Wstecz",
@@ -539,17 +569,17 @@ export const pl = (currency: string): Texts => ({
     exportError: "Nie udało się zapisać kopii. Spróbuj w innym folderze.",
     restore: "Przywróć z kopii",
     restoreTitle: "Wybierz plik kopii",
-    fileType: "Kopia Life OS",
+    fileType: "Kopia Daypane",
     confirm: (file: string) =>
       `Przywrócić dane z pliku ${file}? Zastąpią wszystko, co jest teraz w aplikacji, a aplikacja uruchomi się ponownie. Obecne dane zostaną jako plik life-os-before-restore-….db w folderze z danymi.`,
     confirmButton: "Przywróć i uruchom ponownie",
     cancel: "Anuluj",
     restoreFailed:
-      "Przywracanie się nie udało, masz pierwotne dane. Spróbuj ponownie w Ustawienia → System.",
+      "Przywracanie się nie udało, masz pierwotne dane. Spróbuj ponownie w Ustawienia → Dane i bezpieczeństwo.",
     refusal: {
-      not_backup: "Ten plik nie jest kopią Life OS. Nic się nie zmieniło.",
+      not_backup: "Ten plik nie jest kopią Daypane. Nic się nie zmieniło.",
       newer:
-        "Kopia pochodzi z nowszej wersji Life OS. Najpierw zaktualizuj aplikację. Nic się nie zmieniło.",
+        "Kopia pochodzi z nowszej wersji Daypane. Najpierw zaktualizuj aplikację. Nic się nie zmieniło.",
       damaged:
         "Kopia jest uszkodzona, nie można jej przywrócić. Nic się nie zmieniło.",
       current: "To baza danych, której aplikacja właśnie używa.",
@@ -574,7 +604,7 @@ export const pl = (currency: string): Texts => ({
       mismatch: "PIN-y się nie zgadzają.",
       wrong: "Ten PIN jest błędny.",
     },
-    lockedTitle: "Life OS jest zablokowany",
+    lockedTitle: "Daypane jest zablokowany",
     enter: "PIN",
     unlock: "Odblokuj",
   },
@@ -656,7 +686,7 @@ export const pl = (currency: string): Texts => ({
     confirmRemove: "Na pewno usuń",
     cancel: "Anuluj",
     nameMissing: "Nazwij kalendarz.",
-    hint: "Tylko do odczytu: Life OS pokazuje kalendarz, którego już używasz, i nigdy go nie zmienia. Adres zostaje tylko na tym komputerze, poza bazą i kopiami.",
+    hint: "Tylko do odczytu: Daypane pokazuje kalendarz, którego już używasz, i nigdy go nie zmienia. Adres zostaje tylko na tym komputerze, poza bazą i kopiami.",
     warning:
       "Kto ma adres, może czytać kalendarz, więc nikomu go nie dawaj. Google może zamienić go na nowy (Resetuj).",
     where: "Gdzie znajdę adres",
@@ -709,7 +739,7 @@ export const pl = (currency: string): Texts => ({
     againDone: "Każdy ekran przedstawi się jeszcze raz.",
     modules: {
       today: {
-        what: "Twój dzień na jednym ekranie: ile masz pieniędzy na dziś, dzisiejsze nawyki, trzy główne zadania i główny cel.",
+        what: "Twój dzień na jednym ekranie: dzisiejsze nawyki, trzy główne zadania, dziennik i pieniądze na dziś.",
         how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem, wydatek zapiszesz przez Ctrl+N.",
       },
       habits: {

@@ -5,7 +5,7 @@ const plural = (count: number, words: [string, string, string]) =>
   forms("cs", count, words);
 
 export const cs = (currency: string): Texts => ({
-  appName: "Life OS",
+  appName: "Daypane",
   nav: "Moduly",
   modules: {
     today: "Dnes",
@@ -34,17 +34,36 @@ export const cs = (currency: string): Texts => ({
   },
   settings: {
     tabs: {
-      finance: "Finance",
-      recurring: "Opakované platby",
-      system: "Systém",
+      general: "Obecné",
+      today: "Dnes",
+      money: "Peníze",
+      calendar: "Kalendář",
+      data: "Data a zabezpečení",
     },
+    todayCards: "Karty na Dnes",
+    columnLeft: "Levý sloupec",
+    columnRight: "Pravý sloupec",
+    todayCardsHint: "V úzkém okně je pravý sloupec pod levým.",
+    cards: {
+      habits: "Návyky",
+      journal: "Deník",
+      calendar: "Kalendář",
+      tasks: "Hlavní úkoly",
+      money: "Peníze na dnešek",
+      goal: "Hlavní cíl",
+    },
+    startScreen: "Obrazovka po spuštění",
     trackMoney: "Sledovat peníze",
     trackMoneyHint:
       "Po vypnutí zmizí obrazovky Finance a Cíle a všechny částky v appce i v připomenutích. Nic se nesmaže.",
     autostart: "Spouštět po přihlášení",
     autostartError: "Spouštění po přihlášení teď nejde zjistit ani změnit.",
     checkins: "Připomenutí",
-    checkin: { morning: "Ranní připomenutí", evening: "Večerní připomenutí" },
+    checkin: {
+      morning: "Ranní připomenutí",
+      evening: "Večerní připomenutí",
+      journal: "Připomínka deníku",
+    },
     checkinTime: (name: string) => `${name}: čas`,
     checkinHint:
       "Notifikace přijde, jen když app v tu chvíli běží (i schovaná v liště).",
@@ -92,6 +111,7 @@ export const cs = (currency: string): Texts => ({
     income: "Příjem",
   },
   finance: {
+    refund: "Vratka",
     monthOverview: "Přehled měsíce",
     income: "Příjmy",
     expenses: "Výdaje",
@@ -120,7 +140,7 @@ export const cs = (currency: string): Texts => ({
       empty: "Doplň, kolik máš na účtech, a uvidíš, kolik je na každý den.",
       fill: "Doplnit účty",
       addPay:
-        "Přidej výplatu nebo jiný pravidelný příjem v Nastavení → Opakované platby a bude se počítat do výplaty.",
+        "Přidej výplatu nebo jiný pravidelný příjem v Nastavení → Peníze a bude se počítat do výplaty.",
       someUnknown:
         "Některý účet na běžné utrácení nemá zůstatek, proto se nepočítá.",
       how: "Jak se to počítá",
@@ -128,11 +148,16 @@ export const cs = (currency: string): Texts => ({
       bills: "Ještě odejde",
       setAside: "Stranou na cíle",
       toSplit: "Na rozdělení mezi dny",
+      payBooked: (name: string, amount: string, date: string) =>
+        `Připsáno podle plánu: ${name} ${amount}, ${date}. Sedí to?`,
+      payRight: "Sedí",
+      payWrong: "Nesedí, upravit",
       accountsBefore: "Na běžných účtech před dnešní útratou",
       free: "Volné",
       ceilingFree: "Zbývá do stropu",
       ceiling: "Měsíční strop",
       spent: "Zatím utraceno",
+      spentBefore: "Zatím utraceno bez dnešních nákupů",
       reserved: "Platby a cíle",
       perDay: (days: number) =>
         `Na den, celkem ${days} ${plural(days, ["den", "dny", "dní"])}`,
@@ -146,8 +171,9 @@ export const cs = (currency: string): Texts => ({
     budgetNotSet: "Měsíční strop není nastavený.",
     budgetOpenSettings: "Nastavit v Nastavení",
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
+    moreBack: (back: string) => `vrátilo se o ${back} víc, než se utratilo`,
     noCategoryLimits:
-      "Žádná kategorie nemá limit. Limity nastavíš v Nastavení → Kategorie.",
+      "Žádná kategorie nemá limit. Limity nastavíš v Nastavení → Peníze.",
     transactions: "Pohyby",
     filter: "Kategorie",
     allCategories: "Všechny kategorie",
@@ -167,10 +193,15 @@ export const cs = (currency: string): Texts => ({
     kind: "Typ",
     category: "Kategorie",
     date: "Datum",
+    refund: "Vratka: peníze zpátky, sníží útratu v kategorii",
+    refundHint:
+      "Počítá se k datu níže. Když chceš vidět, co opravdu stál minulý měsíc, dej datum nákupu.",
     note: "Poznámka",
     save: "Uložit",
     cancel: "Zrušit",
     errors: {
+      minus:
+        "Zadej částku bez mínusu. Když jde o vrácené peníze, zaškrtni Vratka.",
       amount: "Zadej částku větší než 0, nejvýš 2 desetinná místa.",
       category: "Vyber kategorii.",
       date: "Zadej platné datum.",
@@ -344,6 +375,8 @@ export const cs = (currency: string): Texts => ({
     type: "Typ",
     types: { check: "Ano/ne", count: "Počet", duration: "Čas (minuty)" },
     target: "Cíl na jeden den",
+    targetWeek: "Cíl na celý týden",
+    weekTotal: "Součet za týden",
     atMost: "Cíl je strop, chci ubírat",
     unit: "Jednotka",
     minValue: "Jako minimum se počítá od (nepovinné)",
@@ -398,6 +431,7 @@ export const cs = (currency: string): Texts => ({
     matrix: "Měsíční matice návyků",
     value: (unit: string | null) => (unit ? `Hodnota (${unit})` : "Hodnota"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueWeek: (target: string) => `${target} za týden`,
     valueAtMost: (target: string) => `Nejvýš ${target}`,
     valueTarget: (target: string) => `Cíl: ${target}`,
     valueClear: "Vymazat den",
@@ -420,7 +454,7 @@ export const cs = (currency: string): Texts => ({
   checkin: {
     morning: "Dobré ráno",
     evening: "Jaký byl den?",
-    locked: "Odemkni Life OS a podívej se na dnešek.",
+    locked: "Odemkni Daypane a podívej se na dnešek.",
     noHabits: "Dnes nemáš naplánovaný žádný návyk.",
     habits: (count: number) =>
       `Dnes máš ${count} ${plural(count, ["návyk", "návyky", "návyků"])}.`,
@@ -453,7 +487,7 @@ export const cs = (currency: string): Texts => ({
     todayWord: "dnes",
     enterValue: "Zapsat číslo",
     weekSum: (amount: string) => `${amount} tento týden`,
-    weekProgress: (done: number, target: number) =>
+    weekProgress: (done: string, target: string) =>
       `${done}/${target} tento týden`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks
@@ -472,7 +506,7 @@ export const cs = (currency: string): Texts => ({
     },
     intros: {
       language:
-        "Vyber jazyk a měnu. Obojí jde později změnit v Nastavení → Systém.",
+        "Vyber jazyk a měnu. Obojí jde později změnit v Nastavení → Obecné.",
       overview:
         "Sedm obrazovek. Každá se ti ještě představí, až ji poprvé otevřeš.",
       budget:
@@ -480,7 +514,7 @@ export const cs = (currency: string): Texts => ({
       habits:
         "Vyber si nejvýš 3 návyky, které chceš budovat. Další přidáš, až se některý zaběhne.",
       goal: "Na co šetříš? Cíl jde přidat i později v modulu Cíle.",
-      end: "Poslední dvě věci. Obojí jde později změnit v Nastavení → Systém.",
+      end: "Poslední dvě věci. Obojí jde později změnit v Nastavení.",
     },
     next: "Další",
     back: "Zpět",
@@ -525,17 +559,17 @@ export const cs = (currency: string): Texts => ({
     exportError: "Zálohu se nepodařilo uložit. Zkus jinou složku.",
     restore: "Obnovit ze zálohy",
     restoreTitle: "Vyber soubor zálohy",
-    fileType: "Záloha Life OS",
+    fileType: "Záloha Daypane",
     confirm: (file: string) =>
       `Obnovit data ze souboru ${file}? Nahradí všechno, co je teď v aplikaci, a aplikace se restartuje. Současná data zůstanou jako soubor life-os-before-restore-….db ve složce s daty.`,
     confirmButton: "Obnovit a restartovat",
     cancel: "Zrušit",
     restoreFailed:
-      "Obnova ze zálohy se nepovedla, máš původní data. Zkus to znovu v Nastavení → Systém.",
+      "Obnova ze zálohy se nepovedla, máš původní data. Zkus to znovu v Nastavení → Data a zabezpečení.",
     refusal: {
-      not_backup: "Tenhle soubor není záloha Life OS. Nic se nezměnilo.",
+      not_backup: "Tenhle soubor není záloha Daypane. Nic se nezměnilo.",
       newer:
-        "Záloha je z novější verze Life OS. Nejdřív aktualizuj aplikaci. Nic se nezměnilo.",
+        "Záloha je z novější verze Daypane. Nejdřív aktualizuj aplikaci. Nic se nezměnilo.",
       damaged: "Záloha je poškozená, obnovit nejde. Nic se nezměnilo.",
       current: "Tohle je databáze, kterou aplikace právě používá.",
       failed: "Soubor se nepodařilo přečíst nebo zkopírovat. Nic se nezměnilo.",
@@ -558,7 +592,7 @@ export const cs = (currency: string): Texts => ({
       mismatch: "PINy se neshodují.",
       wrong: "Tenhle PIN nesedí.",
     },
-    lockedTitle: "Life OS je zamčený",
+    lockedTitle: "Daypane je zamčený",
     enter: "PIN",
     unlock: "Odemknout",
   },
@@ -639,7 +673,7 @@ export const cs = (currency: string): Texts => ({
     confirmRemove: "Opravdu odebrat",
     cancel: "Zrušit",
     nameMissing: "Pojmenuj kalendář.",
-    hint: "Jen čtení: Life OS ukazuje kalendář, který už používáš, a nikdy ho nezmění. Adresa zůstává jen v tomhle počítači, mimo databázi a zálohy.",
+    hint: "Jen čtení: Daypane ukazuje kalendář, který už používáš, a nikdy ho nezmění. Adresa zůstává jen v tomhle počítači, mimo databázi a zálohy.",
     warning:
       "Kdo adresu má, kalendář si přečte, tak ji nikomu nedávej. Google ji umí vyměnit za novou (Resetovat).",
     where: "Kde adresu najdu",
@@ -692,7 +726,7 @@ export const cs = (currency: string): Texts => ({
     againDone: "Každá obrazovka se ti znovu představí.",
     modules: {
       today: {
-        what: "Tvůj den na jedné obrazovce: kolik máš na dnešek peněz, dnešní návyky, tři hlavní úkoly a hlavní cíl.",
+        what: "Tvůj den na jedné obrazovce: dnešní návyky, tři hlavní úkoly, deník a kolik máš na dnešek peněz.",
         how: "Začni tady každé ráno. Návyk odškrtneš jedním klikem, výdaj zapíšeš přes Ctrl+N.",
       },
       habits: {

@@ -15,6 +15,8 @@ import {
   noSpendLogs,
   weekSuccesses,
   statusForValue,
+  weekAmount,
+  weekResults,
   type ClickableHabit,
   type HabitRule,
   type HabitLog,
@@ -743,5 +745,58 @@ describe("needsToday (UX-01)", () => {
 
   it("times a week: today done is enough for today", () => {
     expect(needsToday(weekly, [], [log(TODAY, "done")], TODAY)).toBe(false);
+  });
+});
+
+describe("a total for the week (HAB-12)", () => {
+  // 25 km a week, started on Monday 5 October, today is Monday 26 October
+  const run: HabitRule = {
+    frequency: "weekly_count",
+    days_mask: null,
+    weekly_target: 1,
+    per_week: 1,
+    target_value: 25,
+    start_date: "2026-10-05",
+  };
+  const km = (date: string, value: number): HabitLog => ({
+    date,
+    status: "missed", // logged while 25 km was still meant for one day
+    value,
+  });
+
+  it("a week is met by the sum, however it was split and logged", () => {
+    const logs = [
+      km("2026-10-06", 8.1),
+      km("2026-10-08", 8.2),
+      km("2026-10-11", 8.7), // exactly 25, and not 24.999…
+      km("2026-10-13", 24.9),
+    ];
+    expect(weekResults(run, [], logs, TODAY)).toEqual([
+      { monday: "2026-10-05", successes: 25, judged: "success" },
+      { monday: "2026-10-12", successes: 24.9, judged: "missed" },
+      { monday: "2026-10-19", successes: 0, judged: "missed" },
+      { monday: "2026-10-26", successes: 0, judged: "skip" },
+    ]);
+  });
+
+  it("a day with a number counts as done, never as missed", () => {
+    const logs = [km("2026-10-21", 7.4)];
+    const days = dayStatuses(run, [], logs, "2026-10-20", "2026-10-21", TODAY);
+    expect([...days.values()]).toEqual(["pending", "done"]);
+  });
+
+  it("waits until the week has its total, one entry a day is enough", () => {
+    const wednesday = "2026-10-28";
+    const some = [km("2026-10-26", 7.4), km("2026-10-27", 10.25)];
+    expect(weekAmount(run, some, wednesday)).toBe(17.65);
+    // as in Týden: a day that has not come yet does not count
+    expect(weekAmount(run, some, "2026-10-26")).toBe(7.4);
+    expect(needsToday(run, [], some, wednesday)).toBe(true);
+    expect(needsToday(run, [], [...some, km(wednesday, 1)], wednesday)).toBe(
+      false,
+    );
+    expect(needsToday(run, [], [...some, km("2026-10-26", 8)], wednesday)).toBe(
+      false,
+    );
   });
 });

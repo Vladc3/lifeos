@@ -69,6 +69,19 @@ describe("validateTransactionForm (FIN-01, NFR-07)", () => {
     });
   });
 
+  it("FIN-19: only an expense can be a refund", () => {
+    const refund = { ...valid, refund: true };
+    expect(validateTransactionForm(refund, categories)).toMatchObject({
+      value: { refund: 1 },
+    });
+    const income = categories.find((c) => c.kind === "income");
+    const result = validateTransactionForm(
+      { ...refund, kind: "income", categoryId: String(income?.id) },
+      categories,
+    );
+    expect(result.ok && result.value.refund).toBeFalsy();
+  });
+
   it("keeps an archived current category valid when editing", () => {
     expect(
       validateTransactionForm({ ...valid, categoryId: "2" }, categories, 2).ok,

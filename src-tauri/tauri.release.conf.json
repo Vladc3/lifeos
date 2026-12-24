@@ -1,9 +1,17 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Life OS",
+  "productName": "Daypane",
   "identifier": "io.github.vladc3.lifeos",
   "bundle": {
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": true,
+    "windows": { "nsis": { "installerHooks": "installer/rename.nsh" } },
+    "linux": {
+      "deb": {
+        "conflicts": ["life-os"],
+        "replaces": ["life-os"],
+        "provides": ["life-os"]
+      }
+    }
   },
   "plugins": {
     "updater": {

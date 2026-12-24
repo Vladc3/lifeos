@@ -159,3 +159,25 @@ describe("financeOverview (FIN-11, D6)", () => {
     expect(financeOverview([goal, goal], []).saved).toBe(1200000);
   });
 });
+
+describe("refunds (FIN-19)", () => {
+  const refund = { ...expense("2026-11-03", 80), refund: 1 };
+
+  it("lower the expenses of the month and of the day they came", () => {
+    const rows = [expense("2026-11-02", 100), refund];
+    expect(monthTotals(rows)).toEqual({ income: 0, expense: 20, balance: -20 });
+    expect(dailySeries(rows, "2026-11")[2].expense).toBe(-80);
+  });
+
+  it("a category that got more back than it cost is listed last, so the list adds up", () => {
+    const label = { name: "x", icon: "x", color: "x" };
+    const shares = categoryShares({ 1: 300, 2: -80 }, [
+      { id: 1, ...label },
+      { id: 2, ...label },
+    ]);
+    expect(shares.map((s) => [s.id, s.percent])).toEqual([
+      [1, 100],
+      [2, null],
+    ]);
+  });
+});

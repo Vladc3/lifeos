@@ -7,7 +7,11 @@ interface MoneyRow {
   date: string;
   amount: number; // haléře
   kind: CategoryKind;
+  refund?: number; // FIN-19
 }
+
+/** A refund is a negative expense (FIN-19). */
+const signed = (row: MoneyRow) => (row.refund ? -row.amount : row.amount);
 
 export interface MonthDay {
   day: number;
@@ -25,7 +29,7 @@ export function dailySeries(rows: MoneyRow[], month: string): MonthDay[] {
   }));
   for (const row of rows) {
     if (monthOf(row.date) !== month) continue;
-    series[Number(row.date.slice(8)) - 1][row.kind] += row.amount;
+    series[Number(row.date.slice(8)) - 1][row.kind] += signed(row);
   }
   return series;
 }
@@ -35,7 +39,7 @@ export function monthTotals(rows: MoneyRow[]) {
   const sum = (kind: CategoryKind) =>
     rows
       .filter((row) => row.kind === kind)
-      .reduce((total, row) => total + row.amount, 0);
+      .reduce((total, row) => total + signed(row), 0);
   const income = sum("income");
   const expense = sum("expense");
   return { income, expense, balance: income - expense };
@@ -53,13 +57,20 @@ export function categoryShares<T extends CategoryLabel>(
   byCategory: Record<number, number>,
   categories: T[],
 ) {
-  const total = Object.values(byCategory).reduce((sum, n) => sum + n, 0);
+  // One that got more back than it cost is listed without a percentage (FIN-19).
+  const total = Object.values(byCategory).reduce(
+    (sum, n) => sum + Math.max(0, n),
+    0,
+  );
   return categories
     .filter((c) => byCategory[c.id])
     .map((c) => ({
       ...c,
       amount: byCategory[c.id],
-      percent: Math.round((byCategory[c.id] / total) * 100),
+      percent:
+        byCategory[c.id] > 0
+          ? Math.round((byCategory[c.id] / total) * 100)
+          : null,
     }))
     .sort((a, b) => b.amount - a.amount);
 }

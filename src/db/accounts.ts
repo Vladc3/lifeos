@@ -25,7 +25,8 @@ type Row = AccountInput &
 /** FIN-13: all accounts with today's balance. What is dated later does not count yet. */
 export async function listAccounts(db: Db, today: string): Promise<Account[]> {
   const byKind = (kind: "income" | "expense") =>
-    `coalesce((SELECT sum(t.amount) FROM transactions t JOIN categories c ON c.id = t.category_id
+    // a refund is a negative expense
+    `coalesce((SELECT sum(t.spent) FROM transactions t JOIN categories c ON c.id = t.category_id
        WHERE t.account_id = a.id AND c.kind = '${kind}' AND t.date <= $1), 0) AS ${kind}`;
   const rows = await db.select<Row[]>(
     `SELECT a.id, a.name, a.icon, a.opening_balance, a.archived_at, a.everyday,

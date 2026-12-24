@@ -266,6 +266,7 @@ function Shell({ db }: { db: Db }) {
               moneyHidden={moneyHidden}
               onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
               onOpenFinance={() => setActive("finance")}
+              onEdit={(transaction) => setDialog({ mode: "edit", transaction })}
               onOpenGoals={() => setActive("goals")}
               onOpenReview={() => setActive("review")}
             />

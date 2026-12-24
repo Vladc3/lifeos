@@ -128,6 +128,10 @@ export const sk = (currency: string): Texts => ({
       bills: "Ešte odíde",
       setAside: "Bokom na ciele",
       toSplit: "Na rozdelenie medzi dni",
+      payBooked: (name: string, amount: string, date: string) =>
+        `Pripísané podľa plánu: ${name} ${amount}, ${date}. Sedí to?`,
+      payRight: "Sedí",
+      payWrong: "Nesedí, upraviť",
       accountsBefore: "Na bežných účtoch pred dnešnou útratou",
       free: "Voľné",
       ceilingFree: "Zostáva do stropu",
@@ -344,6 +348,8 @@ export const sk = (currency: string): Texts => ({
     type: "Typ",
     types: { check: "Áno/nie", count: "Počet", duration: "Čas (minúty)" },
     target: "Cieľ na jeden deň",
+    targetWeek: "Cieľ na celý týždeň",
+    weekTotal: "Súčet za týždeň",
     atMost: "Cieľ je strop, chcem uberať",
     unit: "Jednotka",
     minValue: "Ako minimum sa počíta od (nepovinné)",
@@ -398,6 +404,7 @@ export const sk = (currency: string): Texts => ({
     matrix: "Návyky po dňoch",
     value: (unit: string | null) => (unit ? `Hodnota (${unit})` : "Hodnota"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueWeek: (target: string) => `${target} za týždeň`,
     valueAtMost: (target: string) => `Najviac ${target}`,
     valueTarget: (target: string) => `Cieľ: ${target}`,
     valueClear: "Vymazať deň",
@@ -453,7 +460,7 @@ export const sk = (currency: string): Texts => ({
     todayWord: "dnes",
     enterValue: "Zapísať číslo",
     weekSum: (amount: string) => `${amount} tento týždeň`,
-    weekProgress: (done: number, target: number) =>
+    weekProgress: (done: string, target: string) =>
       `${done}/${target} tento týždeň`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks

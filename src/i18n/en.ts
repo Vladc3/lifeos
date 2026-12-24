@@ -133,6 +133,10 @@ export const en = (currency: string) => ({
       bills: "Still to pay",
       setAside: "Put aside for goals",
       toSplit: "To split over the days",
+      payBooked: (name: string, amount: string, date: string) =>
+        `Booked by plan: ${name} ${amount}, ${date}. Is that what came?`,
+      payRight: "Yes",
+      payWrong: "No, change it",
       accountsBefore: "In your everyday accounts before today’s spending",
       free: "Free",
       ceilingFree: "Left of the ceiling",
@@ -349,6 +353,8 @@ export const en = (currency: string) => ({
     type: "Type",
     types: { check: "Yes/no", count: "Count", duration: "Time (minutes)" },
     target: "Target for one day",
+    targetWeek: "Target for the whole week",
+    weekTotal: "A total for the week",
     atMost: "The target is a ceiling, I want to cut down",
     unit: "Unit",
     minValue: "Counts as minimum from (optional)",
@@ -403,6 +409,7 @@ export const en = (currency: string) => ({
     matrix: "Monthly habit grid",
     value: (unit: string | null) => (unit ? `Value (${unit})` : "Value"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueWeek: (target: string) => `${target} in a week`,
     valueAtMost: (target: string) => `At most ${target}`,
     valueTarget: (target: string) => `Target: ${target}`,
     valueClear: "Clear the day",
@@ -459,7 +466,7 @@ export const en = (currency: string) => ({
     todayWord: "today",
     enterValue: "Enter number",
     weekSum: (amount: string) => `${amount} this week`,
-    weekProgress: (done: number, target: number) =>
+    weekProgress: (done: string, target: string) =>
       `${done}/${target} this week`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks

@@ -93,6 +93,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | HAB-09 | Šablony návyků | Při vytváření jde vybrat šablonu z kap. 10 a upravit ji |
 | HAB-10 | Automatický návyk „Den bez utrácení“ | Stav se počítá z transakcí podle CALC-10 a ručně nejde změnit |
 | HAB-11 | Návyk, kde je cíl strop („nejvýš 5 cigaret“) | Zaškrtávátko u typu počet/čas. Splněno = zapsaná hodnota ≤ cíl, i 0. Minimum nemá. Klik na Dnes i v matici se vždy zeptá na číslo |
+| HAB-12 | Cíl jako součet za týden („25 km týdně“) | Frekvence „Součet za týden“ u typu počet/čas. Každé zapsané číslo se přičte bez ohledu na dny a rozdělení. Týden je splněný, když součet ≥ cíl. Nemá minimum ani strop. Změna cíle přepočítá i minulé týdny (s varováním). Klik na Dnes se zeptá na číslo |
 | REV-01 | Týdenní review | V neděli se na Dnes nabídne review aktuálního týdne. 3 textová pole: co šlo, co nešlo, co změním. V modulu Review jde vyplnit nebo upravit review kteréhokoli minulého týdne (jedno na týden) |
 | REV-02 | Přehled týdne v review | Konzistence každého návyku za týden + celkové výdaje týdne podle kategorií |
 | REV-03 | Historie review | Seznam minulých review, řazeno od nejnovějšího |
@@ -132,6 +133,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-14 | Převody mezi vlastními účty | Částka, z účtu, na účet, datum, poznámka. Převod není výdaj ani příjem: strop (CALC-07) ani Den bez utrácení (CALC-10) se nezmění. Peníze na den (CALC-14) sníží převod na účet mimo běžné utrácení, převod zpátky je zvýší, mezi běžnými účty se nemění. Jde upravit a smazat |
 | FIN-15 | Celkem peněz | Součet zůstatků aktivních účtů a hodnoty investic. Účet bez doplněného zůstatku se nepočítá a app to řekne |
 | FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Systém. Zmizí moduly Finance a Cíle, jejich karty na Dnes, útrata v Týdnu a Deníku, záložky peněz v Nastavení, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
+| FIN-17 | Potvrzení připsané výplaty | Pravidelný příjem připsaný podle plánu se na Dnes 7 dní ptá, jestli sedí. „Sedí“ dotaz schová, „Nesedí, upravit“ otevře pohyb. Změněná částka je také odpověď. Příjem posunutý na pozdější den je nejbližší výplata pro CALC-14 |
 
 ## 6. Výpočty a pravidla
 
@@ -143,7 +145,7 @@ Všechny výpočty jsou čisté funkce v `src/lib`, každé pravidlo má vlastn�
 - **CALC-02 Úspěch a série.** Úspěch = stav `done` nebo `minimum`. U typu počet/čas je `done`, když `value ≥ target_value`, a `minimum`, když `min_value ≤ value < target_value`. Menší hodnota (nebo chybějící `min_value`) není úspěch. Série = počet úspěšných naplánovaných dní v řadě, končící dnes (pokud je dnes úspěch), jinak včera. Stav `rest` sérii nepřeruší ani nezvýší. `rest` jde nastavit pro kterýkoli naplánovaný den, i zpětně (nemoc se neplánuje). Naplánovaný den v minulosti bez záznamu = `missed`. Dnešek bez záznamu = `pending` a nepočítá se.
 - **CALC-03 Nikdy dvakrát.** Jeden `missed` sérii nepřeruší, jen ji nezvýší a návyk je ve stavu `at_risk`, dokud nepřijde další úspěch. Dva naplánované dny `missed` za sebou (nepočítají se `rest` a nenaplánované dny mezi nimi) = série 0. Příklad: ✓ ✓ ✗ ✓ = série 3, ✓ ✓ ✗ ✗ = série 0. `at_risk` platí jen při sérii větší než 0.
 - **CALC-04 Konzistence.** Úspěšné naplánované dny ÷ naplánované dny v období do včerejška včetně (dnes jen když už je úspěch) × 100, zaokrouhleno na celá %. Dny `rest` se nepočítají do jmenovatele. 0 naplánovaných dní = „–“. „X× týdně“ se počítá po týdnech: naplánováno = cíl týdne, splněno = úspěchy nejvýš do cíle. Týden patří do období, ve kterém končí. Běžící nebo neúplný týden se počítá, jen když je splněný. V trendu po dnech tyto návyky nejsou.
-- **weekly\_count.** Týden je úspěšný, když má ≥ `weekly_target` úspěchů. Série a CALC-03 se počítají v týdnech, probíhající týden je `pending`. Konzistence týdne = min(úspěchy, cíl) ÷ cíl. Neúplný týden (týden založení, týden s pauzou) se počítá jen, když je splněný; nesplněný není `missed`.
+- **weekly\_count.** Týden je úspěšný, když má ≥ `weekly_target` úspěchů. Série a CALC-03 se počítají v týdnech, probíhající týden je `pending`. Konzistence týdne = min(úspěchy, cíl) ÷ cíl. Neúplný týden (týden založení, týden s pauzou) se počítá jen, když je splněný; nesplněný není `missed`. Se součtem za týden (HAB-12, `per_week`) se místo úspěchů sčítají hodnoty a cílem je `target_value`; ve statistikách váží celý týden jako jedna splněná věc.
 - **CALC-05 Fáze.** Návyk je `building`, dokud neplatí zároveň: od `start_date` uplynulo ≥ 66 dní a konzistence za posledních 66 dní je ≥ 80 %. Pak je `established`. U `weekly_count` místo toho: od `start_date` uplynulo ≥ 9 celých ISO týdnů a průměrná konzistence týdne za posledních 9 celých týdnů je ≥ 80 %. Přechod je jednosměrný, proto se uloží do `habits.phase` ve chvíli, kdy podmínka poprvé platí.
 - **CALC-06 Limit budování.** Aktivních (ne pozastavených, ne archivovaných) návyků ve fázi `building` může být max 3. Vytvoření, obnovení nebo zrušení pozastavení 4. je zablokované. Automatický návyk HAB-10 se do limitu nepočítá a jde vždy obnovit i zrušit jeho pozastavení.
 
@@ -167,7 +169,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 
 | Tabulka | Sloupce | Poznámka |
 | --- | --- | --- |
-| habits | name, start\_date, icon, identity, type (`check` / `count` / `duration`), target\_value, unit, frequency (`daily` / `days` / `weekly_count`), days\_mask, weekly\_target, anchor, min\_version, min\_value, at\_most (HAB-11), auto\_rule (`null` / `no_spend`, od fáze 5), phase (`building` / `established`), archived\_at | days\_mask = bitová maska Po–Ne. phase se mění jen podle CALC-05 |
+| habits | name, start\_date, icon, identity, type (`check` / `count` / `duration`), target\_value, unit, frequency (`daily` / `days` / `weekly_count`), days\_mask, weekly\_target, anchor, min\_version, min\_value, at\_most (HAB-11), per\_week (HAB-12), auto\_rule (`null` / `no_spend`, od fáze 5), phase (`building` / `established`), archived\_at | days\_mask = bitová maska Po–Ne. phase se mění jen podle CALC-05 |
 | habit\_pauses | habit\_id, start\_date, end\_date | Pro CALC-01, end\_date null = stále pozastaveno |
 | habit\_logs | habit\_id, date, value, status (`done` / `minimum` / `missed` / `rest`), note | UNIQUE(habit\_id, date). Automatický návyk sem nezapisuje (CALC-10) |
 | daily\_tasks | date, title (1–80 znaků), done, position (1–3) | UNIQUE(date, position) = max 3 na date přímo v DB |
@@ -297,6 +299,7 @@ Každá fáze končí spustitelnou verzí, zelenými testy a tagem verze.
 | Deník | 1.3.0 | DEN-01 až DEN-03. Plán: `docs/plans/DEN-01-denik.md` |
 | Kalendář, mazání, úvod | 1.4.0 | KAL-01, KAL-02, SYS-05, ONB-06, ONB-07. Plány: `docs/plans/KAL-01-kalendar.md`, `docs/plans/SYS-05-mazani-a-uvod.md` |
 | Peníze do výplaty | 1.5.0 | CALC-14, FIN-16, UX-01. Plán: `docs/plans/UX-01-penize-do-vyplaty.md` |
+| Týdenní součet a výplata | 1.6.0 | HAB-12, FIN-17. Plán: `docs/plans/HAB-12-tydenni-soucet.md` |
 | Cíle na účtech | po 2.0.0 | Druhá část plánu `docs/plans/FIN-13-ucty.md` |
 
 **Výchozí kategorie** (limit nastaví uživatel v ONB-02):
@@ -340,6 +343,12 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.6
+
+Podle `docs/plans/HAB-12-tydenni-soucet.md` (zbylé nálezy z druhého kola simulovaných uživatelů):
+
+- Nové HAB-12 a FIN-17. Migrace `0016_week_total.sql`, nový klíč `pay_checked` v `settings`.
 
 ## Změny ve verzi 1.5
 

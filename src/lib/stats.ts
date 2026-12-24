@@ -5,6 +5,7 @@ import {
   dayUnits,
   isLoggable,
   isSuccess,
+  weekGoal,
   weekResults,
   type HabitLog,
   type HabitRule,
@@ -31,13 +32,15 @@ export function habitUnits(
 ): Units {
   if (habit.frequency !== "weekly_count")
     return dayUnits(habit, pauses, logs, from, to, today);
-  const target = habit.weekly_target ?? 1;
+  const target = weekGoal(habit);
+  // HAB-12: a week of 25 km weighs as one thing to do, not as 25.
+  const weight = habit.per_week ? target : 1;
   const units = { done: 0, planned: 0 };
   for (const week of weekResults(habit, pauses, logs, today)) {
     const sunday = addDays(week.monday, 6);
     if (sunday < from || sunday > to || week.judged === "skip") continue;
-    units.done += Math.min(week.successes, target);
-    units.planned += target;
+    units.done += Math.min(week.successes, target) / weight;
+    units.planned += target / weight;
   }
   return units;
 }
@@ -62,7 +65,7 @@ export function weekResult(
     // A past week cut by a pause or the start is left out, as on Návyky.
     const partial = week?.judged === "skip" && monday < weekStart(today);
     if (!active || !week || partial) return null;
-    units = { done: week.successes, planned: habit.weekly_target ?? 1 };
+    units = { done: week.successes, planned: weekGoal(habit) };
   } else units = dayUnits(habit, pauses, logs, monday, sunday, today);
   const percent = percentOf(units);
   return percent === null

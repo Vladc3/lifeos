@@ -18,7 +18,8 @@ import {
   habitStreak,
   isLoggable,
   needsToday,
-  weekSuccesses,
+  weekAmount,
+  weekGoal,
   type DayStatus,
 } from "../../lib/habits";
 import { formatValue, sumValues } from "../../lib/habitValue";
@@ -151,7 +152,9 @@ export function HabitsCard(props: {
                 type="button"
                 // How many cigarettes is never one click: ask for the number.
                 onClick={() =>
-                  row.habit.at_most ? setValueFor(row) : void click(row)
+                  row.habit.at_most || row.habit.per_week
+                    ? setValueFor(row)
+                    : void click(row)
                 }
                 aria-label={h.cell(
                   row.habit.name,
@@ -185,11 +188,17 @@ export function HabitsCard(props: {
                 <span className="block text-sm text-text-muted">
                   {weekly
                     ? t.weekProgress(
-                        weekSuccesses(row.logs, today),
-                        row.habit.weekly_target ?? 0,
+                        formatValue(
+                          weekAmount(row.habit, row.logs, today),
+                          null,
+                        ),
+                        formatValue(
+                          weekGoal(row.habit),
+                          row.habit.per_week ? row.habit.unit : null,
+                        ),
                       )
                     : h.streak(row.streak, false)}
-                  {row.habit.type !== "check" && (
+                  {row.habit.type !== "check" && !row.habit.per_week && (
                     <>
                       {" · "}
                       {/* A weekly habit already says "this week" before it. */}

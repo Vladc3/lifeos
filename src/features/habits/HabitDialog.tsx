@@ -62,6 +62,7 @@ const formOf = (h: Habit): HabitFormValues => ({
   minVersion: h.min_version ?? "",
   minValue: h.min_value?.toString() ?? "",
   atMost: h.at_most === 1,
+  perWeek: h.per_week === 1,
 });
 
 /** HAB-01 + HAB-09: new habit (optionally from a template); HAB-02: edit. */
@@ -129,7 +130,9 @@ export function HabitDialog(props: {
       !confirmFrequency &&
       (v.frequency !== habit.frequency ||
         v.days_mask !== habit.days_mask ||
-        v.weekly_target !== habit.weekly_target)
+        v.weekly_target !== habit.weekly_target ||
+        v.per_week !== habit.per_week ||
+        (v.per_week === 1 && v.target_value !== habit.target_value))
     ) {
       setConfirmFrequency(true);
       return;
@@ -156,6 +159,8 @@ export function HabitDialog(props: {
   }
 
   const measured = values.type !== "check";
+  const perWeek =
+    measured && values.perWeek && values.frequency === "weekly_count"; // HAB-12
 
   return (
     <dialog
@@ -244,7 +249,9 @@ export function HabitDialog(props: {
             {measured && (
               <div className="flex gap-3">
                 <label className="block flex-1">
-                  <span className="label">{t.target}</span>
+                  <span className="label">
+                    {perWeek ? t.targetWeek : t.target}
+                  </span>
                   <input
                     inputMode="numeric"
                     value={values.target}
@@ -260,7 +267,11 @@ export function HabitDialog(props: {
                     className="field"
                   />
                 </label>
-                <label className={values.atMost ? "hidden" : "block flex-1"}>
+                <label
+                  className={
+                    values.atMost || perWeek ? "hidden" : "block flex-1"
+                  }
+                >
                   <span className="label">{t.minValue}</span>
                   <input
                     inputMode="numeric"
@@ -272,7 +283,7 @@ export function HabitDialog(props: {
               </div>
             )}
 
-            {measured && (
+            {measured && !perWeek && (
               <label className="flex items-center gap-3">
                 <input
                   type="checkbox"
@@ -292,13 +303,27 @@ export function HabitDialog(props: {
                       <input
                         type="radio"
                         name="habit-frequency"
-                        checked={values.frequency === frequency}
-                        onChange={() => set({ frequency })}
+                        checked={values.frequency === frequency && !perWeek}
+                        onChange={() => set({ frequency, perWeek: false })}
                         className="accent-text"
                       />
                       {t.frequencies[frequency]}
                     </label>
                   ),
+                )}
+                {measured && (
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="habit-frequency"
+                      checked={perWeek}
+                      onChange={() =>
+                        set({ frequency: "weekly_count", perWeek: true })
+                      }
+                      className="accent-text"
+                    />
+                    {t.weekTotal}
+                  </label>
                 )}
               </div>
               {values.frequency === "days" && (
@@ -318,7 +343,7 @@ export function HabitDialog(props: {
                   ))}
                 </div>
               )}
-              {values.frequency === "weekly_count" && (
+              {values.frequency === "weekly_count" && !perWeek && (
                 <label className="block w-40">
                   <span className="label">{t.weeklyTarget}</span>
                   <input

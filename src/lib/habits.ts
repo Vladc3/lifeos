@@ -2,6 +2,7 @@
 // "today" is always a parameter. dayStatuses is the single source of what a
 // day was; streak (and later consistency and phase) only read from it.
 import { addDays, daysBetween, isoWeekday, weekStart } from "./dates";
+import { sumValues } from "./habitValue";
 
 export type Frequency = "daily" | "days" | "weekly_count";
 export type LogStatus = "done" | "minimum" | "missed" | "rest";
@@ -12,6 +13,8 @@ export interface HabitRule {
   days_mask: number | null; // bit 0 = Monday … bit 6 = Sunday
   weekly_target: number | null;
   start_date: string; // local YYYY-MM-DD (PRD v0.7, C1)
+  target_value?: number | null;
+  per_week?: number; // HAB-12: 1 = target_value is the total of a week
 }
 
 export interface Pause {
@@ -27,6 +30,20 @@ export interface HabitLog {
 
 export const isSuccess = (status: DayStatus) =>
   status === "done" || status === "minimum";
+
+/** HAB-12: a day adds its number whatever its status, so the target can change. */
+const statusOf = (habit: HabitRule, log: HabitLog): LogStatus =>
+  habit.per_week && (log.value ?? 0) > 0 ? "done" : log.status;
+
+/** What one successful day adds to its week: once, or its number (HAB-12). */
+const dayAmount = (habit: HabitRule, log: HabitLog) =>
+  habit.per_week ? (log.value ?? 0) : 1;
+
+/** What a weekly_count week needs: X times, or the total (HAB-12). */
+export const weekGoal = (habit: HabitRule) =>
+  (habit.per_week ? habit.target_value : habit.weekly_target) ?? 1;
+
+const cents = (sum: number) => Math.round(sum * 100) / 100; // 8.1 + 8.2 + 8.7 = 25
 
 function isPaused(pauses: Pause[], date: string): boolean {
   return pauses.some(
@@ -75,7 +92,7 @@ export function dayStatuses(
   to: string,
   today: string,
 ): Map<string, DayStatus> {
-  const logged = new Map(logs.map((log) => [log.date, log.status]));
+  const logged = new Map(logs.map((log) => [log.date, statusOf(habit, log)]));
   const result = new Map<string, DayStatus>();
   const weekly = habit.frequency === "weekly_count";
   for (let date = from; date <= to; date = addDays(date, 1)) {
@@ -136,17 +153,17 @@ export function weekResults(
   logs: HabitLog[],
   today: string,
 ): { monday: string; successes: number; judged: Judged }[] {
-  const done = new Set(
+  const done = new Map(
     logs
       .filter(
         (l) =>
-          (l.status === "done" || l.status === "minimum") &&
+          isSuccess(statusOf(habit, l)) &&
           l.date <= today &&
           isLoggable(habit, pauses, l.date, today),
       )
-      .map((l) => l.date),
+      .map((l) => [l.date, dayAmount(habit, l)]),
   );
-  const target = habit.weekly_target ?? 1;
+  const target = weekGoal(habit);
   const thisWeek = weekStart(today);
   const weeks = [];
   for (
@@ -158,7 +175,7 @@ export function weekResults(
     let partial = monday < habit.start_date;
     for (let d = 0; d < 7; d++) {
       const date = addDays(monday, d);
-      if (done.has(date)) successes++;
+      successes = cents(successes + (done.get(date) ?? 0));
       if (date >= habit.start_date && isPaused(pauses, date)) partial = true;
     }
     const judged: Judged =
@@ -296,7 +313,7 @@ export function reachesEstablished(
   if (habit.frequency === "weekly_count") {
     // ≥ 9 full ISO weeks and average weekly consistency ≥ 80 % over the last 9
     if (fullWeeks(habit, today) < ESTABLISH_WEEKS) return false;
-    const target = habit.weekly_target ?? 1;
+    const target = weekGoal(habit);
     const lastNine = weekResults(habit, pauses, logs, today)
       .slice(0, -1) // the current week is not full
       .slice(-ESTABLISH_WEEKS);
@@ -412,11 +429,12 @@ export function needsToday(
   today: string,
 ): boolean {
   if (!isLoggable(habit, pauses, today, today)) return false;
-  const status = logs.find((l) => l.date === today)?.status;
+  const log = logs.find((l) => l.date === today);
+  const status = log && statusOf(habit, log);
   if (status && status !== "missed") return false;
   return (
     habit.frequency !== "weekly_count" ||
-    weekSuccesses(logs, today) < (habit.weekly_target ?? 1)
+    weekAmount(habit, logs, today) < weekGoal(habit)
   );
 }
 
@@ -427,4 +445,14 @@ export function weekSuccesses(logs: HabitLog[], today: string): number {
   return logs.filter(
     (l) => l.date >= monday && l.date <= sunday && isSuccess(l.status),
   ).length;
+}
+
+/** The week so far: successes, or the total of its numbers (HAB-12). */
+export function weekAmount(
+  habit: HabitRule,
+  logs: HabitLog[],
+  today: string,
+): number {
+  if (!habit.per_week) return weekSuccesses(logs, today);
+  return sumValues(logs, weekStart(today), today);
 }

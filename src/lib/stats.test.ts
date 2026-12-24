@@ -241,3 +241,31 @@ describe("planForWeek (UX-01)", () => {
     expect(planForWeek(TODAY, [review("2026-11-02", "")])).toBeNull();
   });
 });
+
+describe("a total for the week in statistics (HAB-12)", () => {
+  const run: HabitRule = {
+    ...weekly("2026-10-26", 1),
+    per_week: 1,
+    target_value: 25,
+  };
+  const km = (date: string, value: number): HabitLog => ({
+    date,
+    status: "done",
+    value,
+  });
+  const own = [km("2026-10-28", 30), km("2026-11-04", 12.5)];
+
+  it("the week says how much of how much", () => {
+    expect(weekResult(run, [], own, "2026-11-02", TODAY)).toEqual({
+      done: 12.5,
+      planned: 25,
+      percent: 50,
+    });
+  });
+
+  it("25 km do not outweigh the other habits: a week is one thing to do", () => {
+    expect(habitUnits(run, [], own, "2026-11-01", "2026-11-30", TODAY)).toEqual(
+      { done: 1.5, planned: 2 },
+    );
+  });
+});

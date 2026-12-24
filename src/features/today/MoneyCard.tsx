@@ -2,10 +2,12 @@ import { useEffect, useState, type CSSProperties } from "react";
 import {
   categoriesOver,
   loadMoneyToday,
+  payChecked,
+  payToCheck,
   type MoneyToday,
 } from "../../db/moneyToday";
 import { generateRecurring } from "../../db/recurring";
-import { spentByDay } from "../../db/transactions";
+import { spentByDay, type Transaction } from "../../db/transactions";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { budgetSplit } from "../../lib/dailyLimit";
@@ -24,12 +26,14 @@ export function MoneyCard(props: {
   today: string;
   dataVersion: number;
   onOpenFinance: () => void;
+  onEdit: (transaction: Transaction) => void;
 }) {
   const { db, today, dataVersion } = props;
   // null = no balance and no ceiling; undefined = still loading
   const [money, setMoney] = useState<MoneyToday | null | undefined>();
   const [week, setWeek] = useState<{ date: string; spent: number }[]>([]);
   const [over, setOver] = useState<{ name: string; over: number }[]>([]);
+  const [pay, setPay] = useState<Transaction | null>(null); // FIN-17
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,14 +52,16 @@ export function MoneyCard(props: {
         return;
       }
       const dates = [6, 5, 4, 3, 2, 1, 0].map((back) => addDays(today, -back));
-      const [value, spent, overLimit] = await Promise.all([
+      const [value, spent, overLimit, booked] = await Promise.all([
         loadMoneyToday(db, today),
         spentByDay(db, addDays(today, -6), today),
         categoriesOver(db, today),
+        payToCheck(db, today),
       ]);
       if (!current) return;
       setMoney(value);
       setOver(overLimit);
+      setPay(booked);
       setWeek(dates.map((date) => ({ date, spent: spent[date] ?? 0 })));
       setError(null);
     }
@@ -80,6 +86,36 @@ export function MoneyCard(props: {
         </p>
       )}
       {money && <Today money={money} week={week} />}
+      {pay && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p>
+            {t.payBooked(
+              pay.note ?? "",
+              formatMoney(pay.amount),
+              formatDate(pay.date),
+            )}
+          </p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() =>
+              void payChecked(db, pay.id).then(
+                () => payToCheck(db, today).then(setPay),
+                () => setError(ui.saveError),
+              )
+            }
+          >
+            {t.payRight}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => props.onEdit(pay)}
+          >
+            {t.payWrong}
+          </button>
+        </div>
+      )}
       {over.length > 0 && (
         <p className="mt-3 text-sm text-warning">
           {t.categoriesOver(

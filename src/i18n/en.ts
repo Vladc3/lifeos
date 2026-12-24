@@ -34,17 +34,37 @@ export const en = (currency: string) => ({
   },
   settings: {
     tabs: {
-      finance: "Finance",
-      recurring: "Recurring payments",
-      system: "System",
+      general: "General",
+      today: "Today",
+      money: "Money",
+      calendar: "Calendar",
+      data: "Data and security",
     },
+    todayCards: "Cards on Today",
+    columnLeft: "Left column",
+    columnRight: "Right column",
+    todayCardsHint:
+      "In a narrow window the right column is under the left one.",
+    cards: {
+      habits: "Habits",
+      journal: "Diary",
+      calendar: "Calendar",
+      tasks: "Main tasks",
+      money: "Money for today",
+      goal: "Main goal",
+    },
+    startScreen: "Screen after start",
     trackMoney: "Track money",
     trackMoneyHint:
       "Turned off, the Finance and Goals screens and all amounts in the app and in reminders go away. Nothing is deleted.",
     autostart: "Start after login",
     autostartError: "Start after login can't be read or changed right now.",
     checkins: "Reminders",
-    checkin: { morning: "Morning reminder", evening: "Evening reminder" },
+    checkin: {
+      morning: "Morning reminder",
+      evening: "Evening reminder",
+      journal: "Diary reminder",
+    },
     checkinTime: (name: string) => `${name}: time`,
     checkinHint:
       "You only get the notification if the app is running at that moment (hidden in the tray is fine).",
@@ -487,7 +507,7 @@ export const en = (currency: string) => ({
     },
     intros: {
       language:
-        "Pick your language and currency. You can change both later in Settings → System.",
+        "Pick your language and currency. You can change both later in Settings → General.",
       overview:
         "Seven screens. Each one introduces itself again when you first open it.",
       budget:
@@ -495,7 +515,7 @@ export const en = (currency: string) => ({
       habits:
         "Pick up to 3 habits you want to build. You can add another once one of them sticks.",
       goal: "What are you saving for? You can also add a goal later in Goals.",
-      end: "Two last things. You can change both later in Settings → System.",
+      end: "Two last things. You can change both later in Settings.",
     },
     next: "Next",
     back: "Back",
@@ -546,7 +566,7 @@ export const en = (currency: string) => ({
     confirmButton: "Restore and restart",
     cancel: "Cancel",
     restoreFailed:
-      "The restore failed and you still have your original data. Try again in Settings → System.",
+      "The restore failed and you still have your original data. Try again in Settings → Data and security.",
     refusal: {
       not_backup: "This file is not a Daypane backup. Nothing changed.",
       newer:

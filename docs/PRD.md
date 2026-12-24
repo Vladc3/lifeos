@@ -186,7 +186,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | accounts | name, icon, everyday (CALC-14), opening\_balance, archived\_at | opening\_balance null = zůstatek ještě nedoplněný. Název je mezi aktivními jedinečný |
 | transfers | date, amount, from\_account\_id, to\_account\_id, note | amount > 0, účty různé |
 | journal\_entries | date, text, mood, energy | PRIMARY KEY(date), mood a energy 1–5 nebo NULL |
-| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání) a další |
+| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání), checkin\_journal (chybí = vypnuto) a checkin\_sent\_journal, today\_cards (JSON: karta, sloupec, zobrazená), start\_screen (modul) a další |
 
 ## 8. UI a design
 
@@ -261,6 +261,8 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | SYS-03 | Běží jen jedna instance. Druhé spuštění ukáže okno první instance a skončí (tauri-plugin-sql nemá busy_timeout, dva procesy nad jednou DB by dostaly `SQLITE_BUSY`) |
 | SYS-04 | Aktualizace: appka se nejvýš jednou denně zeptá GitHubu na novou verzi (jde vypnout v Nastavení → Systém, tam je i ruční kontrola). Nainstaluje ji až po kliknutí, předtím uloží zálohu do složky s daty. Bez zálohy nebo s neplatným podpisem se nic nezmění. Nepovedená automatická kontrola mlčí. Na Linuxu se sám vymění jen AppImage, jinak appka pošle na GitHub |
 | SYS-05 | Smazat jde všechno, co uživatel založí. Appka se vždy zeptá a řekne, co zmizí spolu s tím: návyk se zapsanými dny, cíl a investice s vklady. Opakovaná platba jde smazat, dokud z ní nevznikla transakce, účet, dokud ho nic nepoužívá (poslední aktivní nikdy), kategorie podle FIN-03. Jinak appka řekne proč a zůstává archiv |
+| NAS-01 | Nastavení po částech: Obecné, Dnes, Peníze, Kalendář, Data a zabezpečení | Bez sledování peněz (FIN-16) zůstane v Penězích jen vypínač |
+| NAS-02 | Karty na Dnes, obrazovka po spuštění, připomínka deníku | Každou kartu jde skrýt a posunout i do druhého sloupce, z klávesnice i myší. Obrazovka po spuštění je výchozí Dnes; klik na připomínku otevře vždy Dnes. Připomínka deníku má vlastní čas, výchozí je vypnutá, nepřijde, když už je dnes zapsáno, a večerní check-in pak na deník neupozorňuje |
 
 **Tech stack**
 
@@ -349,6 +351,7 @@ Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02),
 ## Změny ve verzi 1.7
 
 - PUB-06: appka se jmenuje Daypane.
+- NAS-01, NAS-02: nastavení po částech, volba karet na Dnes, obrazovka po spuštění, zvláštní připomínka deníku. První den týdne se vrátí s kalendářem v 1.8, protože týden od pondělí je i v sériích a v uložených týdnech.
 - FIN-19: vratka snižuje výdaje své kategorie, mění rozhodnutí Q8. Migrace 0017 přidává do `transactions` sloupce `refund` a dopočítaný `spent`. Schválil vlastník 2026-12-24.
 - DNE-03, DNE-06: peníze na Dnes jsou malá karta pod úkoly, první jsou návyky a deník. Zadal vlastník 2026-12-24.
 

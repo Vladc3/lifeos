@@ -36,10 +36,25 @@ export const pl = (currency: string): Texts => ({
   },
   settings: {
     tabs: {
-      finance: "Finanse",
-      recurring: "Płatności cykliczne",
-      system: "System",
+      general: "Ogólne",
+      today: "Dziś",
+      money: "Pieniądze",
+      calendar: "Kalendarz",
+      data: "Dane i bezpieczeństwo",
     },
+    todayCards: "Karty na ekranie Dziś",
+    columnLeft: "Lewa kolumna",
+    columnRight: "Prawa kolumna",
+    todayCardsHint: "W wąskim oknie prawa kolumna jest pod lewą.",
+    cards: {
+      habits: "Nawyki",
+      journal: "Dziennik",
+      calendar: "Kalendarz",
+      tasks: "Główne zadania",
+      money: "Pieniądze na dziś",
+      goal: "Główny cel",
+    },
+    startScreen: "Ekran po uruchomieniu",
     trackMoney: "Śledź pieniądze",
     trackMoneyHint:
       "Po wyłączeniu znikną ekrany Finanse i Cele oraz wszystkie kwoty w aplikacji i w przypomnieniach. Nic nie zostanie usunięte.",
@@ -50,6 +65,7 @@ export const pl = (currency: string): Texts => ({
     checkin: {
       morning: "Poranne przypomnienie",
       evening: "Wieczorne przypomnienie",
+      journal: "Przypomnienie o dzienniku",
     },
     checkinTime: (name: string) => `${name}: godzina`,
     checkinHint:
@@ -495,7 +511,7 @@ export const pl = (currency: string): Texts => ({
     },
     intros: {
       language:
-        "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → System.",
+        "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → Ogólne.",
       overview:
         "Siedem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
       budget:
@@ -503,7 +519,7 @@ export const pl = (currency: string): Texts => ({
       habits:
         "Wybierz najwyżej 3 nawyki, które chcesz budować. Kolejny dodasz, gdy któryś się utrwali.",
       goal: "Na co oszczędzasz? Cel możesz dodać też później w module Cele.",
-      end: "Ostatnie dwie rzeczy. Obie zmienisz później w Ustawienia → System.",
+      end: "Ostatnie dwie rzeczy. Obie zmienisz później w Ustawieniach.",
     },
     next: "Dalej",
     back: "Wstecz",
@@ -554,7 +570,7 @@ export const pl = (currency: string): Texts => ({
     confirmButton: "Przywróć i uruchom ponownie",
     cancel: "Anuluj",
     restoreFailed:
-      "Przywracanie się nie udało, masz pierwotne dane. Spróbuj ponownie w Ustawienia → System.",
+      "Przywracanie się nie udało, masz pierwotne dane. Spróbuj ponownie w Ustawienia → Dane i bezpieczeństwo.",
     refusal: {
       not_backup: "Ten plik nie jest kopią Daypane. Nic się nie zmieniło.",
       newer:

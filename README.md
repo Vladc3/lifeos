@@ -27,7 +27,7 @@ It also answers one question every morning: how much can I spend today?
 - **Calendar**: today's events from the Google, iCloud or other calendar you already use, read only, through its iCal address.
 - **System**: morning and evening reminders, start on login, backup and restore, optional PIN lock.
 
-The UI speaks English, Czech, Slovak and Polish, with amounts in euros, Czech crowns or Polish złoty. The first run follows your system language; you can change both in **Settings → System**. Changing the currency does not convert amounts.
+The UI speaks English, Czech, Slovak and Polish, with amounts in euros, Czech crowns or Polish złoty. The first run follows your system language; you can change both in **Settings → General**. Changing the currency does not convert amounts.
 
 | Today                                    | Habits                                        |
 | ---------------------------------------- | --------------------------------------------- |
@@ -64,11 +64,11 @@ A plain binary from `npm run build:release` shows Windows check-in notifications
 
 ### Updates
 
-From 1.1.0 the app checks GitHub once a day and offers a new version. It installs only after a click, backs up the database first and verifies the signature. The check can be turned off in **Settings → System**. On Linux only the AppImage replaces itself; other builds just tell you about the new version.
+From 1.1.0 the app checks GitHub once a day and offers a new version. It installs only after a click, backs up the database first and verifies the signature. The check can be turned off in **Settings → General**. On Linux only the AppImage replaces itself; other builds just tell you about the new version.
 
 ### Backup and PIN
 
-- **Settings → System → Export backup** saves everything as one `.db` file. It is not encrypted.
+- **Settings → Data and security → Export backup** saves everything as one `.db` file. It is not encrypted.
 - **Restore from backup** checks the file first, then restarts the app with it. The replaced data stays next to the database as `life-os-before-restore-….db`.
 - The PIN is a screen lock on start, not encryption. Forgotten it? Quit the app and remove it from the database:
 

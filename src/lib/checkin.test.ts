@@ -217,3 +217,34 @@ it("FIN-16: with money hidden no reminder mentions it", () => {
     "123",
   );
 });
+
+describe("the diary reminder of its own (NAS-02)", () => {
+  it("is off until it gets a time", () => {
+    expect(dueCheckin(TODAY, "20:30:00", none)).toBeNull();
+    const on = set({ checkin_journal: "20:30" });
+    expect(dueCheckin(TODAY, "20:30:00", on)).toBe("journal");
+    expect(
+      dueCheckin(TODAY, "20:30:00", { ...on, checkin_sent_journal: TODAY }),
+    ).toBeNull();
+  });
+
+  it("at the same time as the evening one both come, one after the other", () => {
+    const both = set({ checkin_evening: "21:00", checkin_journal: "21:00" });
+    expect(dueCheckin(TODAY, "21:00:00", both)).toBe("evening");
+    expect(
+      dueCheckin(TODAY, "21:00:30", { ...both, checkin_sent_evening: TODAY }),
+    ).toBe("journal");
+  });
+
+  it("only asks for the diary, a locked app stays silent about it", () => {
+    const input = { kind: "journal" as const, habits: [], money: null };
+    const rest = { spentToday: 5000, reviewDue: true };
+    expect(checkinContent({ ...input, ...rest })).toEqual({
+      title: "Deník",
+      body: "Napiš pár slov do deníku.",
+    });
+    expect(checkinContent({ ...input, ...rest, locked: true }).body).toBe(
+      "Odemkni Daypane a podívej se na dnešek.",
+    );
+  });
+});

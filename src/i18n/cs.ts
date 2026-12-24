@@ -34,17 +34,36 @@ export const cs = (currency: string): Texts => ({
   },
   settings: {
     tabs: {
-      finance: "Finance",
-      recurring: "Opakované platby",
-      system: "Systém",
+      general: "Obecné",
+      today: "Dnes",
+      money: "Peníze",
+      calendar: "Kalendář",
+      data: "Data a zabezpečení",
     },
+    todayCards: "Karty na Dnes",
+    columnLeft: "Levý sloupec",
+    columnRight: "Pravý sloupec",
+    todayCardsHint: "V úzkém okně je pravý sloupec pod levým.",
+    cards: {
+      habits: "Návyky",
+      journal: "Deník",
+      calendar: "Kalendář",
+      tasks: "Hlavní úkoly",
+      money: "Peníze na dnešek",
+      goal: "Hlavní cíl",
+    },
+    startScreen: "Obrazovka po spuštění",
     trackMoney: "Sledovat peníze",
     trackMoneyHint:
       "Po vypnutí zmizí obrazovky Finance a Cíle a všechny částky v appce i v připomenutích. Nic se nesmaže.",
     autostart: "Spouštět po přihlášení",
     autostartError: "Spouštění po přihlášení teď nejde zjistit ani změnit.",
     checkins: "Připomenutí",
-    checkin: { morning: "Ranní připomenutí", evening: "Večerní připomenutí" },
+    checkin: {
+      morning: "Ranní připomenutí",
+      evening: "Večerní připomenutí",
+      journal: "Připomínka deníku",
+    },
     checkinTime: (name: string) => `${name}: čas`,
     checkinHint:
       "Notifikace přijde, jen když app v tu chvíli běží (i schovaná v liště).",
@@ -481,7 +500,7 @@ export const cs = (currency: string): Texts => ({
     },
     intros: {
       language:
-        "Vyber jazyk a měnu. Obojí jde později změnit v Nastavení → Systém.",
+        "Vyber jazyk a měnu. Obojí jde později změnit v Nastavení → Obecné.",
       overview:
         "Sedm obrazovek. Každá se ti ještě představí, až ji poprvé otevřeš.",
       budget:
@@ -489,7 +508,7 @@ export const cs = (currency: string): Texts => ({
       habits:
         "Vyber si nejvýš 3 návyky, které chceš budovat. Další přidáš, až se některý zaběhne.",
       goal: "Na co šetříš? Cíl jde přidat i později v modulu Cíle.",
-      end: "Poslední dvě věci. Obojí jde později změnit v Nastavení → Systém.",
+      end: "Poslední dvě věci. Obojí jde později změnit v Nastavení.",
     },
     next: "Další",
     back: "Zpět",
@@ -540,7 +559,7 @@ export const cs = (currency: string): Texts => ({
     confirmButton: "Obnovit a restartovat",
     cancel: "Zrušit",
     restoreFailed:
-      "Obnova ze zálohy se nepovedla, máš původní data. Zkus to znovu v Nastavení → Systém.",
+      "Obnova ze zálohy se nepovedla, máš původní data. Zkus to znovu v Nastavení → Data a zabezpečení.",
     refusal: {
       not_backup: "Tenhle soubor není záloha Daypane. Nic se nezměnilo.",
       newer:

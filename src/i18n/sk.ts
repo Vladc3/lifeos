@@ -34,17 +34,36 @@ export const sk = (currency: string): Texts => ({
   },
   settings: {
     tabs: {
-      finance: "Financie",
-      recurring: "Opakované platby",
-      system: "Systém",
+      general: "Všeobecné",
+      today: "Dnes",
+      money: "Peniaze",
+      calendar: "Kalendár",
+      data: "Dáta a zabezpečenie",
     },
+    todayCards: "Karty na Dnes",
+    columnLeft: "Ľavý stĺpec",
+    columnRight: "Pravý stĺpec",
+    todayCardsHint: "V úzkom okne je pravý stĺpec pod ľavým.",
+    cards: {
+      habits: "Návyky",
+      journal: "Denník",
+      calendar: "Kalendár",
+      tasks: "Hlavné úlohy",
+      money: "Peniaze na dnešok",
+      goal: "Hlavný cieľ",
+    },
+    startScreen: "Obrazovka po spustení",
     trackMoney: "Sledovať peniaze",
     trackMoneyHint:
       "Po vypnutí zmiznú obrazovky Financie a Ciele a všetky sumy v appke aj v pripomenutiach. Nič sa nezmaže.",
     autostart: "Spúšťať po prihlásení",
     autostartError: "Spúšťanie po prihlásení sa teraz nedá zistiť ani zmeniť.",
     checkins: "Pripomenutia",
-    checkin: { morning: "Ranné pripomenutie", evening: "Večerné pripomenutie" },
+    checkin: {
+      morning: "Ranné pripomenutie",
+      evening: "Večerné pripomenutie",
+      journal: "Pripomienka denníka",
+    },
     checkinTime: (name: string) => `${name}: čas`,
     checkinHint:
       "Notifikácia príde, len keď appka v tej chvíli beží (aj skrytá v lište).",
@@ -481,7 +500,7 @@ export const sk = (currency: string): Texts => ({
     },
     intros: {
       language:
-        "Vyber jazyk a menu. Oboje sa dá neskôr zmeniť v Nastavenia → Systém.",
+        "Vyber jazyk a menu. Oboje sa dá neskôr zmeniť v Nastavenia → Všeobecné.",
       overview:
         "Sedem obrazoviek. Každá sa ti ešte predstaví, keď ju prvýkrát otvoríš.",
       budget:
@@ -489,7 +508,7 @@ export const sk = (currency: string): Texts => ({
       habits:
         "Vyber si najviac 3 návyky, ktoré chceš budovať. Ďalší pridáš, až sa niektorý zabehne.",
       goal: "Na čo sporíš? Cieľ sa dá pridať aj neskôr v module Ciele.",
-      end: "Posledné dve veci. Oboje sa dá neskôr zmeniť v Nastavenia → Systém.",
+      end: "Posledné dve veci. Oboje sa dá neskôr zmeniť v Nastaveniach.",
     },
     next: "Ďalej",
     back: "Späť",
@@ -540,7 +559,7 @@ export const sk = (currency: string): Texts => ({
     confirmButton: "Obnoviť a reštartovať",
     cancel: "Zrušiť",
     restoreFailed:
-      "Obnova zo zálohy sa nepodarila, máš pôvodné dáta. Skús to znova v Nastavenia → Systém.",
+      "Obnova zo zálohy sa nepodarila, máš pôvodné dáta. Skús to znova v Nastavenia → Dáta a zabezpečenie.",
     refusal: {
       not_backup: "Tento súbor nie je záloha Daypane. Nič sa nezmenilo.",
       newer:

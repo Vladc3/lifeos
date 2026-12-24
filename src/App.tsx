@@ -111,6 +111,20 @@ function Shell({ db }: { db: Db }) {
   }, [db, dataVersion]);
   const modules = MODULES.filter((m) => !(moneyHidden && MONEY.includes(m)));
 
+  // NAS-02: the screen to start on. Only once, at the start.
+  useEffect(() => {
+    Promise.all([
+      getSetting(db, "start_screen"),
+      getSetting(db, "finance_hidden"),
+    ]).then(
+      ([saved, hidden]) => {
+        const start = MODULES.find((m) => m === saved);
+        if (start && !(hidden && MONEY.includes(start))) setActive(start);
+      },
+      () => undefined,
+    );
+  }, [db]);
+
   // ONB-01: the wizard only for an empty DB (R2); null = not known yet.
   const [onboarding, setOnboarding] = useState<boolean | null>(null);
   useEffect(() => {

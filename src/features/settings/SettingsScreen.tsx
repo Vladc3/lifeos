@@ -1,9 +1,11 @@
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { deleteSetting, getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
+import { MODULES, type ModuleId } from "../../lib/shortcuts";
+import { moveCard, parseLayout, type CardPlace } from "../../lib/todayLayout";
 import { CalendarSettings } from "../calendar";
 import { UpdateSettings, type Updates } from "../updates";
 import { AccountSettings } from "./AccountSettings";
@@ -15,7 +17,10 @@ import { PinSettings } from "./PinSettings";
 import { RecurringSettings } from "./RecurringSettings";
 import { IntroSettings } from "../ScreenIntro";
 
-// Settings in tabs: finance, recurring payments, system (check-ins, backup, PIN).
+const TABS = ["general", "today", "money", "calendar", "data"] as const;
+type Tab = (typeof TABS)[number];
+
+// NAS-01: settings by what they are about.
 export function SettingsScreen({
   db,
   today,
@@ -29,26 +34,58 @@ export function SettingsScreen({
   moneyHidden: boolean;
   onMoneyHidden: (hidden: boolean) => void;
 }) {
-  const [tab, setTab] = useState<"finance" | "recurring" | "system">("finance");
-  // FIN-16: without money only System is left, and the switch is right there.
-  const tabs = moneyHidden
-    ? (["system"] as const)
-    : (["finance", "recurring", "system"] as const);
-  const shown = moneyHidden ? "system" : tab;
+  const [tab, setTab] = useState<Tab>("general");
+  const panels: Record<Tab, ReactNode> = {
+    general: (
+      <>
+        <LanguageSetting db={db} />
+        <StartSettings db={db} moneyHidden={moneyHidden} />
+        <IntroSettings db={db} />
+        <UpdateSettings db={db} updates={updates} />
+      </>
+    ),
+    today: (
+      <>
+        <TodayCardsSetting db={db} moneyHidden={moneyHidden} />
+        <CheckinSettings db={db} />
+      </>
+    ),
+    // FIN-16: without money only the switch that brings it back is left.
+    money: (
+      <>
+        <FinanceSwitch db={db} hidden={moneyHidden} onChange={onMoneyHidden} />
+        {!moneyHidden && (
+          <>
+            <BudgetSetting db={db} />
+            <AccountSettings db={db} today={today} />
+            <RecurringSettings db={db} today={today} />
+            <CategorySettings db={db} today={today} />
+          </>
+        )}
+      </>
+    ),
+    calendar: <CalendarSettings />,
+    data: (
+      <>
+        <BackupSettings db={db} />
+        <PinSettings db={db} />
+      </>
+    ),
+  };
 
   return (
     <div className="max-w-3xl space-y-4">
       <div
         role="tablist"
-        className="glass inline-flex gap-1 rounded-[0.875rem] p-1"
+        className="glass inline-flex flex-wrap gap-1 rounded-[0.875rem] p-1"
       >
-        {tabs.map((id) => (
+        {TABS.map((id) => (
           <button
             key={id}
             type="button"
             role="tab"
             id={`settings-tab-${id}`}
-            aria-selected={shown === id}
+            aria-selected={tab === id}
             aria-controls="settings-panel"
             onClick={() => setTab(id)}
             className="rounded-md px-4 py-1.5 text-text-muted transition-colors duration-150 hover:text-text aria-selected:bg-text/12 aria-selected:text-text"
@@ -58,38 +95,116 @@ export function SettingsScreen({
         ))}
       </div>
       <div
+        key={tab}
         role="tabpanel"
         id="settings-panel"
-        aria-labelledby={`settings-tab-${shown}`}
+        aria-labelledby={`settings-tab-${tab}`}
         className="stagger space-y-4"
       >
-        {shown === "finance" ? (
-          <>
-            <BudgetSetting db={db} />
-            <AccountSettings db={db} today={today} />
-            <CategorySettings db={db} today={today} />
-          </>
-        ) : shown === "recurring" ? (
-          <RecurringSettings db={db} today={today} />
-        ) : (
-          <>
-            <LanguageSetting db={db} />
-            <FinanceSwitch
-              db={db}
-              hidden={moneyHidden}
-              onChange={onMoneyHidden}
-            />
-            <SystemSettings />
-            <IntroSettings db={db} />
-            <CheckinSettings db={db} />
-            <CalendarSettings />
-            <BackupSettings db={db} />
-            <PinSettings db={db} />
-            <UpdateSettings db={db} updates={updates} />
-          </>
-        )}
+        {panels[tab]}
       </div>
     </div>
+  );
+}
+
+/** NAS-02: what is on Today and where. Saved at once, like the other switches. */
+function TodayCardsSetting(props: { db: Db; moneyHidden: boolean }) {
+  const { db, moneyHidden } = props;
+  const t = ui.settings;
+  const [layout, setLayout] = useState<CardPlace[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    getSetting(db, "today_cards").then(
+      (saved) => setLayout(parseLayout(saved)),
+      () => setFailed(true),
+    );
+  }, [db]);
+
+  async function save(next: CardPlace[]) {
+    setFailed(false);
+    setLayout(next);
+    try {
+      await setSetting(db, "today_cards", JSON.stringify(next));
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  // FIN-16: what is not listed must not swallow a move either.
+  const listed = (c: CardPlace) =>
+    !(moneyHidden && (c.id === "money" || c.id === "goal"));
+  const cards = layout?.filter(listed) ?? [];
+
+  function move(id: CardPlace["id"], step: -1 | 1) {
+    const rest = layout?.filter((c) => !listed(c)) ?? [];
+    const next = [...moveCard(cards, id, step), ...rest];
+    void save(parseLayout(JSON.stringify(next))); // puts the columns in order
+    // A card that changed its column is drawn anew, the keyboard stays on it.
+    requestAnimationFrame(() =>
+      document.getElementById(`move-${id}-${step}`)?.focus(),
+    );
+  }
+
+  return (
+    <section aria-labelledby="cards-heading" className="panel space-y-3">
+      <h2 id="cards-heading" className="label">
+        {t.todayCards}
+      </h2>
+      {layout &&
+        [false, true].map((side) => (
+          <div key={String(side)} className="space-y-1">
+            <h3 className="text-sm text-text-muted">
+              {side ? t.columnRight : t.columnLeft}
+            </h3>
+            <ul>
+              {cards
+                .filter((c) => c.side === side)
+                .map(({ id, shown }) => (
+                  <li key={id} className="flex items-center gap-3">
+                    <label className="flex flex-1 items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={shown}
+                        onChange={() =>
+                          void save(
+                            layout.map((c) =>
+                              c.id === id ? { ...c, shown: !shown } : c,
+                            ),
+                          )
+                        }
+                      />
+                      {t.cards[id]}
+                    </label>
+                    {([-1, 1] as const).map((step) => (
+                      <button
+                        key={step}
+                        id={`move-${id}-${step}`}
+                        type="button"
+                        className="btn btn-ghost"
+                        aria-label={(step < 0
+                          ? ui.goals.moveUp
+                          : ui.goals.moveDown)(t.cards[id])}
+                        disabled={
+                          cards[step < 0 ? 0 : cards.length - 1].id === id &&
+                          side === step > 0
+                        }
+                        onClick={() => move(id, step)}
+                      >
+                        {step < 0 ? "↑" : "↓"}
+                      </button>
+                    ))}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+      <p className="text-sm text-text-muted">{t.todayCardsHint}</p>
+      {failed && (
+        <p role="alert" className="text-danger">
+          {ui.saveError}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -132,7 +247,9 @@ export function FinanceSwitch(props: {
 }
 
 // SYS-02: the OS is the source of truth, nothing is stored in settings.
-function SystemSettings() {
+function StartSettings(props: { db: Db; moneyHidden: boolean }) {
+  const { db, moneyHidden } = props;
+  const [screen, setScreen] = useState<ModuleId>("today"); // NAS-02
   const [autostart, setAutostart] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -141,6 +258,23 @@ function SystemSettings() {
       .then(setAutostart)
       .catch(() => setFailed(true));
   }, []);
+  useEffect(() => {
+    getSetting(db, "start_screen").then(
+      (saved) => setScreen(MODULES.find((m) => m === saved) ?? "today"),
+      () => undefined,
+    );
+  }, [db]);
+
+  const [notSaved, setNotSaved] = useState(false);
+  async function changeScreen(next: ModuleId) {
+    setNotSaved(false);
+    setScreen(next);
+    try {
+      await setSetting(db, "start_screen", next);
+    } catch {
+      setNotSaved(true);
+    }
+  }
 
   async function toggleAutostart(next: boolean) {
     setFailed(false);
@@ -168,6 +302,27 @@ function SystemSettings() {
           {ui.settings.autostartError}
         </p>
       )}
+      <label className="block">
+        <span className="label">{ui.settings.startScreen}</span>
+        <select
+          value={screen}
+          onChange={(e) => void changeScreen(e.target.value as ModuleId)}
+          className="field"
+        >
+          {MODULES.filter(
+            (m) => !(moneyHidden && (m === "finance" || m === "goals")),
+          ).map((m) => (
+            <option key={m} value={m}>
+              {ui.modules[m]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {notSaved && (
+        <p role="alert" className="text-danger">
+          {ui.saveError}
+        </p>
+      )}
     </section>
   );
 }
@@ -186,12 +341,14 @@ export function CheckinSettings({ db }: { db: Db }) {
     Promise.all([
       getSetting(db, "checkin_morning"),
       getSetting(db, "checkin_evening"),
+      getSetting(db, "checkin_journal"),
     ]).then(
-      ([morning, evening]) =>
+      ([morning, evening, journal]) =>
         current &&
         setTimes({
           morning: morning ?? DEFAULT_TIMES.morning,
           evening: evening ?? DEFAULT_TIMES.evening,
+          journal: journal ?? "", // off until asked for
         }),
       () => current && setFailed(true),
     );
@@ -214,7 +371,7 @@ export function CheckinSettings({ db }: { db: Db }) {
   return (
     <section className="panel space-y-3">
       <h2 className="label">{t.checkins}</h2>
-      {(["morning", "evening"] as const).map((kind) => {
+      {(["morning", "evening", "journal"] as const).map((kind) => {
         const on = times[kind] !== "";
         return (
           <div key={kind} className="flex flex-wrap items-center gap-3">

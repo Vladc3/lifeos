@@ -700,7 +700,7 @@ export const sk = (currency: string): Texts => ({
     againDone: "Každá obrazovka sa ti znova predstaví.",
     modules: {
       today: {
-        what: "Tvoj deň na jednej obrazovke: koľko máš na dnešok peňazí, dnešné návyky, tri hlavné úlohy a hlavný cieľ.",
+        what: "Tvoj deň na jednej obrazovke: dnešné návyky, tri hlavné úlohy, denník a koľko máš na dnešok peňazí.",
         how: "Začni tu každé ráno. Návyk odškrtneš jedným klikom, výdavok zapíšeš cez Ctrl+N.",
       },
       habits: {

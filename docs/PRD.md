@@ -73,10 +73,10 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | --- | --- | --- |
 | DNE-01 | 3 hlavní úkoly dne: přidat, odškrtnout, smazat | Max 3 úkoly na den. Nehotové úkoly z posledních 14 dní se nabízejí jménem k přesunu na dnes jedním klikem, kolik se vejde do 3. Před smazáním se appka zeptá |
 | DNE-02 | Dnešní naplánované návyky s rychlým zápisem | Jeden klik = splnil, druhá akce = minimum (když ho návyk má), další = prázdné. Volno jen v matici. U počtu/času jde zapsat skutečné číslo a je vidět součet týdne. Zobrazí se návyky, které jde dnes zapsat, i „X× týdně“ s počtem úspěchů v týdnu. Automatický návyk HAB-10 ne. Změna se hned promítne do matice |
-| DNE-03 | Karta „Na dnešek máš“ | Hodnota a stav podle CALC-14: zbývá, dnes přes (a kolik vychází na zítra), nevychází do výplaty. Výpočet jde rozbalit po řádcích, součet vždy sedí. Kategorie přes limit se vypíšou. Bez zůstatků a stropu karta nabídne doplnění |
+| DNE-03 | Karta „Na dnešek máš“ | Hodnota a stav podle CALC-14: zbývá, dnes přes (a kolik vychází na zítra), nevychází do výplaty. Je to jedna z karet v pravém sloupci, ne hlavní prvek obrazovky. Rozdělení, výpočet po řádcích (součet vždy sedí) a posledních 7 dní jsou až po rozkliknutí. Kategorie přes limit se vypíšou. Bez zůstatků a stropu karta nabídne doplnění |
 | DNE-04 | Připomenutí vynechaného návyku | Jen v den, kdy jde návyk splnit, a jen když ještě není zapsaný (CALC-03). Bez výčitky |
 | DNE-05 | Nejdůležitější finanční cíl | První cíl podle priority, který není pozastavený ani splněný, jakéhokoli typu. Progress jako na Cílech, měsíční příspěvek (CALC-08) u spořicího. Bez cíle karta nabídne „Přidat cíl“ |
-| DNE-06 | Tlačítko rychlého zápisu výdaje | Otevře FIN-01 |
+| DNE-06 | Tlačítko rychlého zápisu výdaje | V kartě peněz (DNE-03), otevře FIN-01 |
 
 ## 4. Návyky a týdenní review
 
@@ -343,6 +343,10 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.7
+
+- DNE-03, DNE-06: peníze na Dnes jsou malá karta pod úkoly, první jsou návyky a deník. Zadal vlastník 2026-12-24.
 
 ## Změny ve verzi 1.6
 

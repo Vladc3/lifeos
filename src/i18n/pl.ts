@@ -716,7 +716,7 @@ export const pl = (currency: string): Texts => ({
     againDone: "Każdy ekran przedstawi się jeszcze raz.",
     modules: {
       today: {
-        what: "Twój dzień na jednym ekranie: ile masz pieniędzy na dziś, dzisiejsze nawyki, trzy główne zadania i główny cel.",
+        what: "Twój dzień na jednym ekranie: dzisiejsze nawyki, trzy główne zadania, dziennik i pieniądze na dziś.",
         how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem, wydatek zapiszesz przez Ctrl+N.",
       },
       habits: {

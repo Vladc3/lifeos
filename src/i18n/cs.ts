@@ -699,7 +699,7 @@ export const cs = (currency: string): Texts => ({
     againDone: "Každá obrazovka se ti znovu představí.",
     modules: {
       today: {
-        what: "Tvůj den na jedné obrazovce: kolik máš na dnešek peněz, dnešní návyky, tři hlavní úkoly a hlavní cíl.",
+        what: "Tvůj den na jedné obrazovce: dnešní návyky, tři hlavní úkoly, deník a kolik máš na dnešek peněz.",
         how: "Začni tady každé ráno. Návyk odškrtneš jedním klikem, výdaj zapíšeš přes Ctrl+N.",
       },
       habits: {

@@ -707,7 +707,7 @@ export const en = (currency: string) => ({
     againDone: "Every screen will introduce itself once more.",
     modules: {
       today: {
-        what: "Your day on one screen: how much money you have for today, today’s habits, three main tasks and your main goal.",
+        what: "Your day on one screen: today’s habits, three main tasks, your diary and the money you have for today.",
         how: "Start here every morning. Tick a habit with one click, log an expense with Ctrl+N.",
       },
       habits: {

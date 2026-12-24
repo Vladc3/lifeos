@@ -18,7 +18,10 @@ import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { JournalScreen } from "./features/journal/JournalScreen";
 import { ReviewScreen } from "./features/review/ReviewScreen";
 import { BackupSettings } from "./features/settings/BackupSettings";
-import { SettingsScreen } from "./features/settings/SettingsScreen";
+import {
+  SettingsScreen,
+  type SettingsTab,
+} from "./features/settings/SettingsScreen";
 import { TitleBar } from "./features/TitleBar";
 import { UpdateBanner, useUpdates } from "./features/updates";
 import { ModuleIcon } from "./features/ModuleIcon";
@@ -93,6 +96,7 @@ function Gate() {
 /** The app itself: navigation, screens, dialogs and shortcuts. */
 function Shell({ db }: { db: Db }) {
   const [active, setActive] = useState<ModuleId>("today");
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>("general");
   const [dialog, setDialog] = useState<TransactionDialogState | null>(null);
   // HAB-01 new habit ("new") or HAB-02 edit (the habit), null = closed.
   const [habitDialog, setHabitDialog] = useState<Habit | "new" | null>(null);
@@ -148,6 +152,7 @@ function Shell({ db }: { db: Db }) {
       const target = moduleForShortcut(event);
       if (!target || (moneyHidden && MONEY.includes(target))) return;
       event.preventDefault();
+      setSettingsTab("general");
       setActive(target);
     }
     window.addEventListener("keydown", onKeyDown);
@@ -241,7 +246,10 @@ function Shell({ db }: { db: Db }) {
               key={module}
               type="button"
               aria-current={module === active ? "page" : undefined}
-              onClick={() => setActive(module)}
+              onClick={() => {
+                setSettingsTab("general");
+                setActive(module);
+              }}
               className="group relative flex h-10 items-center gap-3 rounded-md px-3 text-left text-text-muted transition-colors duration-150 hover:text-text aria-[current=page]:text-text"
             >
               <ModuleIcon module={module} />
@@ -295,7 +303,10 @@ function Shell({ db }: { db: Db }) {
                 setDialog({ mode: "edit-transfer", transfer })
               }
               onChanged={changed}
-              onOpenSettings={() => setActive("settings")}
+              onOpenSettings={() => {
+                setSettingsTab("money");
+                setActive("settings");
+              }}
             />
           ) : active === "habits" ? (
             <HabitsScreen
@@ -325,6 +336,7 @@ function Shell({ db }: { db: Db }) {
               db={db}
               today={today}
               updates={updates}
+              startTab={settingsTab}
               moneyHidden={moneyHidden}
               onMoneyHidden={setMoneyHidden}
             />

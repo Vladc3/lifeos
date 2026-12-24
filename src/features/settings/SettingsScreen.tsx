@@ -18,24 +18,26 @@ import { RecurringSettings } from "./RecurringSettings";
 import { IntroSettings } from "../ScreenIntro";
 
 const TABS = ["general", "today", "money", "calendar", "data"] as const;
-type Tab = (typeof TABS)[number];
+export type SettingsTab = (typeof TABS)[number];
 
 // NAS-01: settings by what they are about.
 export function SettingsScreen({
   db,
   today,
   updates,
+  startTab,
   moneyHidden,
   onMoneyHidden,
 }: {
   db: Db;
   today: string;
   updates: Updates;
+  startTab: SettingsTab; // a link elsewhere can lead straight to its part
   moneyHidden: boolean;
   onMoneyHidden: (hidden: boolean) => void;
 }) {
-  const [tab, setTab] = useState<Tab>("general");
-  const panels: Record<Tab, ReactNode> = {
+  const [tab, setTab] = useState(startTab);
+  const panels: Record<SettingsTab, ReactNode> = {
     general: (
       <>
         <LanguageSetting db={db} />

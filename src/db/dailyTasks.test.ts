@@ -6,6 +6,7 @@ import {
   listTasks,
   listUndone,
   setTaskDone,
+  updateTask,
 } from "./dailyTasks";
 import { createTestDb } from "./testDb";
 import type { Db } from "./types";
@@ -65,6 +66,31 @@ describe("setTaskDone, deleteTask", () => {
   });
 });
 
+describe("updateTask (KAL-05)", () => {
+  const first = async (date: string) => (await listTasks(db, date))[0];
+  it("moves to another day and takes a free place there", async () => {
+    await put(YESTERDAY, "A", 1);
+    await put(TODAY, "T", 1);
+    const { id } = await first(YESTERDAY);
+    expect(await updateTask(db, id, { title: "B", date: TODAY })).toBe("ok");
+    expect(await titles(TODAY)).toEqual(["1:T", "2:B"]);
+    expect(await titles(YESTERDAY)).toEqual([]);
+  });
+  it("a full day refuses it and nothing changes", async () => {
+    await put(YESTERDAY, "A", 1);
+    for (const t of ["X", "Y", "Z"]) await addTask(db, TODAY, t);
+    const { id } = await first(YESTERDAY);
+    expect(await updateTask(db, id, { title: "B", date: TODAY })).toBe("full");
+    expect(await titles(YESTERDAY)).toEqual(["1:A"]);
+  });
+  it("another title on a full day keeps the place", async () => {
+    for (const t of ["X", "Y", "Z"]) await addTask(db, TODAY, t);
+    const { id } = await first(TODAY);
+    expect(await updateTask(db, id, { title: "X2", date: TODAY })).toBe("ok");
+    expect(await titles(TODAY)).toEqual(["1:X2", "2:Y", "3:Z"]);
+  });
+});
+
 describe("carryOver (DNE-01, F12)", () => {
   it("P14: moves as many undone tasks as fit, in their order", async () => {
     await put(YESTERDAY, "Y1", 1);
@@ -88,17 +114,17 @@ describe("carryOver (DNE-01, F12)", () => {
     expect(await titles(YESTERDAY)).toEqual(["2:Hotový"]);
   });
 
-  it("UX-01: an unfinished task does not vanish after a day, for two weeks", async () => {
-    await put("2026-10-28", "Too old", 1);
+  it("an unfinished task waits until it is done, moved or deleted", async () => {
+    await put("2026-10-28", "Two weeks and a day", 1);
     await put("2026-10-29", "Two weeks", 1);
     await put(YESTERDAY, "Yesterday", 1);
     await put("2026-11-13", "Tomorrow", 1);
     expect((await listUndone(db, TODAY)).map((t) => t.title)).toEqual([
+      "Two weeks and a day",
       "Two weeks",
       "Yesterday",
     ]);
-    expect(await carryOver(db, TODAY)).toBe(2);
-    expect(await titles(TODAY)).toEqual(["1:Two weeks", "2:Yesterday"]);
+    expect(await carryOver(db, TODAY)).toBe(3);
   });
 
   it("works across a month boundary", async () => {

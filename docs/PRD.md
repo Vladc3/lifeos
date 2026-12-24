@@ -1,6 +1,6 @@
 # Daypane – PRD
 
-Verze 1.5 · 2026-12-24 · vlastník: Vova
+Verze 1.8 · 2026-12-24 · vlastník: Vova
 
 ## 1. Přehled
 
@@ -71,7 +71,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 
 | ID | Požadavek | Akceptační kritérium |
 | --- | --- | --- |
-| DNE-01 | 3 hlavní úkoly dne: přidat, odškrtnout, smazat | Max 3 úkoly na den. Nehotové úkoly z posledních 14 dní se nabízejí jménem k přesunu na dnes jedním klikem, kolik se vejde do 3. Před smazáním se appka zeptá |
+| DNE-01 | 3 hlavní úkoly dne: přidat, odškrtnout, smazat | Max 3 úkoly na den. Nehotové úkoly z dřívějška čekají pod nimi, dokud je uživatel neodškrtne, nepřesune na dnes nebo nesmaže. Každý zvlášť, nebo všechny naráz, kolik se vejde do 3. Před smazáním se appka zeptá |
 | DNE-02 | Dnešní naplánované návyky s rychlým zápisem | Jeden klik = splnil, druhá akce = minimum (když ho návyk má), další = prázdné. Volno jen v matici. U počtu/času jde zapsat skutečné číslo a je vidět součet týdne. Zobrazí se návyky, které jde dnes zapsat, i „X× týdně“ s počtem úspěchů v týdnu. Automatický návyk HAB-10 ne. Změna se hned promítne do matice |
 | DNE-03 | Karta „Na dnešek máš“ | Hodnota a stav podle CALC-14: zbývá, dnes přes (a kolik vychází na zítra), nevychází do výplaty. Je to jedna z karet v pravém sloupci, ne hlavní prvek obrazovky. Rozdělení, výpočet po řádcích (součet vždy sedí) a posledních 7 dní jsou až po rozkliknutí. Kategorie přes limit se vypíšou. Bez zůstatků a stropu karta nabídne doplnění |
 | DNE-04 | Připomenutí vynechaného návyku | Jen v den, kdy jde návyk splnit, a jen když ještě není zapsaný (CALC-03). Bez výčitky |
@@ -112,6 +112,9 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 |---|---|---|
 | KAL-01 | Události dneška z připojených kalendářů na Dnes, události vybraného dne v Deníku | Celodenní první, pak podle času v místním čase. Opakované, přesunuté a zrušené výskyty se počítají. Bez kalendáře karta není. Check-in události neukazuje |
 | KAL-02 | Připojení kalendáře, který uživatel už má (Google, Apple iCloud, jiný), přes iCal adresu v Nastavení → Kalendář | Jen čtení a jen https (webcal se převede). Adresa je tajná: soubor vedle databáze, mimo zálohy, po uložení se neukazuje. Nejvýš 5 MB a 20 s, dotaz nejvýš jednou za 30 minut nebo tlačítkem. Bez sítě platí poslední obsah s časem |
+| KAL-03 | Obrazovka Kalendář: měsíc nebo týden a vedle vybraný den | V jednom dni vlastní události, události z připojených kalendářů, úkoly, opakované platby (minulé podle zápisů, budoucí podle plánu) a termíny cílů. Bez sledování peněz (FIN-16) platby a cíle chybí. První den týdne jde změnit na neděli, platí to jen tady: série a uložené týdny začínají pondělím |
+| KAL-04 | Vlastní události: název, den, od–do nebo celý den, opakování denně, týdně nebo měsíčně, nepovinný poslední den | Ukládají se jen do appky. Přesun tažením nebo změnou data. U opakované jde změnit, přesunout i smazat jen jeden den, nebo všechny. Tažení mění jen jeden den. 31. v kratším měsíci je jeho poslední den. Dnešní události jsou i na Dnes a v Deníku |
+| KAL-05 | Úkoly na libovolný den | Stejná tabulka i limit 3 na den jako DNE-01. Ve svůj den je úkol na Dnes. Na plný den přesunout nejde a appka řekne proč |
 
 ## 5. Finance a finanční cíle
 
@@ -186,11 +189,12 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | accounts | name, icon, everyday (CALC-14), opening\_balance, archived\_at | opening\_balance null = zůstatek ještě nedoplněný. Název je mezi aktivními jedinečný |
 | transfers | date, amount, from\_account\_id, to\_account\_id, note | amount > 0, účty různé |
 | journal\_entries | date, text, mood, energy | PRIMARY KEY(date), mood a energy 1–5 nebo NULL |
-| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání), checkin\_journal (chybí = vypnuto) a checkin\_sent\_journal, today\_cards (JSON: karta, sloupec, zobrazená), start\_screen (modul) a další |
+| events | title, date, start\_time, end\_time, repeat, until, skips | start\_time null = celý den, konec po začátku, until jen s opakováním. Opakovaná událost je jeden řádek, dny počítá `src/lib/planner.ts`. skips = vyjmuté dny |
+| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání), checkin\_journal (chybí = vypnuto) a checkin\_sent\_journal, today\_cards (JSON: karta, sloupec, zobrazená), start\_screen (modul), week\_first\_day (1 nebo 7, jen kalendář) a další |
 
 ## 8. UI a design
 
-**Navigace:** levý sidebar s moduly Dnes, Návyky, Finance (pod nimi jako větev Cíle), Týden, Deník, Nastavení. Layout je navržený pro okno od 1024 × 680 px, ale okno minimální velikost nevynucuje: tiling na Hyprlandu by jinak obsah roztáhl a rozmazal. Menší okno nesmí rozbít layout.
+**Navigace:** levý sidebar s moduly Dnes, Kalendář, Návyky, Finance (pod nimi jako větev Cíle), Týden, Deník, Nastavení. Layout je navržený pro okno od 1024 × 680 px, ale okno minimální velikost nevynucuje: tiling na Hyprlandu by jinak obsah roztáhl a rozmazal. Menší okno nesmí rozbít layout.
 
 | Obrazovka | Obsah |
 | --- | --- |
@@ -241,6 +245,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | Ctrl+N | Nová transakce (FIN-01) |
 | Ctrl+Shift+N | Nový návyk |
 | Ctrl+1 až Ctrl+7 | Přepnutí modulu |
+| Ctrl+8 | Kalendář. Přibyl později, staré zkratky se nemění |
 | Esc | Zavřít dialog |
 
 ## 9. Nefunkční požadavky a tech stack
@@ -303,6 +308,8 @@ Každá fáze končí spustitelnou verzí, zelenými testy a tagem verze.
 | Kalendář, mazání, úvod | 1.4.0 | KAL-01, KAL-02, SYS-05, ONB-06, ONB-07. Plány: `docs/plans/KAL-01-kalendar.md`, `docs/plans/SYS-05-mazani-a-uvod.md` |
 | Peníze do výplaty | 1.5.0 | CALC-14, FIN-16, UX-01. Plán: `docs/plans/UX-01-penize-do-vyplaty.md` |
 | Týdenní součet a výplata | 1.6.0 | HAB-12, FIN-17. Plán: `docs/plans/HAB-12-tydenni-soucet.md` |
+| Daypane | 1.7.0 | PUB-06, FIN-19, NAS-01, NAS-02. Plán: `docs/plans/V2-prehled-zivota.md` |
+| Kalendář | 1.8.0 | KAL-03 až KAL-05. Plán: `docs/plans/V2-prehled-zivota.md` |
 | Cíle na účtech | po 2.0.0 | Druhá část plánu `docs/plans/FIN-13-ucty.md` |
 
 **Výchozí kategorie** (limit nastaví uživatel v ONB-02):
@@ -347,6 +354,14 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.8
+
+Podle plánu `docs/plans/V2-prehled-zivota.md`:
+
+- KAL-03, KAL-04, KAL-05: vlastní kalendář s úpravami, migrace 0018 (`events`).
+- DNE-01: nedodělaný úkol už po 14 dnech nezmizí a jde odškrtnout nebo smazat jednotlivě. Našel simulovaný uživatel.
+- NAS-02: první den týdne, jen pro kalendář.
 
 ## Změny ve verzi 1.7
 

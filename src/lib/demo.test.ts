@@ -9,6 +9,7 @@ import {
   demoInvestments,
   demoJournal,
   demoReviews,
+  demoEvents,
   demoTasks,
   demoRecurring,
   demoTransactions,
@@ -380,6 +381,7 @@ describe("englishDemo (PUB-04, NFR-09: screenshots in English)", () => {
   ];
   const all = {
     accounts: DEMO_ACCOUNTS,
+    events: demoEvents(today),
     goals: demoGoals(today, categories),
     habits: demoHabits(today),
     investments: demoInvestments(),
@@ -402,7 +404,7 @@ describe("englishDemo (PUB-04, NFR-09: screenshots in English)", () => {
   it("translates every text", () => {
     const same = [
       ...["saving", "limit", "no_spend", "count", "duration", "check"],
-      ...["daily", "days", "weekly_count", "building", "established"],
+      ...["daily", "weekly", "days", "weekly_count", "building", "established"],
       ...["done", "minimum", "min", "ETF"],
     ];
     const missing = words(all).filter((w) => !same.includes(w) && !DEMO_EN[w]);

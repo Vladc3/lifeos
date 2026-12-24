@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import {
   DEMO_ACCOUNTS,
   DEMO_LIMITS,
+  demoEvents,
   demoGoals,
   demoHabits,
   demoInvestments,
@@ -197,6 +198,13 @@ try {
   );
   for (const t of inLanguage(demoTasks(today)))
     addTask.run(t.date, t.title, t.done ? 1 : 0, t.position);
+  db.exec("DELETE FROM events");
+  const addEvent = db.prepare(
+    `INSERT INTO events (title, date, start_time, end_time, repeat, until)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  );
+  for (const e of inLanguage(demoEvents(today)))
+    addEvent.run(e.title, e.date, e.start, e.end, e.repeat, e.until);
   db.exec("DELETE FROM weekly_reviews");
   const addReview = db.prepare(
     "INSERT INTO weekly_reviews (week_start, went_well, went_badly, change_next) VALUES (?, ?, ?, ?)",

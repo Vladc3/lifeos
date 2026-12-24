@@ -6,7 +6,7 @@ import { ui } from "../../i18n";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
 import { MODULES, type ModuleId } from "../../lib/shortcuts";
 import { moveCard, parseLayout, type CardPlace } from "../../lib/todayLayout";
-import { CalendarSettings } from "../calendar";
+import { CalendarSettings, FirstDaySetting } from "../calendar";
 import { UpdateSettings, type Updates } from "../updates";
 import { AccountSettings } from "./AccountSettings";
 import { BackupSettings } from "./BackupSettings";
@@ -66,7 +66,12 @@ export function SettingsScreen({
         )}
       </>
     ),
-    calendar: <CalendarSettings />,
+    calendar: (
+      <>
+        <FirstDaySetting db={db} />
+        <CalendarSettings />
+      </>
+    ),
     data: (
       <>
         <BackupSettings db={db} />

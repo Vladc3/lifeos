@@ -1,13 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState, type FormEvent } from "react";
 import { ui } from "../i18n";
+import { listEvents } from "../db/events";
+import { getSetting, setSetting } from "../db/settings";
+import type { Db } from "../db/types";
 import {
-  dayEvents,
   parseCalendar,
+  rangeEvents,
   type Calendar,
   type CalendarEvent,
 } from "../lib/calendar";
-import { formatMoment } from "../lib/dates";
+import { addDays, daysBetween, formatMoment } from "../lib/dates";
+import { dayItems, type DayItem, type PlannedEvent } from "../lib/planner";
 
 const t = ui.calendar;
 
@@ -45,25 +49,32 @@ const forget = () => {
   parsed = null;
 };
 
-interface Day {
-  events: CalendarEvent[];
+interface Range {
+  days: Record<string, CalendarEvent[]>;
   note: string | null; // why the events may not be up to date
 }
 
-/** KAL-01: the events of a day, null without a calendar. Asks for news itself. */
-export function useCalendarDay(date: string, dataVersion: number): Day | null {
-  const [day, setDay] = useState<Day | null>(null);
+/** KAL-01: added events between two days, null without a calendar. Asks for news itself. */
+export function useCalendarRange(
+  from: string,
+  to: string,
+  dataVersion: number,
+): Range | null {
+  const [range, setRange] = useState<Range | null>(null);
 
   useEffect(() => {
     let current = true;
+    const dates = Array.from({ length: daysBetween(from, to) + 1 }, (_, i) =>
+      addDays(from, i),
+    );
     const read = async () => {
       const on = (await list()).filter((c) => c.enabled);
-      if (on.length === 0) return current && setDay(null);
+      if (on.length === 0) return current && setRange(null);
       const { calendars, broken } = await load();
       const old = on.filter((c) => c.failed).map((c) => c.fetched_at);
       if (!current) return;
-      setDay({
-        events: dayEvents(calendars, date),
+      setRange({
+        days: rangeEvents(calendars, dates),
         note: broken
           ? t.broken
           : old.length > 0
@@ -81,24 +92,49 @@ export function useCalendarDay(date: string, dataVersion: number): Day | null {
     return () => {
       current = false;
     };
-  }, [date, dataVersion]);
+  }, [from, to, dataVersion]);
 
-  return day;
+  return range;
 }
 
-export function EventList({ events }: { events: CalendarEvent[] }) {
+type DayEvent = Extract<DayItem, { start: string | null }>;
+
+/** KAL-01, KAL-04: own events of a day together with the added ones. */
+export function useDayEvents(db: Db, date: string, dataVersion: number) {
+  const [own, setOwn] = useState<PlannedEvent[]>([]);
+  useEffect(() => {
+    let current = true;
+    listEvents(db, date, date).then(
+      (events) => current && setOwn(events),
+      (cause: unknown) => console.error(cause),
+    );
+    return () => {
+      current = false;
+    };
+  }, [db, date, dataVersion]);
+  const added = useCalendarRange(date, date, dataVersion);
+  const events = dayItems(date, {
+    tasks: [],
+    payments: [],
+    goals: [],
+    events: own,
+    external: added?.days ?? {},
+  }).filter((item): item is DayEvent => "start" in item);
+  return { events, connected: added !== null, note: added?.note ?? null };
+}
+
+export function timeText(event: { start: string | null; end: string | null }) {
+  if (!event.start) return event.end ? t.until(event.end) : t.allDay;
+  return event.end ? `${event.start}–${event.end}` : event.start;
+}
+
+export function EventList({ events }: { events: DayEvent[] }) {
   return (
     <ul className="space-y-1.5">
-      {events.map((event, i) => (
-        <li key={i} className="flex gap-4">
+      {events.map((event) => (
+        <li key={event.key} className="flex gap-4">
           <span className="w-28 shrink-0 text-text-muted">
-            {event.allDay
-              ? t.allDay
-              : event.start && event.end
-                ? `${event.start}–${event.end}`
-                : event.start
-                  ? event.start
-                  : t.until(event.end ?? "")}
+            {timeText(event)}
           </span>
           <span className="min-w-0">{event.title || t.untitled}</span>
         </li>
@@ -107,15 +143,25 @@ export function EventList({ events }: { events: CalendarEvent[] }) {
   );
 }
 
-/** KAL-01 on Dnes. Not there at all without a calendar. */
-export function CalendarCard(props: { today: string; dataVersion: number }) {
-  const day = useCalendarDay(props.today, props.dataVersion);
-  if (!day) return null;
+/** KAL-01 on Dnes. Not there without a calendar on a day with no events. */
+export function CalendarCard(props: {
+  db: Db;
+  today: string;
+  dataVersion: number;
+  onOpen: () => void;
+}) {
+  const day = useDayEvents(props.db, props.today, props.dataVersion);
+  if (!day.connected && day.events.length === 0) return null;
   return (
     <section aria-labelledby="calendar-heading" className="panel">
-      <h2 id="calendar-heading" className="label mb-3">
-        {t.today}
-      </h2>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id="calendar-heading" className="label">
+          {t.today}
+        </h2>
+        <button type="button" className="btn" onClick={props.onOpen}>
+          {t.open}
+        </button>
+      </div>
       {day.events.length === 0 ? (
         <p className="text-text-muted">{t.nothing}</p>
       ) : (
@@ -130,10 +176,49 @@ export function CalendarCard(props: { today: string; dataVersion: number }) {
   );
 }
 
+/** KAL-03: only the calendar; streaks and saved weeks always start on Monday. */
+export function FirstDaySetting({ db }: { db: Db }) {
+  const [first, setFirst] = useState("1");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    getSetting(db, "week_first_day").then(
+      (saved) => setFirst(saved === "7" ? "7" : "1"),
+      () => setFailed(true),
+    );
+  }, [db]);
+  return (
+    <section className="panel space-y-2">
+      <label className="block">
+        <span className="label">{t.firstDay}</span>
+        <select
+          value={first}
+          onChange={(e) => {
+            setFirst(e.target.value);
+            setSetting(db, "week_first_day", e.target.value).then(
+              () => setFailed(false),
+              () => setFailed(true),
+            );
+          }}
+          className="field"
+        >
+          <option value="1">{t.monday}</option>
+          <option value="7">{t.sunday}</option>
+        </select>
+      </label>
+      <p className="text-sm text-text-muted">{t.firstDayHint}</p>
+      {failed && (
+        <p role="alert" className="text-danger">
+          {ui.saveError}
+        </p>
+      )}
+    </section>
+  );
+}
+
 const reason = (cause: unknown) =>
   t.errors[cause as keyof typeof t.errors] ?? ui.saveError;
 
-/** KAL-02: Settings → Systém. */
+/** KAL-02: Settings → Calendar. */
 export function CalendarSettings() {
   const [calendars, setCalendars] = useState<Listed[] | null>(null);
   const [name, setName] = useState("");

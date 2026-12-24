@@ -5,6 +5,7 @@ import type { CategoryKind } from "../db/categories";
 import type { TransferInput } from "../db/accounts";
 import type { TransactionInput } from "../db/transactions";
 import type { HabitInput } from "../db/habits";
+import type { EventInput } from "./planner";
 
 /** Demo limits by category name (haléře), chosen so the bars show all 3 colors. */
 export const DEMO_LIMITS: Record<string, number> = {
@@ -50,6 +51,14 @@ export function devDbPath(
 
 /** Demo texts in English (NFR-09). Default categories are translated by i18n/defaults. */
 export const DEMO_EN: Record<string, string> = {
+  Angličtina: "English class",
+  "Porada týmu": "Team meeting",
+  "Běh s Evou": "Run with Eva",
+  Zubař: "Dentist",
+  Koncert: "Concert",
+  Hory: "Mountains",
+  "Odevzdat projekt": "Hand in the project",
+  "Připravit prezentaci": "Prepare the slides",
   Běžný: "Checking",
   Výplata: "Pay",
   "Fakturu mám z krku. Večer běh, hlava čistá.":
@@ -488,6 +497,42 @@ export function demoTasks(
     { date: yesterday, title: "Odeslat fakturu", done: true, position: 2 },
     { date: yesterday, title: "Koupit dárek", done: false, position: 3 },
     { date: today, title: "Projít rozpočet", done: false, position: 1 },
+    {
+      date: shift(today, 4),
+      title: "Připravit prezentaci",
+      done: false,
+      position: 1,
+    },
+  ];
+}
+
+/** PUB-04 calendar (KAL-04): a few weeks around today. Weekdays, so it looks real. */
+export function demoEvents(today: string): EventInput[] {
+  const weekday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const monday = shift(today, -weekday);
+  const on = (
+    title: string,
+    day: number, // from Monday of this week
+    start: string | null = null,
+    end: string | null = null,
+    more: Partial<EventInput> = {},
+  ): EventInput => ({
+    title,
+    date: shift(monday, day),
+    start,
+    end,
+    repeat: null,
+    until: null,
+    ...more,
+  });
+  return [
+    on("Angličtina", -27, "17:00", "18:30", { repeat: "weekly" }),
+    on("Porada týmu", -28, "09:00", "09:30", { repeat: "weekly" }),
+    on("Běh s Evou", -23, "09:30", "10:30", { repeat: "weekly" }),
+    on("Zubař", -5, "08:15", "09:00"),
+    on("Koncert", 5, "19:30", "22:00"),
+    on("Hory", 11, null, null, { repeat: "daily", until: shift(monday, 13) }),
+    on("Odevzdat projekt", 9, "12:00"),
   ];
 }
 

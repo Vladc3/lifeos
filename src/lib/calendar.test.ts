@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { describe, expect, it } from "vitest";
-import { dayEvents, parseCalendar } from "./calendar";
+import { dayEvents, parseCalendar, rangeEvents } from "./calendar";
 
 process.env.TZ = "Europe/Prague";
 
@@ -186,5 +186,35 @@ describe("dayEvents (KAL-01)", () => {
     const from = performance.now();
     expect(dayEvents([parsed], "2026-12-23")).toHaveLength(100);
     expect(performance.now() - from).toBeLessThan(2000);
+  });
+});
+
+describe("rangeEvents (KAL-03)", () => {
+  it("every day of the range is the same as asked one by one", () => {
+    const cal = calendar(
+      event(
+        "SUMMARY:Weekly\nDTSTART;TZID=Prague:20250106T090000\nDTEND;TZID=Prague:20250106T100000\nRRULE:FREQ=WEEKLY",
+      ),
+      event(
+        "SUMMARY:Trip\nDTSTART;VALUE=DATE:20261230\nDTEND;VALUE=DATE:20270102",
+      ),
+      event(
+        "SUMMARY:Night\nDTSTART;TZID=Prague:20261231T220000\nDTEND;TZID=Prague:20270101T060000",
+      ),
+    );
+    const dates = [
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04",
+    ];
+    const range = rangeEvents([cal], dates);
+    for (const date of dates)
+      expect(range[date]).toEqual(dayEvents([cal], date));
+    expect(dates.map((d) => range[d].length)).toEqual([1, 0, 1, 2, 2, 0, 0, 1]);
   });
 });

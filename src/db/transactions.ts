@@ -80,22 +80,19 @@ export interface ExpenseTotals {
 
 /**
  * Expenses from day to day (both included) per category and in total, in haléře.
- * Refunds (FIN-19) lower them. A single day is about what was spent that day,
- * so all the per-day numbers leave refunds out.
+ * Refunds (FIN-19) lower them, also below zero.
  */
 export async function expensesBetween(
   db: Db,
   from: string,
   to: string,
-  refunds = true,
 ): Promise<ExpenseTotals> {
   const rows = await db.select<{ category_id: number; spent: number }[]>(
     `SELECT t.category_id, sum(t.spent) AS spent
      FROM transactions t JOIN categories c ON c.id = t.category_id
      WHERE c.kind = 'expense' AND t.date BETWEEN $1 AND $2
-       AND ($3 = 1 OR t.refund = 0)
      GROUP BY t.category_id`,
-    [from, to, refunds ? 1 : 0],
+    [from, to],
   );
   return {
     total: rows.reduce((sum, row) => sum + row.spent, 0),
@@ -108,29 +105,28 @@ export function monthExpenses(db: Db, month: string): Promise<ExpenseTotals> {
   return expensesBetween(db, `${month}-01`, `${month}-31`); // text order, any month length
 }
 
-/** CALC-12 evening: all expenses of one day in haléře, recurring included. */
+/** CALC-12 evening: what one day cost in haléře, recurring included. */
 export async function spentOn(db: Db, date: string): Promise<number> {
-  const [row] = await db.select<{ total: number }[]>(
-    `SELECT coalesce(sum(t.amount), 0) AS total
-     FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.refund = 0 AND t.date = $1`,
-    [date],
-  );
-  return row?.total ?? 0;
+  return (await spentByDay(db, date, date))[date] ?? 0;
 }
 
-/** Expenses per day (both ends included) in haléře; days without any are missing. */
+/**
+ * What each day cost (both ends included) in haléře; days without any are missing.
+ * A refund (FIN-19) lowers its category that day, but not below zero: money back
+ * for clothes does not hide today's lunch.
+ */
 export async function spentByDay(
   db: Db,
   from: string,
   to: string,
 ): Promise<Record<string, number>> {
   const rows = await db.select<{ date: string; spent: number }[]>(
-    `SELECT t.date, sum(t.amount) AS spent
-     FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.date BETWEEN $1 AND $2
-       AND t.refund = 0
-     GROUP BY t.date`,
+    `SELECT date, sum(max(0, spent)) AS spent FROM (
+       SELECT t.date, sum(t.spent) AS spent
+       FROM transactions t JOIN categories c ON c.id = t.category_id
+       WHERE c.kind = 'expense' AND t.date BETWEEN $1 AND $2
+       GROUP BY t.date, t.category_id)
+     GROUP BY date`,
     [from, to],
   );
   return Object.fromEntries(rows.map((r) => [r.date, r.spent]));

@@ -163,6 +163,7 @@ export const en = (currency: string) => ({
       ceilingFree: "Left of the ceiling",
       ceiling: "Monthly ceiling",
       spent: "Spent so far",
+      spentBefore: "Spent so far without today’s purchases",
       reserved: "Bills and goals",
       perDay: (days: number) => `A day, for ${days} ${plural(days, "day")}`,
     },
@@ -175,6 +176,7 @@ export const en = (currency: string) => ({
     budgetNotSet: "No monthly ceiling is set.",
     budgetOpenSettings: "Set one in Settings",
     spentOf: (spent: string, limit: string) => `${spent} of ${limit}`,
+    moreBack: (back: string) => `${back} more came back than you spent`,
     noCategoryLimits:
       "No category has a limit. Set limits in Settings → Categories.",
     transactions: "Money in and out",
@@ -197,10 +199,13 @@ export const en = (currency: string) => ({
     category: "Category",
     date: "Date",
     refund: "Refund: money back, lowers this category",
+    refundHint:
+      "It counts on the date below. To see what a past month really cost, use the date of the purchase.",
     note: "Note",
     save: "Save",
     cancel: "Cancel",
     errors: {
+      minus: "Enter the amount without a minus. For money back, tick Refund.",
       amount: "Enter an amount above 0 with at most 2 decimal places.",
       category: "Pick a category.",
       date: "Enter a valid date.",

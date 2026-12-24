@@ -171,7 +171,12 @@ export function TransactionDialog({
       editing?.category_id ?? null,
     );
     if (!result.ok) {
-      setError(t.errors[result.error]);
+      const minus = /^\s*[-−]/.test(values.amount);
+      setError(
+        result.error === "amount" && kind === "expense" && minus
+          ? t.errors.minus
+          : t.errors[result.error],
+      );
       return null;
     }
     const input = {
@@ -278,6 +283,9 @@ export function TransactionDialog({
             />
             {t.refund}
           </label>
+        )}
+        {values.kind === "expense" && values.refund && (
+          <p className="text-sm text-text-muted">{t.refundHint}</p>
         )}
 
         {(isTransfer || accountChoice.length > 1) && (

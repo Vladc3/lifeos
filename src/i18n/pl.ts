@@ -161,6 +161,7 @@ export const pl = (currency: string): Texts => ({
       ceilingFree: "Zostaje do pułapu",
       ceiling: "Miesięczny pułap",
       spent: "Wydane do tej pory",
+      spentBefore: "Wydane do tej pory bez dzisiejszych zakupów",
       reserved: "Rachunki i cele",
       perDay: (days: number) =>
         `Na dzień, razem ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
@@ -174,6 +175,7 @@ export const pl = (currency: string): Texts => ({
     budgetNotSet: "Miesięczny pułap nie jest ustawiony.",
     budgetOpenSettings: "Ustaw w Ustawieniach",
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
+    moreBack: (back: string) => `wróciło o ${back} więcej, niż wydano`,
     noCategoryLimits:
       "Żadna kategoria nie ma limitu. Limity ustawisz w Ustawienia → Kategorie.",
     transactions: "Wpływy i wydatki",
@@ -196,10 +198,13 @@ export const pl = (currency: string): Texts => ({
     category: "Kategoria",
     date: "Data",
     refund: "Zwrot: pieniądze wracają i zmniejszają wydatki w kategorii",
+    refundHint:
+      "Liczy się z datą poniżej. Aby zobaczyć, ile naprawdę kosztował miniony miesiąc, wpisz datę zakupu.",
     note: "Notatka",
     save: "Zapisz",
     cancel: "Anuluj",
     errors: {
+      minus: "Podaj kwotę bez minusa. Jeśli to zwrot pieniędzy, zaznacz Zwrot.",
       amount: "Podaj kwotę większą niż 0, najwyżej 2 miejsca po przecinku.",
       category: "Wybierz kategorię.",
       date: "Podaj poprawną datę.",

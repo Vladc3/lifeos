@@ -42,8 +42,9 @@ export async function loadDailyLimit(
   if (!budget) return null;
 
   const month = monthOf(today);
-  // FIN-19: a refund counts from its day on as if less had been spent before.
   // D3: a generated expense from today on stays reserved, it is not today's spending.
+  // FIN-19: a refund lowers today's spending in its category, not below zero;
+  // the rest of it counts as if less had been spent before.
   const [spent] = await db.select<
     {
       before_today: number;
@@ -53,12 +54,19 @@ export async function loadDailyLimit(
     }[]
   >(
     `SELECT
-       coalesce(sum(CASE WHEN t.date < $2 OR (t.date = $2 AND t.refund = 1) THEN t.spent END), 0) AS before_today,
-       coalesce(sum(CASE WHEN t.date = $2 AND t.recurring_id IS NULL AND t.refund = 0 THEN t.amount END), 0) AS on_today,
-       coalesce(sum(CASE WHEN t.date >= $2 AND t.recurring_id IS NOT NULL AND t.refund = 0 THEN t.amount END), 0) AS generated,
-       coalesce(sum(CASE WHEN t.date = $2 AND t.recurring_id IS NOT NULL AND t.refund = 0 THEN t.amount END), 0) AS paid_today
-     FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND substr(t.date, 1, 7) = $1`,
+       coalesce(sum(before + min(0, today)), 0) AS before_today,
+       coalesce(sum(max(0, today)), 0) AS on_today,
+       coalesce(sum(generated), 0) AS generated,
+       coalesce(sum(paid), 0) AS paid_today
+     FROM (
+       SELECT
+         sum(CASE WHEN t.date < $2 THEN t.spent ELSE 0 END) AS before,
+         sum(CASE WHEN t.date = $2 AND (t.recurring_id IS NULL OR t.refund = 1) THEN t.spent ELSE 0 END) AS today,
+         sum(CASE WHEN t.date >= $2 AND t.recurring_id IS NOT NULL AND t.refund = 0 THEN t.amount ELSE 0 END) AS generated,
+         sum(CASE WHEN t.date = $2 AND t.recurring_id IS NOT NULL AND t.refund = 0 THEN t.amount ELSE 0 END) AS paid
+       FROM transactions t JOIN categories c ON c.id = t.category_id
+       WHERE c.kind = 'expense' AND substr(t.date, 1, 7) = $1
+       GROUP BY t.category_id)`,
     [month, today],
   );
   const payments = await db.select<PaymentRow[]>(

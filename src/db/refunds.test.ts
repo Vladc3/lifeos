@@ -75,16 +75,17 @@ it("takes the category back under its limit", async () => {
   expect(await categoriesOver(db, TODAY)).toEqual([]);
 });
 
-it("is not spending: the day stays without any and its total is what was spent", async () => {
+it("is not spending: the day stays without any, a day never shows less than nothing", async () => {
   await spend("2027-02-02", 800, 1);
   await spend("2027-02-03", 100);
-  await spend("2027-02-03", 800, 1);
+  await spend("2027-02-03", 30, 1);
   expect((await goalSpending(db, "2027-02")).spendDates).toEqual([
     "2027-02-03",
   ]);
   expect(await spentOn(db, "2027-02-02")).toBe(0);
   expect(await spentByDay(db, "2027-02-01", "2027-02-28")).toEqual({
-    "2027-02-03": kc(100),
+    "2027-02-02": 0,
+    "2027-02-03": kc(70),
   });
 });
 
@@ -125,4 +126,39 @@ it("is kept with the entry and an edit can turn it off", async () => {
     note: null,
   });
   expect((await listTransactions(db, "2027-02"))[0].refund).toBe(0);
+});
+
+it("bought and returned the same day: today is as if nothing happened", async () => {
+  await setAccountBalance(db, 1, kc(1900), TODAY);
+  await setSetting(db, "monthly_budget", String(kc(19000)));
+  const before = must((await loadMoneyToday(db, TODAY)) ?? undefined);
+  await spend(TODAY, 240);
+  await spend(TODAY, 240, 1);
+  const after = must((await loadMoneyToday(db, TODAY)) ?? undefined);
+  expect(after).toEqual(before);
+  expect(await spentOn(db, TODAY)).toBe(0);
+});
+
+it("a part returned the same day leaves the rest spent today", async () => {
+  await setAccountBalance(db, 1, kc(1900), TODAY);
+  await setSetting(db, "monthly_budget", String(kc(19000)));
+  await spend(TODAY, 95);
+  await spend(TODAY, 15, 1);
+  const money = must((await loadMoneyToday(db, TODAY)) ?? undefined);
+  expect(money).toMatchObject({ spentToday: kc(80), money: kc(1900) });
+  expect(money.budget).toMatchObject({ spentToday: kc(80), spentBefore: 0 });
+});
+
+it("money back for clothes does not hide today's lunch", async () => {
+  await setAccountBalance(db, 1, kc(1900), TODAY);
+  await createTransaction(db, {
+    date: TODAY,
+    amount: kc(20),
+    category_id: 2,
+    note: null,
+    account_id: 1,
+  });
+  await spend(TODAY, 500, 1);
+  const money = must((await loadMoneyToday(db, TODAY)) ?? undefined);
+  expect(money).toMatchObject({ spentToday: kc(20), money: kc(2400) });
 });

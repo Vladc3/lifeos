@@ -84,12 +84,17 @@ export async function loadMoneyToday(
   const until = payday ?? `${shiftMonth(month, 1)}-01`;
   const days = daysBetween(today, until);
 
+  // FIN-19: a refund lowers today's spending in its category, not below zero.
+  // What is left of it is already in the balance, like any money that came.
   const [spent] = await db.select<{ today: number; paid: number }[]>(
-    `SELECT coalesce(sum(CASE WHEN t.recurring_id IS NULL THEN t.amount END), 0) AS today,
-       coalesce(sum(CASE WHEN t.recurring_id IS NOT NULL THEN t.amount END), 0) AS paid
-     FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.refund = 0 AND t.date = $2
-       AND t.account_id IN (SELECT value FROM json_each($1))`,
+    `SELECT coalesce(sum(max(0, today)), 0) AS today, coalesce(sum(paid), 0) AS paid
+     FROM (
+       SELECT sum(CASE WHEN t.recurring_id IS NULL OR t.refund = 1 THEN t.spent ELSE 0 END) AS today,
+         sum(CASE WHEN t.recurring_id IS NOT NULL AND t.refund = 0 THEN t.amount ELSE 0 END) AS paid
+       FROM transactions t JOIN categories c ON c.id = t.category_id
+       WHERE c.kind = 'expense' AND t.date = $2
+         AND t.account_id IN (SELECT value FROM json_each($1))
+       GROUP BY t.category_id)`,
     [ids, today],
   );
   const planned = await db.select<Bill[]>(

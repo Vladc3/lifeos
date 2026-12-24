@@ -21,7 +21,10 @@ export function BudgetBar(props: {
   limit: number;
 }) {
   const level = budgetLevel(props.spent, props.limit) ?? "ok";
-  const text = t.spentOf(formatMoney(props.spent), formatMoney(props.limit));
+  const text =
+    props.spent < 0
+      ? t.moreBack(formatMoney(-props.spent)) // FIN-19
+      : t.spentOf(formatMoney(props.spent), formatMoney(props.limit));
   const width = Math.max(0, Math.min(100, (props.spent / props.limit) * 100));
   return (
     <div>

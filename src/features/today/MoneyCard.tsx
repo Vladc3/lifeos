@@ -222,7 +222,7 @@ function steps(money: MoneyToday): [string, string][] {
     : [spentToday > 0 ? t.accountsBefore : t.accounts, money.money];
   const taken: [string, number][] = byBudget
     ? [
-        [t.spent, budget.spentBefore + budget.paidToday],
+        [t.spentBefore, budget.spentBefore + budget.paidToday],
         [t.reserved, budget.reserved - budget.paidToday],
       ]
     : [

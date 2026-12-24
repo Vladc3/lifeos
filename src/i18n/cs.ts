@@ -157,6 +157,7 @@ export const cs = (currency: string): Texts => ({
       ceilingFree: "Zbývá do stropu",
       ceiling: "Měsíční strop",
       spent: "Zatím utraceno",
+      spentBefore: "Zatím utraceno bez dnešních nákupů",
       reserved: "Platby a cíle",
       perDay: (days: number) =>
         `Na den, celkem ${days} ${plural(days, ["den", "dny", "dní"])}`,
@@ -170,6 +171,7 @@ export const cs = (currency: string): Texts => ({
     budgetNotSet: "Měsíční strop není nastavený.",
     budgetOpenSettings: "Nastavit v Nastavení",
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
+    moreBack: (back: string) => `vrátilo se o ${back} víc, než se utratilo`,
     noCategoryLimits:
       "Žádná kategorie nemá limit. Limity nastavíš v Nastavení → Kategorie.",
     transactions: "Pohyby",
@@ -192,10 +194,14 @@ export const cs = (currency: string): Texts => ({
     category: "Kategorie",
     date: "Datum",
     refund: "Vratka: peníze zpátky, sníží útratu v kategorii",
+    refundHint:
+      "Počítá se k datu níže. Když chceš vidět, co opravdu stál minulý měsíc, dej datum nákupu.",
     note: "Poznámka",
     save: "Uložit",
     cancel: "Zrušit",
     errors: {
+      minus:
+        "Zadej částku bez mínusu. Když jde o vrácené peníze, zaškrtni Vratka.",
       amount: "Zadej částku větší než 0, nejvýš 2 desetinná místa.",
       category: "Vyber kategorii.",
       date: "Zadej platné datum.",

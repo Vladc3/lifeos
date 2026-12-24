@@ -111,7 +111,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | ID | Požadavek | Pravidla |
 |---|---|---|
 | KAL-01 | Události dneška z připojených kalendářů na Dnes, události vybraného dne v Deníku | Celodenní první, pak podle času v místním čase. Opakované, přesunuté a zrušené výskyty se počítají. Bez kalendáře karta není. Check-in události neukazuje |
-| KAL-02 | Připojení kalendáře, který uživatel už má (Google, Apple iCloud, jiný), přes iCal adresu v Nastavení → Systém | Jen čtení a jen https (webcal se převede). Adresa je tajná: soubor vedle databáze, mimo zálohy, po uložení se neukazuje. Nejvýš 5 MB a 20 s, dotaz nejvýš jednou za 30 minut nebo tlačítkem. Bez sítě platí poslední obsah s časem |
+| KAL-02 | Připojení kalendáře, který uživatel už má (Google, Apple iCloud, jiný), přes iCal adresu v Nastavení → Kalendář | Jen čtení a jen https (webcal se převede). Adresa je tajná: soubor vedle databáze, mimo zálohy, po uložení se neukazuje. Nejvýš 5 MB a 20 s, dotaz nejvýš jednou za 30 minut nebo tlačítkem. Bez sítě platí poslední obsah s časem |
 
 ## 5. Finance a finanční cíle
 
@@ -134,7 +134,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-15 | Celkem peněz | Součet zůstatků aktivních účtů a hodnoty investic. Účet bez doplněného zůstatku se nepočítá a app to řekne |
 | FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Systém. Zmizí moduly Finance a Cíle, jejich karty na Dnes, útrata v Týdnu a Deníku, záložky peněz v Nastavení, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
 | FIN-17 | Potvrzení připsané výplaty | Pravidelný příjem připsaný podle plánu se na Dnes 7 dní ptá, jestli sedí. „Sedí“ dotaz schová, „Nesedí, upravit“ otevře pohyb. Změněná částka je také odpověď. Příjem posunutý na pozdější den je nejbližší výplata pro CALC-14 |
-| FIN-19 | Vratka: peníze zpátky za něco koupeného | Zaškrtnutí u výdaje. Vrátí peníze na účet a sníží výdaje kategorie, týdne a měsíce v den, kdy přišla, i pod nulu (CALC-07, CALC-09). Denní součty ji vynechávají a Den bez utrácení nezkazí (CALC-10). Do peněz na den se rozpočítá jako každé příchozí peníze (CALC-14) |
+| FIN-19 | Vratka: peníze zpátky za něco koupeného | Zaškrtnutí u výdaje. Vrátí peníze na účet a sníží výdaje kategorie, týdne a měsíce v den, kdy přišla, i pod nulu (CALC-07, CALC-09). Den bez utrácení nezkazí (CALC-10). Dnešní útratu sníží jen ve své kategorii a nejvýš na nulu, zbytek se do peněz na den rozpočítá jako každé příchozí peníze (CALC-07, CALC-14). Kdo chce vidět, co stál měsíc nákupu, dá vratce datum nákupu |
 
 ## 6. Výpočty a pravidla
 

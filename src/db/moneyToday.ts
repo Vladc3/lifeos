@@ -88,14 +88,14 @@ export async function loadMoneyToday(
     `SELECT coalesce(sum(CASE WHEN t.recurring_id IS NULL THEN t.amount END), 0) AS today,
        coalesce(sum(CASE WHEN t.recurring_id IS NOT NULL THEN t.amount END), 0) AS paid
      FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.date = $2
+     WHERE c.kind = 'expense' AND t.refund = 0 AND t.date = $2
        AND t.account_id IN (SELECT value FROM json_each($1))`,
     [ids, today],
   );
   const planned = await db.select<Bill[]>(
     `SELECT coalesce(t.note, c.name) AS name, t.amount, t.date
      FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.date > $2 AND t.date < $3
+     WHERE c.kind = 'expense' AND t.refund = 0 AND t.date > $2 AND t.date < $3
        AND t.account_id IN (SELECT value FROM json_each($1))`,
     [ids, today, until],
   );
@@ -171,11 +171,11 @@ export function categoriesOver(
   today: string,
 ): Promise<{ name: string; over: number }[]> {
   return db.select(
-    `SELECT c.name, sum(t.amount) - c.monthly_budget AS over
+    `SELECT c.name, sum(t.spent) - c.monthly_budget AS over
      FROM transactions t JOIN categories c ON c.id = t.category_id
      WHERE c.kind = 'expense' AND c.monthly_budget > 0 AND c.archived_at IS NULL
        AND substr(t.date, 1, 7) = $1
-     GROUP BY c.id HAVING sum(t.amount) > c.monthly_budget ORDER BY over DESC`,
+     GROUP BY c.id HAVING sum(t.spent) > c.monthly_budget ORDER BY over DESC`,
     [monthOf(today)],
   );
 }

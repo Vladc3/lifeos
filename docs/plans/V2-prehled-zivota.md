@@ -2,7 +2,7 @@
 
 Zadání vlastníka 2026-12-24: v jedné appce naplánovat návyky, finance, školu i podnikání, mít vlastní kalendář s úpravami a pak vidět, jak se mi daří. K tomu širší nastavení, vychytávky v každé části a eventuálně burza.
 
-**Stav:** čeká na schválení. Hotové je jen klidnější Dnes (DNE-03).
+**Stav:** schváleno 2026-12-24. Vlastní události jen v appce (varianta A), propojení s Googlem se vrátí, až se bude ladit kalendář. Burza zatím potvrzená není.
 
 ## Verze
 

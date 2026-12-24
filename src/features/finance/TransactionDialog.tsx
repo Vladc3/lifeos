@@ -78,6 +78,7 @@ function initialValues(state: TransactionDialogState, today: string): Values {
     categoryId: String(tx.category_id),
     date: tx.date,
     note: tx.note ?? "",
+    refund: tx.refund === 1,
     accountId: String(tx.account_id),
     toId: "",
   };
@@ -265,6 +266,17 @@ export function TransactionDialog({
                 </option>
               ))}
             </select>
+          </label>
+        )}
+
+        {values.kind === "expense" && (
+          <label className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={values.refund ?? false}
+              onChange={(e) => set({ refund: e.target.checked })}
+            />
+            {t.refund}
           </label>
         )}
 

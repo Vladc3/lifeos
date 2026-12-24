@@ -94,6 +94,7 @@ export const en = (currency: string) => ({
     income: "Income",
   },
   finance: {
+    refund: "Refund",
     monthOverview: "Month overview",
     income: "Income",
     expenses: "Expenses",
@@ -175,6 +176,7 @@ export const en = (currency: string) => ({
     kind: "Type",
     category: "Category",
     date: "Date",
+    refund: "Refund: money back, lowers this category",
     note: "Note",
     save: "Save",
     cancel: "Cancel",

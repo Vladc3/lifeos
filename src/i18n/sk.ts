@@ -92,6 +92,7 @@ export const sk = (currency: string): Texts => ({
     income: "Príjem",
   },
   finance: {
+    refund: "Vratka",
     monthOverview: "Prehľad mesiaca",
     income: "Príjmy",
     expenses: "Výdavky",
@@ -171,6 +172,7 @@ export const sk = (currency: string): Texts => ({
     kind: "Typ",
     category: "Kategória",
     date: "Dátum",
+    refund: "Vratka: peniaze späť, zníži útratu v kategórii",
     note: "Poznámka",
     save: "Uložiť",
     cancel: "Zrušiť",

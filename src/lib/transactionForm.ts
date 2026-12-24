@@ -9,6 +9,7 @@ export interface TransactionFormValues {
   categoryId: string; // <select> value
   date: string; // <input type="date"> value, "" when empty
   note: string;
+  refund?: boolean; // FIN-19
 }
 
 export type TransactionFormResult =
@@ -54,6 +55,7 @@ export function validateTransactionForm(
       category_id: categoryId,
       date: values.date,
       note: values.note.trim() || null,
+      ...(values.refund && values.kind === "expense" && { refund: 1 }),
     },
   };
 }

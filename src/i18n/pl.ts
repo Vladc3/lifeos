@@ -99,6 +99,7 @@ export const pl = (currency: string): Texts => ({
     income: "Przychód",
   },
   finance: {
+    refund: "Zwrot",
     monthOverview: "Podsumowanie miesiąca",
     income: "Przychody",
     expenses: "Wydatki",
@@ -178,6 +179,7 @@ export const pl = (currency: string): Texts => ({
     kind: "Typ",
     category: "Kategoria",
     date: "Data",
+    refund: "Zwrot: pieniądze wracają i zmniejszają wydatki w kategorii",
     note: "Notatka",
     save: "Zapisz",
     cancel: "Anuluj",

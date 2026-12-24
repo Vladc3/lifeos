@@ -134,6 +134,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-15 | Celkem peněz | Součet zůstatků aktivních účtů a hodnoty investic. Účet bez doplněného zůstatku se nepočítá a app to řekne |
 | FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Systém. Zmizí moduly Finance a Cíle, jejich karty na Dnes, útrata v Týdnu a Deníku, záložky peněz v Nastavení, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
 | FIN-17 | Potvrzení připsané výplaty | Pravidelný příjem připsaný podle plánu se na Dnes 7 dní ptá, jestli sedí. „Sedí“ dotaz schová, „Nesedí, upravit“ otevře pohyb. Změněná částka je také odpověď. Příjem posunutý na pozdější den je nejbližší výplata pro CALC-14 |
+| FIN-19 | Vratka: peníze zpátky za něco koupeného | Zaškrtnutí u výdaje. Vrátí peníze na účet a sníží výdaje kategorie, týdne a měsíce v den, kdy přišla, i pod nulu (CALC-07, CALC-09). Denní součty ji vynechávají a Den bez utrácení nezkazí (CALC-10). Do peněz na den se rozpočítá jako každé příchozí peníze (CALC-14) |
 
 ## 6. Výpočty a pravidla
 
@@ -339,7 +340,7 @@ Vyřešené ve v1.0: Q6 záloha je jeden příkaz `VACUUM INTO`, transakci nepot
 
 Vyřešené ve v0.9: Q7 Rust každých 30 s pošle událost `checkin-tick`, frontend podle lokálního času a odeslaných dnů rozhodne (CALC-12 v `src/lib`), den zabere podmíněným zápisem a notifikaci ukáže plugin. Klik na notifikaci otevře Dnes.
 
-Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se nesníží. Q9 investice jsou účet s ruční hodnotou a měsíčním vkladem (FIN-12).
+Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se nesníží (od 1.7 jinak, viz FIN-19). Q9 investice jsou účet s ruční hodnotou a měsíčním vkladem (FIN-12).
 
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
@@ -348,6 +349,7 @@ Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02),
 ## Změny ve verzi 1.7
 
 - PUB-06: appka se jmenuje Daypane.
+- FIN-19: vratka snižuje výdaje své kategorie, mění rozhodnutí Q8. Migrace 0017 přidává do `transactions` sloupce `refund` a dopočítaný `spent`. Schválil vlastník 2026-12-24.
 - DNE-03, DNE-06: peníze na Dnes jsou malá karta pod úkoly, první jsou návyky a deník. Zadal vlastník 2026-12-24.
 
 ## Změny ve verzi 1.6

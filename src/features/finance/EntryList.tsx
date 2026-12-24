@@ -43,7 +43,7 @@ export function EntryList(props: {
   const names = new Map(props.accounts.map((a) => [a.id, a.name]));
   // With one account its name would only repeat on every row.
   const several = props.accounts.length > 1;
-  const detail = (...parts: (string | null | undefined | false)[]) =>
+  const detail = (...parts: (string | number | null | undefined | false)[]) =>
     parts.filter(Boolean).join(" · ");
 
   const entries: Entry[] = [
@@ -51,11 +51,15 @@ export function EntryList(props: {
       key: `transaction-${tx.id}`,
       date: tx.date,
       icon: categories.get(tx.category_id),
-      detail: detail(several && names.get(tx.account_id), tx.note),
+      detail: detail(
+        tx.refund && t.refund,
+        several && names.get(tx.account_id),
+        tx.note,
+      ),
       accounts: [tx.account_id],
-      sign: tx.kind === "income" ? "+" : "",
+      sign: tx.kind === "income" || tx.refund ? "+" : "",
       amount: tx.amount,
-      spent: tx.kind === "expense" ? tx.amount : 0,
+      spent: tx.kind === "expense" && !tx.refund ? tx.amount : 0,
       edit: () => props.onEdit(tx),
       remove: () => props.onDelete(tx),
     })),

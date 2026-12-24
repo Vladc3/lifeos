@@ -130,7 +130,7 @@ export async function listLogs(db: Db, today: string): Promise<StoredLog[]> {
   if (!habit) return stored;
   const spend = await db.select<{ date: string }[]>(
     `SELECT DISTINCT t.date FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.recurring_id IS NULL AND t.date >= $1`,
+     WHERE c.kind = 'expense' AND t.refund = 0 AND t.recurring_id IS NULL AND t.date >= $1`,
     [habit.start_date],
   );
   const computed = noSpendLogs(

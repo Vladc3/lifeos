@@ -25,6 +25,7 @@ export interface MoneyToday {
   bills: Bill[];
   setAside: number;
   spentToday: number;
+  paidToday: number; // regular payments of today, already in `money`
   hasBalances: boolean;
   unknown: number; // everyday accounts without a balance
   budget: DailyLimitData | null; // CALC-07, a voluntary ceiling
@@ -70,10 +71,11 @@ export async function loadMoneyToday(
   const until = payday ?? `${shiftMonth(month, 1)}-01`;
   const days = daysBetween(today, until);
 
-  const [spent] = await db.select<{ today: number }[]>(
-    `SELECT coalesce(sum(t.amount), 0) AS today
+  const [spent] = await db.select<{ today: number; paid: number }[]>(
+    `SELECT coalesce(sum(CASE WHEN t.recurring_id IS NULL THEN t.amount END), 0) AS today,
+       coalesce(sum(CASE WHEN t.recurring_id IS NOT NULL THEN t.amount END), 0) AS paid
      FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.recurring_id IS NULL AND t.date = $2
+     WHERE c.kind = 'expense' AND t.date = $2
        AND t.account_id IN (SELECT value FROM json_each($1))`,
     [ids, today],
   );
@@ -143,6 +145,7 @@ export async function loadMoneyToday(
     payday,
     until,
     bills,
+    paidToday: spent.paid,
     hasBalances: known.length > 0,
     unknown: everyday.length - known.length,
     budget,

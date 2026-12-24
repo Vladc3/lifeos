@@ -12,7 +12,7 @@ export const en = (currency: string) => ({
     habits: "Habits",
     finance: "Finance",
     goals: "Goals",
-    review: "Review",
+    review: "Week",
     journal: "Diary",
     settings: "Settings",
   } satisfies Record<ModuleId, string>,
@@ -40,8 +40,8 @@ export const en = (currency: string) => ({
     },
     autostart: "Start after login",
     autostartError: "Start after login can't be read or changed right now.",
-    checkins: "Check-ins",
-    checkin: { morning: "Morning check-in", evening: "Evening check-in" },
+    checkins: "Reminders",
+    checkin: { morning: "Morning reminder", evening: "Evening reminder" },
     checkinTime: (name: string) => `${name}: time`,
     checkinHint:
       "You only get the notification if the app is running at that moment (hidden in the tray is fine).",
@@ -76,14 +76,14 @@ export const en = (currency: string) => ({
         "The limit must be a positive amount with at most 2 decimal places.",
       nameTaken: "An active category with this name already exists.",
       inUse:
-        "Transactions, recurring payments or goals use this category, so it can't be deleted. You can archive it.",
+        "Entries, recurring payments or goals use this category, so it can't be deleted. You can archive it.",
       kindLocked:
         "An active recurring payment or goal uses this category, so its type can't change. Archive those first.",
       archiveLocked:
         "An active recurring payment or goal uses this category. Archive those first, otherwise payments would go to a hidden category.",
     },
     kindChange: (count: number) =>
-      `This also changes ${count} ${plural(count, "transaction")} in this category. Continue?`,
+      `This also changes ${count} ${count === 1 ? "entry" : "entries"} in this category. Continue?`,
     kindChangeConfirm: "Continue",
   },
   money: {
@@ -94,10 +94,10 @@ export const en = (currency: string) => ({
     monthOverview: "Month overview",
     income: "Income",
     expenses: "Expenses",
-    balance: "Difference",
+    balance: "In minus out",
     byDays: "Expenses by day",
     byCategory: "Expenses by category",
-    noMonthData: "No transactions this month yet.",
+    noMonthData: "Nothing here this month yet.",
     day: (day: number) => `Day ${day}`,
     lastDays: "Last 7 days",
     lastDaysTotal: (amount: string) => `Expenses in the last 7 days: ${amount}`,
@@ -136,6 +136,7 @@ export const en = (currency: string) => ({
       perDay: (days: number) => `A day, for ${days} ${plural(days, "day")}`,
     },
     spentTodayNote: (amount: string) => `Spent today: ${amount}`,
+    paidTodayNote: (amount: string) => `Regular payments today: ${amount}`,
     previousMonth: "Previous month",
     nextMonth: "Next month",
     budget: "Budget for the month",
@@ -145,21 +146,21 @@ export const en = (currency: string) => ({
     spentOf: (spent: string, limit: string) => `${spent} of ${limit}`,
     noCategoryLimits:
       "No category has a limit. Set limits in Settings → Categories.",
-    transactions: "Transactions",
+    transactions: "Money in and out",
     filter: "Category",
     allCategories: "All categories",
-    empty: "No transactions here this month.",
+    empty: "Nothing here this month.",
     search: "Search",
     nothingFound: "Nothing found.",
-    newTransaction: "New transaction (Ctrl+N)",
+    newTransaction: "Add (Ctrl+N)",
     edit: "Edit",
     delete: "Delete",
     confirmDelete: "Really delete?",
     cancel: "Cancel",
   },
   transactionDialog: {
-    titleNew: "New transaction",
-    titleEdit: "Edit transaction",
+    titleNew: "Add money in or out",
+    titleEdit: "Edit entry",
     amount: `Amount (${currency})`,
     kind: "Type",
     category: "Category",
@@ -181,7 +182,7 @@ export const en = (currency: string) => ({
     name: "Name",
     balance: `How much is there now (${currency})`,
     balanceHint:
-      "If the amount differs from your bank, overwrite it. Your transactions won't change.",
+      "If the amount differs from your bank, overwrite it. What you logged won't change.",
     everyday: "Count this account into the money for each day",
     everydayHint: "Turn it off for savings, tax or business money.",
     lies: "Where the money lies",
@@ -214,7 +215,7 @@ export const en = (currency: string) => ({
         "Enter an amount with at most 2 decimal places. Start with “-” if you are overdrawn.",
       nameTaken: "An active account with this name already exists.",
       notEmpty:
-        "There is still money in this account, or a transaction with a later date. Move the money, correct the balance to 0, or move the transaction.",
+        "There is still money in this account, or an entry with a later date. Move the money, correct the balance to 0, or change that entry.",
       inUse:
         "An active recurring payment uses this account. Pick another account for it first.",
       last: "At least one account has to stay.",
@@ -237,7 +238,7 @@ export const en = (currency: string) => ({
     archive: "Archive",
     archived: "Archived",
     editHint:
-      "The change applies to future payments. Recorded transactions stay the same.",
+      "The change applies to future payments. What is already logged stays the same.",
     generateError: "Recurring payments could not be added.",
     errors: {
       name: "Enter a name, 40 characters at most.",
@@ -338,22 +339,22 @@ export const en = (currency: string) => ({
     template: "Template",
     noTemplate: "My own habit",
     name: "Name",
-    identity: "Identity (who you want to be)",
+    identity: "Why I do it (optional)",
     type: "Type",
     types: { check: "Yes/no", count: "Count", duration: "Time (minutes)" },
     target: "Target",
     unit: "Unit",
-    minValue: "Minimum (value)",
-    minVersion: "Minimum version",
+    minValue: "Counts as minimum from (optional)",
+    minVersion: "On a bad day this is enough (optional)",
     frequency: "Frequency",
     frequencies: {
       daily: "Every day",
       days: "Selected days",
-      weekly_count: "X× a week",
+      weekly_count: "Several times a week",
     },
     weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     weeklyTarget: "Times a week",
-    anchor: "Anchor (what I do it after)",
+    anchor: "Right after what (optional)",
     errors: {
       name: "The name must have 1–40 characters.",
       icon: "Pick an icon.",
@@ -380,7 +381,7 @@ export const en = (currency: string) => ({
     establishedNotice: (name: string) => `${name}: this habit has stuck`,
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? "week" : "day")}`,
-    atRisk: "at risk",
+    atRisk: "one miss used",
     established: "established",
     status: {
       done: "done",
@@ -415,7 +416,7 @@ export const en = (currency: string) => ({
   },
   checkin: {
     morning: "Good morning",
-    evening: "Evening check-in",
+    evening: "How was your day?",
     locked: "Unlock Life OS and look at your day.",
     noHabits: "No habits planned for today.",
     habits: (count: number) =>
@@ -425,7 +426,7 @@ export const en = (currency: string) => ({
     ceilingOver: (amount: string) =>
       `You are ${amount} over your monthly ceiling.`,
     spent: (amount: string) => `Spent today: ${amount}.`,
-    review: "It's Sunday, write your weekly review.",
+    review: "It's Sunday, look back at your week.",
     journal: "Write a few words in your diary.",
     missing: (names: string) => `Not logged: ${names}.`,
     allDone: "All habits are logged.",
@@ -561,11 +562,11 @@ export const en = (currency: string) => ({
   },
   stats: {
     heading: "Consistency this month",
-    trend: "Daily trend",
+    trend: "Day by day",
     trendHint:
-      "“X× a week” habits are not in the trend, they have no fixed days.",
-    top: "Best habits",
-    votes: "Votes for your identity",
+      "Habits done several times a week are not here, they have no fixed days.",
+    top: "Habits this month",
+    votes: "Why I do it",
     vote: (count: number) => `${count} ${plural(count, "vote")}`,
     none: "–",
     empty: "Nothing to count this month yet.",
@@ -579,15 +580,15 @@ export const en = (currency: string) => ({
     change_next: "What I'll change next week",
     autosave: "Saves automatically.",
     habits: "Habits this week",
-    noHabits: "No habits were planned this week.",
+    noHabits: "No habits to count this week yet.",
     spending: "Spending this week",
     noSpending: "No expenses this week.",
     history: "History",
-    noHistory: "No reviews yet.",
+    noHistory: "No weeks yet.",
     dueTitle: "It's Sunday: look back at your week",
     dueText:
       "Three short answers: what went well, what didn't, what to change.",
-    open: "Write review",
+    open: "Look back",
   },
   journal: {
     question: "How was your day?",
@@ -674,7 +675,7 @@ export const en = (currency: string) => ({
     paymentUsed:
       "Past payments in Finance belong to it, so it can only be archived. Delete those first if you want it gone.",
     accountUsed:
-      "Transactions, transfers, deposits or payments use this account, so it can only be archived.",
+      "Entries, transfers, deposits or payments use this account, so it can only be archived.",
     accountLast: "This is your only active account, so it has to stay.",
     goalCategory:
       "Its category is archived. Restore the category in Settings first.",

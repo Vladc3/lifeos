@@ -14,7 +14,7 @@ export const pl = (currency: string): Texts => ({
     habits: "Nawyki",
     finance: "Finanse",
     goals: "Cele",
-    review: "Przegląd",
+    review: "Tydzień",
     journal: "Dziennik",
     settings: "Ustawienia",
   },
@@ -43,8 +43,11 @@ export const pl = (currency: string): Texts => ({
     autostart: "Uruchamiaj po zalogowaniu",
     autostartError:
       "Nie można teraz sprawdzić ani zmienić uruchamiania po zalogowaniu.",
-    checkins: "Check-iny",
-    checkin: { morning: "Poranny check-in", evening: "Wieczorny check-in" },
+    checkins: "Przypomnienia",
+    checkin: {
+      morning: "Poranne przypomnienie",
+      evening: "Wieczorne przypomnienie",
+    },
     checkinTime: (name: string) => `${name}: godzina`,
     checkinHint:
       "Powiadomienie przyjdzie tylko wtedy, gdy aplikacja działa (może być ukryta w zasobniku).",
@@ -78,14 +81,14 @@ export const pl = (currency: string): Texts => ({
       budget: "Limit musi być kwotą dodatnią, najwyżej 2 miejsca po przecinku.",
       nameTaken: "Aktywna kategoria o tej nazwie już istnieje.",
       inUse:
-        "Tej kategorii używają transakcje, płatności cykliczne lub cele, więc nie można jej usunąć. Możesz ją zarchiwizować.",
+        "Tej kategorii używają wpisy, płatności cykliczne lub cele, więc nie można jej usunąć. Możesz ją zarchiwizować.",
       kindLocked:
         "Tej kategorii używa aktywna płatność cykliczna lub cel, więc nie można zmienić typu. Najpierw je zarchiwizuj.",
       archiveLocked:
         "Tej kategorii używa aktywna płatność cykliczna lub cel. Najpierw je zarchiwizuj, inaczej płatności trafiałyby do ukrytej kategorii.",
     },
     kindChange: (count: number) =>
-      `Zmieni się też ${count} ${plural(count, ["transakcja", "transakcje", "transakcji"])} w tej kategorii. Kontynuować?`,
+      `Zmieni się też ${count} ${plural(count, ["wpis", "wpisy", "wpisów"])} w tej kategorii. Kontynuować?`,
     kindChangeConfirm: "Kontynuuj",
   },
   money: {
@@ -96,10 +99,10 @@ export const pl = (currency: string): Texts => ({
     monthOverview: "Podsumowanie miesiąca",
     income: "Przychody",
     expenses: "Wydatki",
-    balance: "Różnica",
+    balance: "Wpływy minus wydatki",
     byDays: "Wydatki według dni",
     byCategory: "Wydatki według kategorii",
-    noMonthData: "W tym miesiącu nie ma jeszcze żadnych transakcji.",
+    noMonthData: "W tym miesiącu nic tu jeszcze nie ma.",
     day: (day: number) => `Dzień ${day}`,
     lastDays: "Ostatnie 7 dni",
     lastDaysTotal: (amount: string) => `Wydatki z ostatnich 7 dni: ${amount}`,
@@ -136,6 +139,7 @@ export const pl = (currency: string): Texts => ({
         `Na dzień, razem ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
     },
     spentTodayNote: (amount: string) => `Dziś wydano ${amount}`,
+    paidTodayNote: (amount: string) => `Dzisiejsze stałe płatności ${amount}`,
     previousMonth: "Poprzedni miesiąc",
     nextMonth: "Następny miesiąc",
     budget: "Budżet miesiąca",
@@ -145,21 +149,21 @@ export const pl = (currency: string): Texts => ({
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
     noCategoryLimits:
       "Żadna kategoria nie ma limitu. Limity ustawisz w Ustawienia → Kategorie.",
-    transactions: "Transakcje",
+    transactions: "Wpływy i wydatki",
     filter: "Kategoria",
     allCategories: "Wszystkie kategorie",
-    empty: "W tym miesiącu nie ma tu żadnych transakcji.",
+    empty: "W tym miesiącu nic tu nie ma.",
     search: "Szukaj",
     nothingFound: "Nic takiego tu nie ma.",
-    newTransaction: "Nowa transakcja (Ctrl+N)",
+    newTransaction: "Dodaj (Ctrl+N)",
     edit: "Edytuj",
     delete: "Usuń",
     confirmDelete: "Na pewno usunąć?",
     cancel: "Anuluj",
   },
   transactionDialog: {
-    titleNew: "Nowa transakcja",
-    titleEdit: "Edytuj transakcję",
+    titleNew: "Dodaj wydatek lub przychód",
+    titleEdit: "Edytuj wpis",
     amount: `Kwota (${currency})`,
     kind: "Typ",
     category: "Kategoria",
@@ -181,7 +185,7 @@ export const pl = (currency: string): Texts => ({
     name: "Nazwa",
     balance: `Ile jest na nim teraz (${currency})`,
     balanceHint:
-      "Jeśli kwota różni się od banku, nadpisz ją. Zapisane transakcje się nie zmienią.",
+      "Jeśli kwota różni się od banku, nadpisz ją. To, co masz zapisane, się nie zmieni.",
     everyday: "Licz to konto do pieniędzy na dzień",
     everydayHint: "Wyłącz dla oszczędności, podatków lub pieniędzy firmowych.",
     lies: "Gdzie leżą te pieniądze",
@@ -214,7 +218,7 @@ export const pl = (currency: string): Texts => ({
         "Podaj kwotę, najwyżej 2 miejsca po przecinku. Na minusie zacznij od „-”.",
       nameTaken: "Aktywne konto o tej nazwie już istnieje.",
       notEmpty:
-        "Na koncie coś jeszcze jest albo czeka na nim transakcja z późniejszą datą. Przelej pieniądze, popraw saldo na 0 albo przenieś transakcję.",
+        "Na koncie coś jeszcze jest albo czeka na nim wpis z późniejszą datą. Przelej pieniądze, popraw saldo na 0 albo zmień ten wpis.",
       inUse:
         "Z tego konta idzie aktywna płatność cykliczna. Najpierw ustaw jej inne konto.",
       last: "Musi zostać co najmniej jedno konto.",
@@ -238,7 +242,7 @@ export const pl = (currency: string): Texts => ({
     archive: "Archiwizuj",
     archived: "Zarchiwizowane",
     editHint:
-      "Zmiana dotyczy kolejnych płatności, zapisane transakcje się nie zmieniają.",
+      "Zmiana dotyczy kolejnych płatności, zapisane wpisy się nie zmieniają.",
     generateError: "Nie udało się dodać płatności cyklicznych.",
     errors: {
       name: "Podaj nazwę, najwyżej 40 znaków.",
@@ -341,22 +345,22 @@ export const pl = (currency: string): Texts => ({
     template: "Szablon",
     noTemplate: "Własny nawyk",
     name: "Nazwa",
-    identity: "Tożsamość (kim chcesz być)",
+    identity: "Dlaczego to robię (nieobowiązkowe)",
     type: "Typ",
     types: { check: "Tak/nie", count: "Liczba", duration: "Czas (minuty)" },
     target: "Cel",
     unit: "Jednostka",
-    minValue: "Minimum (wartość)",
-    minVersion: "Wersja minimalna",
+    minValue: "Jako minimum liczy się od (nieobowiązkowe)",
+    minVersion: "Na gorszy dzień wystarczy (nieobowiązkowe)",
     frequency: "Częstotliwość",
     frequencies: {
       daily: "Codziennie",
       days: "Wybrane dni",
-      weekly_count: "X× w tygodniu",
+      weekly_count: "Kilka razy w tygodniu",
     },
     weekdays: ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"],
     weeklyTarget: "Ile razy w tygodniu",
-    anchor: "Kotwica (po czym to zrobię)",
+    anchor: "Zaraz po czym (nieobowiązkowe)",
     errors: {
       name: "Nazwa musi mieć 1–40 znaków.",
       icon: "Wybierz ikonę.",
@@ -369,7 +373,7 @@ export const pl = (currency: string): Texts => ({
     limitNearest: (name: string, gap: number, weeks: boolean) =>
       `Budujesz już 3 nawyki. Kolejny dodasz, gdy któryś się utrwali. Najbliżej jest ${name}: najwcześniej za ${gap} ${plural(gap, weeks ? weeksOf : days)}.`,
     limitConsistency: (name: string) =>
-      `Budujesz już 3 nawyki. Kolejny dodasz, gdy któryś się utrwali. Najbliżej jest ${name}: brakuje mu regularności 80%.`,
+      `Budujesz już 3 nawyki. Kolejny dodasz, gdy któryś się utrwali. Najbliżej jest ${name}: wystarczy zaliczyć 80% dni.`,
     edit: "Edytuj",
     pause: "Wstrzymaj",
     resume: "Wznów",
@@ -379,12 +383,12 @@ export const pl = (currency: string): Texts => ({
     archivedList: "Zarchiwizowane nawyki",
     typeLocked: "Po utworzeniu nie można zmienić typu.",
     frequencyWarning:
-      "Zmiana częstotliwości przelicza też minione dni (serię i regularność). Zapisać?",
+      "Zmiana częstotliwości przelicza też minione dni (serię i procenty). Zapisać?",
     frequencyConfirm: "Zapisz mimo to",
     establishedNotice: (name: string) => `${name}: nawyk się utrwalił`,
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? weeksOf : days)}`,
-    atRisk: "zagrożony",
+    atRisk: "jedno pominięcie",
     established: "utrwalony",
     status: {
       done: "zrobione",
@@ -419,7 +423,7 @@ export const pl = (currency: string): Texts => ({
   },
   checkin: {
     morning: "Dzień dobry",
-    evening: "Wieczorny check-in",
+    evening: "Jaki był dzień?",
     locked: "Odblokuj Life OS i spójrz na swój dzień.",
     noHabits: "Na dziś nie masz zaplanowanych nawyków.",
     habits: (count: number) =>
@@ -430,7 +434,7 @@ export const pl = (currency: string): Texts => ({
     ceilingOver: (amount: string) =>
       `Miesięczny pułap przekroczony o ${amount}.`,
     spent: (amount: string) => `Dziś wydano ${amount}.`,
-    review: "Jest niedziela, wypełnij przegląd tygodnia.",
+    review: "Jest niedziela, spójrz na miniony tydzień.",
     journal: "Napisz kilka słów w dzienniku.",
     missing: (names: string) => `Bez wpisu: ${names}.`,
     allDone: "Wszystkie nawyki są zapisane.",
@@ -567,12 +571,12 @@ export const pl = (currency: string): Texts => ({
     unlock: "Odblokuj",
   },
   stats: {
-    heading: "Regularność w miesiącu",
-    trend: "Trend dzienny",
+    heading: "Jak ci idzie w tym miesiącu",
+    trend: "Dzień po dniu",
     trendHint:
-      "Nawyków „X× w tygodniu” nie ma w trendzie, bo nie mają stałych dni.",
-    top: "Najlepsze nawyki",
-    votes: "Głosy na tożsamość",
+      "Nawyków kilka razy w tygodniu tu nie ma, bo nie mają stałych dni.",
+    top: "Nawyki w tym miesiącu",
+    votes: "Dlaczego to robię",
     vote: (count: number) =>
       `${count} ${plural(count, ["głos", "głosy", "głosów"])}`,
     none: "–",
@@ -587,14 +591,14 @@ export const pl = (currency: string): Texts => ({
     change_next: "Co zmienię w przyszłym tygodniu",
     autosave: "Zapisuje się samo.",
     habits: "Nawyki w tygodniu",
-    noHabits: "W tym tygodniu nie było zaplanowanych nawyków.",
+    noHabits: "W tym tygodniu nie ma jeszcze czego liczyć przy nawykach.",
     spending: "Wydatki tygodnia",
     noSpending: "W tym tygodniu nie ma wydatków.",
     history: "Historia",
-    noHistory: "Nie masz jeszcze żadnego przeglądu.",
+    noHistory: "Nie ma tu jeszcze żadnego tygodnia.",
     dueTitle: "Jest niedziela: spójrz na miniony tydzień",
     dueText: "Trzy krótkie odpowiedzi: co się udało, co nie i co zmienisz.",
-    open: "Napisz przegląd",
+    open: "Spójrz wstecz",
   },
   journal: {
     question: "Jaki był dzień?",
@@ -680,7 +684,7 @@ export const pl = (currency: string): Texts => ({
     paymentUsed:
       "Należą do niej wcześniejsze płatności w Finansach, więc można ją tylko zarchiwizować. Jeśli ma zniknąć całkiem, najpierw usuń je.",
     accountUsed:
-      "Z konta korzystają transakcje, przelewy, wpłaty lub płatności, więc można je tylko zarchiwizować.",
+      "Z konta korzystają wpisy, przelewy, wpłaty lub płatności, więc można je tylko zarchiwizować.",
     accountLast: "To jedyne aktywne konto, więc musi zostać.",
     goalCategory:
       "Jego kategoria jest w archiwum. Najpierw przywróć ją w Ustawieniach.",

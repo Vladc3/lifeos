@@ -113,6 +113,8 @@ function Today(props: {
       formatMoney(byBudget ? budget.spentToday : money.spentToday),
     ),
   ];
+  const paid = byBudget ? budget.paidToday : money.paidToday;
+  if (paid > 0) notes.push(ui.finance.paidTodayNote(formatMoney(paid)));
   const hint = byBudget
     ? money.hasBalances
       ? t.ceilingDecides
@@ -167,8 +169,8 @@ function steps(money: MoneyToday): [string, string][] {
     : [t.accounts, money.money];
   const taken: [string, number][] = byBudget
     ? [
-        [t.spent, budget.spentBefore],
-        [t.reserved, budget.reserved],
+        [t.spent, budget.spentBefore + budget.paidToday],
+        [t.reserved, budget.reserved - budget.paidToday],
       ]
     : [
         ...money.bills.map((b): [string, number] => [
@@ -210,9 +212,9 @@ function Split({ money }: { money: MoneyToday }) {
   const byBudget = source === "budget" && budget;
   const total = byBudget ? budget.budget : money.money;
   const first = byBudget
-    ? budget.spentBefore + budget.spentToday
+    ? budget.spentBefore + budget.spentToday + budget.paidToday
     : money.bills.reduce((sum, b) => sum + b.amount, 0);
-  const second = byBudget ? budget.reserved : money.setAside;
+  const second = byBudget ? budget.reserved - budget.paidToday : money.setAside;
   const today = byBudget ? 0 : money.spentToday; // the ceiling has it in "spent"
   const share = budgetSplit(Math.max(1, total), first, second);
   const parts = [

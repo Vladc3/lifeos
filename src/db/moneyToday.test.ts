@@ -137,6 +137,7 @@ describe("CALC-14 loadMoneyToday", () => {
     expect(await load()).toMatchObject({
       money: kc(2800),
       spentToday: 0,
+      paidToday: kc(1000),
       plan: { left: kc(100) },
     });
   });

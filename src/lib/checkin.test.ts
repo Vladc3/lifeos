@@ -148,14 +148,14 @@ describe("checkinContent (CALC-12)", () => {
   it("REV-01: Sunday evening without a review asks for it, morning does not", () => {
     const input = { habits: [], money: null, spentToday: 0, reviewDue: true };
     expect(checkinContent({ ...input, kind: "evening" }).body).toContain(
-      "týdenní review",
+      "ohlédni se za týdnem",
     );
     expect(checkinContent({ ...input, kind: "morning" }).body).not.toContain(
-      "review",
+      "ohlédni",
     );
     expect(
       checkinContent({ ...input, kind: "evening", reviewDue: false }).body,
-    ).not.toContain("review");
+    ).not.toContain("ohlédni");
   });
 
   it("NFR-06 (G8): a locked app gives away nothing", () => {

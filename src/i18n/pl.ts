@@ -7,7 +7,7 @@ const days: [string, string, string] = ["dzień", "dni", "dni"];
 const weeksOf: [string, string, string] = ["tydzień", "tygodnie", "tygodni"];
 
 export const pl = (currency: string): Texts => ({
-  appName: "Life OS",
+  appName: "Daypane",
   nav: "Moduły",
   modules: {
     today: "Dziś",
@@ -36,10 +36,25 @@ export const pl = (currency: string): Texts => ({
   },
   settings: {
     tabs: {
-      finance: "Finanse",
-      recurring: "Płatności cykliczne",
-      system: "System",
+      general: "Ogólne",
+      today: "Dziś",
+      money: "Pieniądze",
+      calendar: "Kalendarz",
+      data: "Dane i bezpieczeństwo",
     },
+    todayCards: "Karty na ekranie Dziś",
+    columnLeft: "Lewa kolumna",
+    columnRight: "Prawa kolumna",
+    todayCardsHint: "W wąskim oknie prawa kolumna jest pod lewą.",
+    cards: {
+      habits: "Nawyki",
+      journal: "Dziennik",
+      calendar: "Kalendarz",
+      tasks: "Główne zadania",
+      money: "Pieniądze na dziś",
+      goal: "Główny cel",
+    },
+    startScreen: "Ekran po uruchomieniu",
     trackMoney: "Śledź pieniądze",
     trackMoneyHint:
       "Po wyłączeniu znikną ekrany Finanse i Cele oraz wszystkie kwoty w aplikacji i w przypomnieniach. Nic nie zostanie usunięte.",
@@ -50,6 +65,7 @@ export const pl = (currency: string): Texts => ({
     checkin: {
       morning: "Poranne przypomnienie",
       evening: "Wieczorne przypomnienie",
+      journal: "Przypomnienie o dzienniku",
     },
     checkinTime: (name: string) => `${name}: godzina`,
     checkinHint:
@@ -99,6 +115,7 @@ export const pl = (currency: string): Texts => ({
     income: "Przychód",
   },
   finance: {
+    refund: "Zwrot",
     monthOverview: "Podsumowanie miesiąca",
     income: "Przychody",
     expenses: "Wydatki",
@@ -178,6 +195,7 @@ export const pl = (currency: string): Texts => ({
     kind: "Typ",
     category: "Kategoria",
     date: "Data",
+    refund: "Zwrot: pieniądze wracają i zmniejszają wydatki w kategorii",
     note: "Notatka",
     save: "Zapisz",
     cancel: "Anuluj",
@@ -439,7 +457,7 @@ export const pl = (currency: string): Texts => ({
   checkin: {
     morning: "Dzień dobry",
     evening: "Jaki był dzień?",
-    locked: "Odblokuj Life OS i spójrz na swój dzień.",
+    locked: "Odblokuj Daypane i spójrz na swój dzień.",
     noHabits: "Na dziś nie masz zaplanowanych nawyków.",
     habits: (count: number) =>
       `Dziś masz ${count} ${plural(count, ["nawyk", "nawyki", "nawyków"])}.`,
@@ -493,7 +511,7 @@ export const pl = (currency: string): Texts => ({
     },
     intros: {
       language:
-        "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → System.",
+        "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → Ogólne.",
       overview:
         "Siedem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
       budget:
@@ -501,7 +519,7 @@ export const pl = (currency: string): Texts => ({
       habits:
         "Wybierz najwyżej 3 nawyki, które chcesz budować. Kolejny dodasz, gdy któryś się utrwali.",
       goal: "Na co oszczędzasz? Cel możesz dodać też później w module Cele.",
-      end: "Ostatnie dwie rzeczy. Obie zmienisz później w Ustawienia → System.",
+      end: "Ostatnie dwie rzeczy. Obie zmienisz później w Ustawieniach.",
     },
     next: "Dalej",
     back: "Wstecz",
@@ -546,17 +564,17 @@ export const pl = (currency: string): Texts => ({
     exportError: "Nie udało się zapisać kopii. Spróbuj w innym folderze.",
     restore: "Przywróć z kopii",
     restoreTitle: "Wybierz plik kopii",
-    fileType: "Kopia Life OS",
+    fileType: "Kopia Daypane",
     confirm: (file: string) =>
       `Przywrócić dane z pliku ${file}? Zastąpią wszystko, co jest teraz w aplikacji, a aplikacja uruchomi się ponownie. Obecne dane zostaną jako plik life-os-before-restore-….db w folderze z danymi.`,
     confirmButton: "Przywróć i uruchom ponownie",
     cancel: "Anuluj",
     restoreFailed:
-      "Przywracanie się nie udało, masz pierwotne dane. Spróbuj ponownie w Ustawienia → System.",
+      "Przywracanie się nie udało, masz pierwotne dane. Spróbuj ponownie w Ustawienia → Dane i bezpieczeństwo.",
     refusal: {
-      not_backup: "Ten plik nie jest kopią Life OS. Nic się nie zmieniło.",
+      not_backup: "Ten plik nie jest kopią Daypane. Nic się nie zmieniło.",
       newer:
-        "Kopia pochodzi z nowszej wersji Life OS. Najpierw zaktualizuj aplikację. Nic się nie zmieniło.",
+        "Kopia pochodzi z nowszej wersji Daypane. Najpierw zaktualizuj aplikację. Nic się nie zmieniło.",
       damaged:
         "Kopia jest uszkodzona, nie można jej przywrócić. Nic się nie zmieniło.",
       current: "To baza danych, której aplikacja właśnie używa.",
@@ -581,7 +599,7 @@ export const pl = (currency: string): Texts => ({
       mismatch: "PIN-y się nie zgadzają.",
       wrong: "Ten PIN jest błędny.",
     },
-    lockedTitle: "Life OS jest zablokowany",
+    lockedTitle: "Daypane jest zablokowany",
     enter: "PIN",
     unlock: "Odblokuj",
   },
@@ -663,7 +681,7 @@ export const pl = (currency: string): Texts => ({
     confirmRemove: "Na pewno usuń",
     cancel: "Anuluj",
     nameMissing: "Nazwij kalendarz.",
-    hint: "Tylko do odczytu: Life OS pokazuje kalendarz, którego już używasz, i nigdy go nie zmienia. Adres zostaje tylko na tym komputerze, poza bazą i kopiami.",
+    hint: "Tylko do odczytu: Daypane pokazuje kalendarz, którego już używasz, i nigdy go nie zmienia. Adres zostaje tylko na tym komputerze, poza bazą i kopiami.",
     warning:
       "Kto ma adres, może czytać kalendarz, więc nikomu go nie dawaj. Google może zamienić go na nowy (Resetuj).",
     where: "Gdzie znajdę adres",
@@ -716,7 +734,7 @@ export const pl = (currency: string): Texts => ({
     againDone: "Każdy ekran przedstawi się jeszcze raz.",
     modules: {
       today: {
-        what: "Twój dzień na jednym ekranie: ile masz pieniędzy na dziś, dzisiejsze nawyki, trzy główne zadania i główny cel.",
+        what: "Twój dzień na jednym ekranie: dzisiejsze nawyki, trzy główne zadania, dziennik i pieniądze na dziś.",
         how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem, wydatek zapiszesz przez Ctrl+N.",
       },
       habits: {

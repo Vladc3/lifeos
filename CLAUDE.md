@@ -1,4 +1,4 @@
-# Life OS
+# Daypane
 
 Lokální desktop app (Tauri 2 + React + TypeScript + SQLite) pro návyky a osobní finance. Jeden uživatel, offline, Windows + Linux (Omarchy / Hyprland).
 

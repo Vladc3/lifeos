@@ -25,6 +25,7 @@ export function MoneyCard(props: {
   db: Db;
   today: string;
   dataVersion: number;
+  onNewExpense: () => void;
   onOpenFinance: () => void;
   onEdit: (transaction: Transaction) => void;
 }) {
@@ -75,11 +76,17 @@ export function MoneyCard(props: {
     <section
       aria-labelledby="money-today-heading"
       // The height is held while loading, so the cards below don't jump.
-      className={`panel p-6 md:col-span-2 ${money === undefined && !error ? "min-h-70" : ""}`}
+      className={`panel ${money === undefined && !error ? "min-h-40" : ""}`}
     >
-      <h2 id="money-today-heading" className="label">
-        {money ? heading(money) : t.title}
-      </h2>
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="money-today-heading" className="label">
+          {money ? heading(money) : t.title}
+        </h2>
+        {/* DNE-06: opens FIN-01, the same dialog as Ctrl+N. */}
+        <button type="button" className="btn" onClick={props.onNewExpense}>
+          {ui.today.newExpense}
+        </button>
+      </div>
       {error && (
         <p role="alert" className="mt-1 text-danger">
           {error}
@@ -176,27 +183,22 @@ function Today(props: {
         : null;
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-        <div>
-          <p
-            className={`text-6xl font-semibold tracking-tighter whitespace-nowrap ${plan.state === "short" ? "text-danger" : plan.state === "over" ? "text-warning" : ""}`}
-          >
-            <AnimatedMoney value={amount} />
-          </p>
-          {plan.state === "over" && (
-            <p className="mt-2">{t.tomorrow(formatMoney(plan.tomorrow))}</p>
-          )}
-          <p className="mt-2 text-text-muted">{notes.join(" · ")}</p>
-        </div>
-        <LastDays days={week} />
-      </div>
-      <Split money={money} />
-      {hint && <p className="mt-3 text-sm text-text-muted">{hint}</p>}
+      <p
+        className={`mt-1 text-3xl font-semibold tracking-tight whitespace-nowrap ${plan.state === "short" ? "text-danger" : plan.state === "over" ? "text-warning" : ""}`}
+      >
+        <AnimatedMoney value={amount} />
+      </p>
+      {plan.state === "over" && (
+        <p className="mt-1">{t.tomorrow(formatMoney(plan.tomorrow))}</p>
+      )}
+      <p className="mt-1 text-sm text-text-muted">{notes.join(" · ")}</p>
       <details className="mt-3 text-sm text-text-muted">
         <summary className="w-fit cursor-pointer rounded-md transition-colors duration-150 hover:text-text">
           {t.how}
         </summary>
-        <dl className="mt-2 max-w-md space-y-1">
+        <Split money={money} />
+        {hint && <p className="mt-3">{hint}</p>}
+        <dl className="my-5 space-y-1">
           {steps(money).map(([label, value], i) => (
             <div key={i} className="flex justify-between gap-4">
               <dt>{label}</dt>
@@ -204,6 +206,7 @@ function Today(props: {
             </div>
           ))}
         </dl>
+        <LastDays days={week} />
       </details>
     </>
   );
@@ -280,7 +283,7 @@ function Split({ money }: { money: MoneyToday }) {
     ],
   ] as const;
   return (
-    <div className="mt-7">
+    <div className="mt-4">
       <div
         aria-hidden
         className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-text/12"

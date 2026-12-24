@@ -7,6 +7,7 @@ interface MoneyRow {
   date: string;
   amount: number; // haléře
   kind: CategoryKind;
+  refund?: number; // FIN-19
 }
 
 export interface MonthDay {
@@ -15,7 +16,7 @@ export interface MonthDay {
   expense: number;
 }
 
-/** FIN-09: income and expenses per day, every day of the month is there. */
+/** FIN-09: income and expenses per day, every day of the month is there. Refunds are only in the totals. */
 export function dailySeries(rows: MoneyRow[], month: string): MonthDay[] {
   const days = Number(paymentDate(month, 31).slice(8));
   const series = Array.from({ length: days }, (_, i) => ({
@@ -24,7 +25,7 @@ export function dailySeries(rows: MoneyRow[], month: string): MonthDay[] {
     expense: 0,
   }));
   for (const row of rows) {
-    if (monthOf(row.date) !== month) continue;
+    if (monthOf(row.date) !== month || row.refund) continue;
     series[Number(row.date.slice(8)) - 1][row.kind] += row.amount;
   }
   return series;
@@ -35,7 +36,10 @@ export function monthTotals(rows: MoneyRow[]) {
   const sum = (kind: CategoryKind) =>
     rows
       .filter((row) => row.kind === kind)
-      .reduce((total, row) => total + row.amount, 0);
+      .reduce(
+        (total, row) => total + (row.refund ? -row.amount : row.amount),
+        0,
+      );
   const income = sum("income");
   const expense = sum("expense");
   return { income, expense, balance: income - expense };
@@ -53,9 +57,13 @@ export function categoryShares<T extends CategoryLabel>(
   byCategory: Record<number, number>,
   categories: T[],
 ) {
-  const total = Object.values(byCategory).reduce((sum, n) => sum + n, 0);
+  // A category that got more back than it cost has no share (FIN-19).
+  const total = Object.values(byCategory).reduce(
+    (sum, n) => sum + Math.max(0, n),
+    0,
+  );
   return categories
-    .filter((c) => byCategory[c.id])
+    .filter((c) => byCategory[c.id] > 0)
     .map((c) => ({
       ...c,
       amount: byCategory[c.id],

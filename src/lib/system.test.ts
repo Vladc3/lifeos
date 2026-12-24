@@ -3,7 +3,7 @@ import { backupFileName, checkNewPin, updateBackupName } from "./system";
 
 it("backupFileName (NFR-05) sorts by time and is valid on Windows", () => {
   expect(backupFileName("2026-12-23", "09:05:07")).toBe(
-    "life-os-2026-12-23-090507.db",
+    "daypane-2026-12-23-090507.db",
   );
 });
 

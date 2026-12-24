@@ -5,7 +5,7 @@ const plural = (count: number, words: [string, string, string]) =>
   forms("sk", count, words);
 
 export const sk = (currency: string): Texts => ({
-  appName: "Life OS",
+  appName: "Daypane",
   nav: "Moduly",
   modules: {
     today: "Dnes",
@@ -34,17 +34,36 @@ export const sk = (currency: string): Texts => ({
   },
   settings: {
     tabs: {
-      finance: "Financie",
-      recurring: "Opakované platby",
-      system: "Systém",
+      general: "Všeobecné",
+      today: "Dnes",
+      money: "Peniaze",
+      calendar: "Kalendár",
+      data: "Dáta a zabezpečenie",
     },
+    todayCards: "Karty na Dnes",
+    columnLeft: "Ľavý stĺpec",
+    columnRight: "Pravý stĺpec",
+    todayCardsHint: "V úzkom okne je pravý stĺpec pod ľavým.",
+    cards: {
+      habits: "Návyky",
+      journal: "Denník",
+      calendar: "Kalendár",
+      tasks: "Hlavné úlohy",
+      money: "Peniaze na dnešok",
+      goal: "Hlavný cieľ",
+    },
+    startScreen: "Obrazovka po spustení",
     trackMoney: "Sledovať peniaze",
     trackMoneyHint:
       "Po vypnutí zmiznú obrazovky Financie a Ciele a všetky sumy v appke aj v pripomenutiach. Nič sa nezmaže.",
     autostart: "Spúšťať po prihlásení",
     autostartError: "Spúšťanie po prihlásení sa teraz nedá zistiť ani zmeniť.",
     checkins: "Pripomenutia",
-    checkin: { morning: "Ranné pripomenutie", evening: "Večerné pripomenutie" },
+    checkin: {
+      morning: "Ranné pripomenutie",
+      evening: "Večerné pripomenutie",
+      journal: "Pripomienka denníka",
+    },
     checkinTime: (name: string) => `${name}: čas`,
     checkinHint:
       "Notifikácia príde, len keď appka v tej chvíli beží (aj skrytá v lište).",
@@ -92,6 +111,7 @@ export const sk = (currency: string): Texts => ({
     income: "Príjem",
   },
   finance: {
+    refund: "Vratka",
     monthOverview: "Prehľad mesiaca",
     income: "Príjmy",
     expenses: "Výdavky",
@@ -171,6 +191,7 @@ export const sk = (currency: string): Texts => ({
     kind: "Typ",
     category: "Kategória",
     date: "Dátum",
+    refund: "Vratka: peniaze späť, zníži útratu v kategórii",
     note: "Poznámka",
     save: "Uložiť",
     cancel: "Zrušiť",
@@ -427,7 +448,7 @@ export const sk = (currency: string): Texts => ({
   checkin: {
     morning: "Dobré ráno",
     evening: "Aký bol deň?",
-    locked: "Odomkni Life OS a pozri sa na dnešok.",
+    locked: "Odomkni Daypane a pozri sa na dnešok.",
     noHabits: "Dnes nemáš naplánovaný žiadny návyk.",
     habits: (count: number) =>
       `Dnes máš ${count} ${plural(count, ["návyk", "návyky", "návykov"])}.`,
@@ -479,7 +500,7 @@ export const sk = (currency: string): Texts => ({
     },
     intros: {
       language:
-        "Vyber jazyk a menu. Oboje sa dá neskôr zmeniť v Nastavenia → Systém.",
+        "Vyber jazyk a menu. Oboje sa dá neskôr zmeniť v Nastavenia → Všeobecné.",
       overview:
         "Sedem obrazoviek. Každá sa ti ešte predstaví, keď ju prvýkrát otvoríš.",
       budget:
@@ -487,7 +508,7 @@ export const sk = (currency: string): Texts => ({
       habits:
         "Vyber si najviac 3 návyky, ktoré chceš budovať. Ďalší pridáš, až sa niektorý zabehne.",
       goal: "Na čo sporíš? Cieľ sa dá pridať aj neskôr v module Ciele.",
-      end: "Posledné dve veci. Oboje sa dá neskôr zmeniť v Nastavenia → Systém.",
+      end: "Posledné dve veci. Oboje sa dá neskôr zmeniť v Nastaveniach.",
     },
     next: "Ďalej",
     back: "Späť",
@@ -532,17 +553,17 @@ export const sk = (currency: string): Texts => ({
     exportError: "Zálohu sa nepodarilo uložiť. Skús iný priečinok.",
     restore: "Obnoviť zo zálohy",
     restoreTitle: "Vyber súbor zálohy",
-    fileType: "Záloha Life OS",
+    fileType: "Záloha Daypane",
     confirm: (file: string) =>
       `Obnoviť dáta zo súboru ${file}? Nahradia všetko, čo je teraz v aplikácii, a aplikácia sa reštartuje. Súčasné dáta zostanú ako súbor life-os-before-restore-….db v priečinku s dátami.`,
     confirmButton: "Obnoviť a reštartovať",
     cancel: "Zrušiť",
     restoreFailed:
-      "Obnova zo zálohy sa nepodarila, máš pôvodné dáta. Skús to znova v Nastavenia → Systém.",
+      "Obnova zo zálohy sa nepodarila, máš pôvodné dáta. Skús to znova v Nastavenia → Dáta a zabezpečenie.",
     refusal: {
-      not_backup: "Tento súbor nie je záloha Life OS. Nič sa nezmenilo.",
+      not_backup: "Tento súbor nie je záloha Daypane. Nič sa nezmenilo.",
       newer:
-        "Záloha je z novšej verzie Life OS. Najprv aktualizuj aplikáciu. Nič sa nezmenilo.",
+        "Záloha je z novšej verzie Daypane. Najprv aktualizuj aplikáciu. Nič sa nezmenilo.",
       damaged: "Záloha je poškodená, obnoviť sa nedá. Nič sa nezmenilo.",
       current: "Toto je databáza, ktorú aplikácia práve používa.",
       failed:
@@ -566,7 +587,7 @@ export const sk = (currency: string): Texts => ({
       mismatch: "PINy sa nezhodujú.",
       wrong: "Tento PIN nesedí.",
     },
-    lockedTitle: "Life OS je zamknutý",
+    lockedTitle: "Daypane je zamknutý",
     enter: "PIN",
     unlock: "Odomknúť",
   },
@@ -647,7 +668,7 @@ export const sk = (currency: string): Texts => ({
     confirmRemove: "Naozaj odobrať",
     cancel: "Zrušiť",
     nameMissing: "Pomenuj kalendár.",
-    hint: "Len na čítanie: Life OS ukazuje kalendár, ktorý už používaš, a nikdy ho nezmení. Adresa zostáva len v tomto počítači, mimo databázy a záloh.",
+    hint: "Len na čítanie: Daypane ukazuje kalendár, ktorý už používaš, a nikdy ho nezmení. Adresa zostáva len v tomto počítači, mimo databázy a záloh.",
     warning:
       "Kto adresu má, kalendár si prečíta, tak ju nikomu nedávaj. Google ju vie vymeniť za novú (Resetovať).",
     where: "Kde adresu nájdem",
@@ -700,7 +721,7 @@ export const sk = (currency: string): Texts => ({
     againDone: "Každá obrazovka sa ti znova predstaví.",
     modules: {
       today: {
-        what: "Tvoj deň na jednej obrazovke: koľko máš na dnešok peňazí, dnešné návyky, tri hlavné úlohy a hlavný cieľ.",
+        what: "Tvoj deň na jednej obrazovke: dnešné návyky, tri hlavné úlohy, denník a koľko máš na dnešok peňazí.",
         how: "Začni tu každé ráno. Návyk odškrtneš jedným klikom, výdavok zapíšeš cez Ctrl+N.",
       },
       habits: {

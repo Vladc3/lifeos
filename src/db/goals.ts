@@ -180,7 +180,7 @@ export async function goalSpending(
   const { byCategory } = await monthExpenses(db, month);
   const rows = await db.select<{ date: string }[]>(
     `SELECT DISTINCT t.date FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE c.kind = 'expense' AND t.recurring_id IS NULL AND substr(t.date, 1, 7) = $1
+     WHERE c.kind = 'expense' AND t.refund = 0 AND t.recurring_id IS NULL AND substr(t.date, 1, 7) = $1
      ORDER BY t.date`,
     [month],
   );

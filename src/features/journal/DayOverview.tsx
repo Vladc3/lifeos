@@ -56,7 +56,7 @@ export function DayOverview(props: {
           listHabits(db),
           listLogs(db, today),
           listPauses(db),
-          expensesBetween(db, date, date),
+          expensesBetween(db, date, date, false),
           listCategories(db),
         ]);
       return { date, tasks, habits, logs, pauses, expenses, categories };

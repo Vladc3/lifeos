@@ -30,7 +30,7 @@ export async function deleteSetting(db: Db, key: string): Promise<void> {
  */
 export async function claimCheckin(
   db: Db,
-  kind: "morning" | "evening",
+  kind: "morning" | "evening" | "journal",
   today: string,
 ): Promise<boolean> {
   const result = await db.execute(

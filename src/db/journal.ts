@@ -47,6 +47,15 @@ export async function saveEntry(
   );
 }
 
+/** NAS-02: the reminder of its own needs no reason but an empty day. */
+export async function hasEntry(db: Db, date: string): Promise<boolean> {
+  const rows = await db.select<unknown[]>(
+    "SELECT 1 FROM journal_entries WHERE date = $1",
+    [date],
+  );
+  return rows.length > 0;
+}
+
 /** CALC-12: today is not written yet. Never true for who does not keep a diary. */
 export async function journalDue(db: Db, today: string): Promise<boolean> {
   const [row] = await db.select<{ due: number }[]>(

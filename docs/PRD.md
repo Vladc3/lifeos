@@ -1,18 +1,18 @@
-# Life OS – PRD
+# Daypane – PRD
 
 Verze 1.5 · 2026-12-24 · vlastník: Vova
 
 ## 1. Přehled
 
-Life OS je lokální desktop aplikace pro jednoho uživatele. Spojuje budování návyků a osobní finance v jednom okně. Uživatel si návyky i finanční cíle definuje sám.
+Daypane je lokální desktop aplikace pro jednoho uživatele. Spojuje budování návyků a osobní finance v jednom okně. Uživatel si návyky i finanční cíle definuje sám.
 
 - **Uživatel:** jeden člověk (student), žádné účty ani přihlašování.
 - **Platformy:** Windows 10/11 a Linux (Arch / Omarchy, Hyprland na Waylandu).
 - **Jazyk UI:** angličtina (základ), čeština, slovenština, polština. Měna: EUR, CZK, PLN (NFR-09).
 
-**Problém:** vlastník dnes návyky ani peníze nesleduje, nosí je v hlavě. Aplikace na návyky už zkoušel a vzdal je ze 3 důvodů. Life OS řeší každý z nich:
+**Problém:** vlastník dnes návyky ani peníze nesleduje, nosí je v hlavě. Aplikace na návyky už zkoušel a vzdal je ze 3 důvodů. Daypane řeší každý z nich:
 
-| Proč jsem přestal | Odpověď v Life OS |
+| Proč jsem přestal | Odpověď v Daypane |
 | --- | --- |
 | Zapomněl jsem app otevřít | App běží v liště, spouští se po přihlášení a 2× denně se ozve (SYS-01, SYS-02, HAB-07) |
 | Zapisování bylo moc práce | Zápis do 5 s, jedna klávesová zkratka (princip 3, FIN-01, DNE-02) |
@@ -73,10 +73,10 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | --- | --- | --- |
 | DNE-01 | 3 hlavní úkoly dne: přidat, odškrtnout, smazat | Max 3 úkoly na den. Nehotové úkoly z posledních 14 dní se nabízejí jménem k přesunu na dnes jedním klikem, kolik se vejde do 3. Před smazáním se appka zeptá |
 | DNE-02 | Dnešní naplánované návyky s rychlým zápisem | Jeden klik = splnil, druhá akce = minimum (když ho návyk má), další = prázdné. Volno jen v matici. U počtu/času jde zapsat skutečné číslo a je vidět součet týdne. Zobrazí se návyky, které jde dnes zapsat, i „X× týdně“ s počtem úspěchů v týdnu. Automatický návyk HAB-10 ne. Změna se hned promítne do matice |
-| DNE-03 | Karta „Na dnešek máš“ | Hodnota a stav podle CALC-14: zbývá, dnes přes (a kolik vychází na zítra), nevychází do výplaty. Výpočet jde rozbalit po řádcích, součet vždy sedí. Kategorie přes limit se vypíšou. Bez zůstatků a stropu karta nabídne doplnění |
+| DNE-03 | Karta „Na dnešek máš“ | Hodnota a stav podle CALC-14: zbývá, dnes přes (a kolik vychází na zítra), nevychází do výplaty. Je to jedna z karet v pravém sloupci, ne hlavní prvek obrazovky. Rozdělení, výpočet po řádcích (součet vždy sedí) a posledních 7 dní jsou až po rozkliknutí. Kategorie přes limit se vypíšou. Bez zůstatků a stropu karta nabídne doplnění |
 | DNE-04 | Připomenutí vynechaného návyku | Jen v den, kdy jde návyk splnit, a jen když ještě není zapsaný (CALC-03). Bez výčitky |
 | DNE-05 | Nejdůležitější finanční cíl | První cíl podle priority, který není pozastavený ani splněný, jakéhokoli typu. Progress jako na Cílech, měsíční příspěvek (CALC-08) u spořicího. Bez cíle karta nabídne „Přidat cíl“ |
-| DNE-06 | Tlačítko rychlého zápisu výdaje | Otevře FIN-01 |
+| DNE-06 | Tlačítko rychlého zápisu výdaje | V kartě peněz (DNE-03), otevře FIN-01 |
 
 ## 4. Návyky a týdenní review
 
@@ -134,6 +134,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-15 | Celkem peněz | Součet zůstatků aktivních účtů a hodnoty investic. Účet bez doplněného zůstatku se nepočítá a app to řekne |
 | FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Systém. Zmizí moduly Finance a Cíle, jejich karty na Dnes, útrata v Týdnu a Deníku, záložky peněz v Nastavení, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
 | FIN-17 | Potvrzení připsané výplaty | Pravidelný příjem připsaný podle plánu se na Dnes 7 dní ptá, jestli sedí. „Sedí“ dotaz schová, „Nesedí, upravit“ otevře pohyb. Změněná částka je také odpověď. Příjem posunutý na pozdější den je nejbližší výplata pro CALC-14 |
+| FIN-19 | Vratka: peníze zpátky za něco koupeného | Zaškrtnutí u výdaje. Vrátí peníze na účet a sníží výdaje kategorie, týdne a měsíce v den, kdy přišla, i pod nulu (CALC-07, CALC-09). Denní součty ji vynechávají a Den bez utrácení nezkazí (CALC-10). Do peněz na den se rozpočítá jako každé příchozí peníze (CALC-14) |
 
 ## 6. Výpočty a pravidla
 
@@ -185,7 +186,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | accounts | name, icon, everyday (CALC-14), opening\_balance, archived\_at | opening\_balance null = zůstatek ještě nedoplněný. Název je mezi aktivními jedinečný |
 | transfers | date, amount, from\_account\_id, to\_account\_id, note | amount > 0, účty různé |
 | journal\_entries | date, text, mood, energy | PRIMARY KEY(date), mood a energy 1–5 nebo NULL |
-| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání) a další |
+| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání), checkin\_journal (chybí = vypnuto) a checkin\_sent\_journal, today\_cards (JSON: karta, sloupec, zobrazená), start\_screen (modul) a další |
 
 ## 8. UI a design
 
@@ -260,6 +261,8 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | SYS-03 | Běží jen jedna instance. Druhé spuštění ukáže okno první instance a skončí (tauri-plugin-sql nemá busy_timeout, dva procesy nad jednou DB by dostaly `SQLITE_BUSY`) |
 | SYS-04 | Aktualizace: appka se nejvýš jednou denně zeptá GitHubu na novou verzi (jde vypnout v Nastavení → Systém, tam je i ruční kontrola). Nainstaluje ji až po kliknutí, předtím uloží zálohu do složky s daty. Bez zálohy nebo s neplatným podpisem se nic nezmění. Nepovedená automatická kontrola mlčí. Na Linuxu se sám vymění jen AppImage, jinak appka pošle na GitHub |
 | SYS-05 | Smazat jde všechno, co uživatel založí. Appka se vždy zeptá a řekne, co zmizí spolu s tím: návyk se zapsanými dny, cíl a investice s vklady. Opakovaná platba jde smazat, dokud z ní nevznikla transakce, účet, dokud ho nic nepoužívá (poslední aktivní nikdy), kategorie podle FIN-03. Jinak appka řekne proč a zůstává archiv |
+| NAS-01 | Nastavení po částech: Obecné, Dnes, Peníze, Kalendář, Data a zabezpečení | Bez sledování peněz (FIN-16) zůstane v Penězích jen vypínač |
+| NAS-02 | Karty na Dnes, obrazovka po spuštění, připomínka deníku | Každou kartu jde skrýt a posunout i do druhého sloupce, z klávesnice i myší. Obrazovka po spuštění je výchozí Dnes; klik na připomínku otevře vždy Dnes. Připomínka deníku má vlastní čas, výchozí je vypnutá, nepřijde, když už je dnes zapsáno, a večerní check-in pak na deník neupozorňuje |
 
 **Tech stack**
 
@@ -326,9 +329,10 @@ Repo je veřejné od prvního commitu. Veřejný je kód a postup, nikdy vlastn�
 | --- | --- | --- |
 | PUB-01 | Veřejný GitHub repozitář s licencí MIT a README | README: co app dělá, screenshot, jak ji spustit na Windows a Linuxu |
 | PUB-02 | Do repa se nikdy nedostanou reálná data | `.gitignore` obsahuje `*.db`, `*.db-*` a zálohy. Commity používají GitHub noreply e-mail. Testové fixtures jsou smyšlené |
-| PUB-03 | Vývoj odděleně od reálných dat | Výchozí `tauri.conf.json` je vývojový (identifier `io.github.vladc3.lifeos.dev`, „Life OS Dev“), takže `npm run tauri dev` i obyčejný build používají vlastní složku. Reálnou verzi (`io.github.vladc3.lifeos`, „Life OS“) postaví jen `npm run build:release`. Vývoj ani demo data nikdy nesahají na reálnou DB |
+| PUB-03 | Vývoj odděleně od reálných dat | Výchozí `tauri.conf.json` je vývojový (identifier `io.github.vladc3.lifeos.dev`, „Daypane Dev“), takže `npm run tauri dev` i obyčejný build používají vlastní složku. Reálnou verzi (`io.github.vladc3.lifeos`, „Daypane“) postaví jen `npm run build:release`. Vývoj ani demo data nikdy nesahají na reálnou DB |
 | PUB-04 | Demo data pro screenshoty | Příkaz naplní dev DB smyšlenými transakcemi a návyky (návyky od fáze 3). Screenshoty v README a příspěvcích jsou jen z demo dat |
 | PUB-05 | Příspěvek o postupu za každou fázi | Při tagu verze: release notes z Conventional Commits + krátký příspěvek (co je hotové, co jsem se naučil, screenshot) |
+| PUB-06 | Jméno Daypane (do 1.6 Life OS) | Mění se jméno v appce, instalátorech a dokumentaci. Identifier, složka dat, název databáze a repozitář zůstávají. Aktualizace na Windows starou instalaci nahradí, na Linuxu se převezme spouštění po přihlášení, balíček deb nahradí `life-os` |
 
 ## 12. Otevřené otázky
 
@@ -338,11 +342,18 @@ Vyřešené ve v1.0: Q6 záloha je jeden příkaz `VACUUM INTO`, transakci nepot
 
 Vyřešené ve v0.9: Q7 Rust každých 30 s pošle událost `checkin-tick`, frontend podle lokálního času a odeslaných dnů rozhodne (CALC-12 v `src/lib`), den zabere podmíněným zápisem a notifikaci ukáže plugin. Klik na notifikaci otevře Dnes.
 
-Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se nesníží. Q9 investice jsou účet s ruční hodnotou a měsíčním vkladem (FIN-12).
+Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se nesníží (od 1.7 jinak, viz FIN-19). Q9 investice jsou účet s ruční hodnotou a měsíčním vkladem (FIN-12).
 
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.7
+
+- PUB-06: appka se jmenuje Daypane.
+- NAS-01, NAS-02: nastavení po částech, volba karet na Dnes, obrazovka po spuštění, zvláštní připomínka deníku. První den týdne se vrátí s kalendářem v 1.8, protože týden od pondělí je i v sériích a v uložených týdnech.
+- FIN-19: vratka snižuje výdaje své kategorie, mění rozhodnutí Q8. Migrace 0017 přidává do `transactions` sloupce `refund` a dopočítaný `spent`. Schválil vlastník 2026-12-24.
+- DNE-03, DNE-06: peníze na Dnes jsou malá karta pod úkoly, první jsou návyky a deník. Zadal vlastník 2026-12-24.
 
 ## Změny ve verzi 1.6
 

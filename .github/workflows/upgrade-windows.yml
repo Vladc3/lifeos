@@ -1,0 +1,36 @@
+name: Windows upgrade
+
+# PUB-06: the app was renamed. Installs the last public version called Life OS,
+# updates it the way the updater does and checks that only one app is left.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src-tauri/installer/**
+      - src-tauri/tauri.release.conf.json
+      - .github/workflows/upgrade-windows.yml
+
+jobs:
+  upgrade:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Build the installer, unsigned
+        shell: bash
+        run: |
+          echo '{"bundle":{"createUpdaterArtifacts":false}}' > unsigned.json
+          npx tauri build --config src-tauri/tauri.release.conf.json --config unsigned.json --bundles nsis
+      - name: Life OS 1.4.0 → this version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/upgrade-windows.ps1

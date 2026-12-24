@@ -5,7 +5,7 @@ const plural = (count: number, one: string) => (count === 1 ? one : `${one}s`);
 // NFR-09: all UI text lives in these files, one per language. English is the
 // base: its shape is the type the other languages must match.
 export const en = (currency: string) => ({
-  appName: "Life OS",
+  appName: "Daypane",
   nav: "Modules",
   modules: {
     today: "Today",
@@ -34,17 +34,37 @@ export const en = (currency: string) => ({
   },
   settings: {
     tabs: {
-      finance: "Finance",
-      recurring: "Recurring payments",
-      system: "System",
+      general: "General",
+      today: "Today",
+      money: "Money",
+      calendar: "Calendar",
+      data: "Data and security",
     },
+    todayCards: "Cards on Today",
+    columnLeft: "Left column",
+    columnRight: "Right column",
+    todayCardsHint:
+      "In a narrow window the right column is under the left one.",
+    cards: {
+      habits: "Habits",
+      journal: "Diary",
+      calendar: "Calendar",
+      tasks: "Main tasks",
+      money: "Money for today",
+      goal: "Main goal",
+    },
+    startScreen: "Screen after start",
     trackMoney: "Track money",
     trackMoneyHint:
       "Turned off, the Finance and Goals screens and all amounts in the app and in reminders go away. Nothing is deleted.",
     autostart: "Start after login",
     autostartError: "Start after login can't be read or changed right now.",
     checkins: "Reminders",
-    checkin: { morning: "Morning reminder", evening: "Evening reminder" },
+    checkin: {
+      morning: "Morning reminder",
+      evening: "Evening reminder",
+      journal: "Diary reminder",
+    },
     checkinTime: (name: string) => `${name}: time`,
     checkinHint:
       "You only get the notification if the app is running at that moment (hidden in the tray is fine).",
@@ -94,6 +114,7 @@ export const en = (currency: string) => ({
     income: "Income",
   },
   finance: {
+    refund: "Refund",
     monthOverview: "Month overview",
     income: "Income",
     expenses: "Expenses",
@@ -175,6 +196,7 @@ export const en = (currency: string) => ({
     kind: "Type",
     category: "Category",
     date: "Date",
+    refund: "Refund: money back, lowers this category",
     note: "Note",
     save: "Save",
     cancel: "Cancel",
@@ -432,7 +454,7 @@ export const en = (currency: string) => ({
   checkin: {
     morning: "Good morning",
     evening: "How was your day?",
-    locked: "Unlock Life OS and look at your day.",
+    locked: "Unlock Daypane and look at your day.",
     noHabits: "No habits planned for today.",
     habits: (count: number) =>
       `You have ${count} ${plural(count, "habit")} today.`,
@@ -485,7 +507,7 @@ export const en = (currency: string) => ({
     },
     intros: {
       language:
-        "Pick your language and currency. You can change both later in Settings → System.",
+        "Pick your language and currency. You can change both later in Settings → General.",
       overview:
         "Seven screens. Each one introduces itself again when you first open it.",
       budget:
@@ -493,7 +515,7 @@ export const en = (currency: string) => ({
       habits:
         "Pick up to 3 habits you want to build. You can add another once one of them sticks.",
       goal: "What are you saving for? You can also add a goal later in Goals.",
-      end: "Two last things. You can change both later in Settings → System.",
+      end: "Two last things. You can change both later in Settings.",
     },
     next: "Next",
     back: "Back",
@@ -538,17 +560,17 @@ export const en = (currency: string) => ({
     exportError: "The backup could not be saved. Try another folder.",
     restore: "Restore from backup",
     restoreTitle: "Pick a backup file",
-    fileType: "Life OS backup",
+    fileType: "Daypane backup",
     confirm: (file: string) =>
       `Restore data from ${file}? It replaces everything in the app and the app restarts. Your current data stays in the data folder as life-os-before-restore-….db.`,
     confirmButton: "Restore and restart",
     cancel: "Cancel",
     restoreFailed:
-      "The restore failed and you still have your original data. Try again in Settings → System.",
+      "The restore failed and you still have your original data. Try again in Settings → Data and security.",
     refusal: {
-      not_backup: "This file is not a Life OS backup. Nothing changed.",
+      not_backup: "This file is not a Daypane backup. Nothing changed.",
       newer:
-        "The backup comes from a newer version of Life OS. Update the app first. Nothing changed.",
+        "The backup comes from a newer version of Daypane. Update the app first. Nothing changed.",
       damaged: "The backup is damaged and can't be restored. Nothing changed.",
       current: "This is the database the app is using right now.",
       failed: "The file could not be read or copied. Nothing changed.",
@@ -571,7 +593,7 @@ export const en = (currency: string) => ({
       mismatch: "The PINs don't match.",
       wrong: "This PIN is wrong.",
     },
-    lockedTitle: "Life OS is locked",
+    lockedTitle: "Daypane is locked",
     enter: "PIN",
     unlock: "Unlock",
   },
@@ -653,7 +675,7 @@ export const en = (currency: string) => ({
     confirmRemove: "Really remove",
     cancel: "Cancel",
     nameMissing: "Give the calendar a name.",
-    hint: "Read only: Life OS shows the calendar you already use and never changes it. The address is kept only on this computer, outside the database and backups.",
+    hint: "Read only: Daypane shows the calendar you already use and never changes it. The address is kept only on this computer, outside the database and backups.",
     warning:
       "Anyone who has the address can read the calendar, so share it with nobody. Google can replace it with a new one (Reset).",
     where: "Where to find the address",
@@ -707,7 +729,7 @@ export const en = (currency: string) => ({
     againDone: "Every screen will introduce itself once more.",
     modules: {
       today: {
-        what: "Your day on one screen: how much money you have for today, today’s habits, three main tasks and your main goal.",
+        what: "Your day on one screen: today’s habits, three main tasks, your diary and the money you have for today.",
         how: "Start here every morning. Tick a habit with one click, log an expense with Ctrl+N.",
       },
       habits: {

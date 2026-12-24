@@ -2,6 +2,8 @@ mod backup;
 mod calendar;
 mod migrations;
 mod pin;
+#[cfg(target_os = "linux")]
+mod rename;
 mod update;
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -160,6 +162,19 @@ pub fn run() {
                     .plugin(tauri_plugin_updater::Builder::new().build())?;
             }
 
+            #[cfg(target_os = "linux")]
+            if let Ok(config) = app.path().config_dir() {
+                use tauri_plugin_autostart::ManagerExt;
+                let name = &app.package_info().name;
+                if let Err(error) =
+                    rename::take_over_autostart(&config.join("autostart"), name, || {
+                        app.autolaunch().enable().map_err(std::io::Error::other)
+                    })
+                {
+                    eprintln!("autostart was not taken over: {error}");
+                }
+            }
+
             // English until the frontend knows the language (set_tray_labels, NFR-09).
             let open = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
             let new_expense =
@@ -174,7 +189,7 @@ pub fn run() {
             // Stable id: the default contains the PID, so Omarchy's bar can't remember a pin.
             TrayIconBuilder::with_id(app.config().identifier.clone())
                 .icon(icon)
-                .tooltip("Life OS")
+                .tooltip("Daypane")
                 .menu(&menu)
                 .on_menu_event(|app, event| match event.id().as_ref() {
                     "open" => show_main_window(app),

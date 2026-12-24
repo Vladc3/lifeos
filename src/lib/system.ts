@@ -2,7 +2,7 @@
 
 /** Local date and "HH:MM:SS"; no colons, Windows does not allow them. */
 export function backupFileName(today: string, time: string): string {
-  return `life-os-${today}-${time.replace(/:/g, "")}.db`;
+  return `daypane-${today}-${time.replace(/:/g, "")}.db`;
 }
 
 /** SYS-04: made before an update, next to the database. */
@@ -12,7 +12,7 @@ export function updateBackupName(
   time: string,
 ): string {
   return backupFileName(today, time).replace(
-    "life-os-",
+    "daypane-",
     `life-os-before-update-from-${version}-`,
   );
 }

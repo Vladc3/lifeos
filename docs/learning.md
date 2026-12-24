@@ -2,6 +2,14 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Nové jméno, nastavení a vratky (1.7.0)
+
+1. **Jméno je na Windows i totožnost.** Instalátor pozná starou appku podle jména, takže po přejmenování by vedle sebe běžely dvě nad stejnými daty. `src-tauri/installer/rename.nsh` starou nejdřív odinstaluje a převezme zástupce i spouštění po přihlášení. Složka dat se řídí identifikátorem, a ten zůstal.
+2. **Znaménko patří do jednoho sloupce.** Vratka má kladnou částku a značku `refund`, databáze z toho sama dopočítá `spent`. Součty pak jen sčítají `spent` a žádný dotaz nemusí na vratky myslet (`src-tauri/migrations/0017_refund.sql`).
+3. **Co nejde vyzkoušet doma, vyzkouší CI.** Windows tu nemám, a tak `.github/workflows/upgrade-windows.yml` nainstaluje na čistý počítač verzi 1.4.0, aktualizuje ji a zkontroluje 11 věcí.
+
+**Co se zadrhlo:** jedna kontrola v tom testu by prošla vždycky, protože PowerShell bral `[bool](…)` jako text. A po rozdělení nastavení vedl odkaz z Financí na špatnou záložku, což testy neviděly. Když se něco přestěhuje, projít všechny odkazy, které tam vedou.
+
 ## Týdenní součet a výplata (1.6.0)
 
 1. **Rozšiř pravidlo na jednom místě.** Série, procenta i Dnes se ptají na týden stejných funkcí. Stačilo naučit je sčítat čísla: `weekGoal`, `dayAmount` a `weekResults` v `src/lib/habits.ts`.

@@ -24,7 +24,7 @@ it("NFR-05: the export is a complete database of its own", async () => {
       .get(),
   ).toEqual({ value: "1500000" });
   expect(copy.prepare("SELECT count(*) AS n FROM categories").get()).toEqual({
-    n: 12,
+    n: 14,
   });
   copy.close();
 });

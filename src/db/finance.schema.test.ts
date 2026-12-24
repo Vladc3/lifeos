@@ -27,7 +27,7 @@ const categoryId = async (name: string) =>
   )[0].id;
 
 describe("default categories (PRD kap. 10)", () => {
-  it("has the 10 expense and 2 income categories, all without a limit", async () => {
+  it("has the 12 expense and 2 income categories, all without a limit", async () => {
     const rows = await db.select<
       { name: string; kind: string; monthly_budget: number }[]
     >("SELECT name, kind, monthly_budget FROM categories ORDER BY id");
@@ -43,6 +43,8 @@ describe("default categories (PRD kap. 10)", () => {
         "Předplatné",
         "Oblečení",
         "Ostatní",
+        "Bydlení",
+        "Zdraví",
       ],
     );
     expect(rows.filter((r) => r.kind === "income").map((r) => r.name)).toEqual([

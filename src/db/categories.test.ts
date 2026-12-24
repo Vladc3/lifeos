@@ -37,7 +37,7 @@ const byName = async (name: string) =>
 describe("categories repository (FIN-03)", () => {
   it("lists the default categories, expenses first", async () => {
     const all = await listCategories(db);
-    expect(all).toHaveLength(12);
+    expect(all).toHaveLength(14);
     expect(all[0]).toMatchObject({
       name: "Jídlo",
       kind: "expense",

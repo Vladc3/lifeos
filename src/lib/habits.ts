@@ -192,8 +192,8 @@ export function habitStreak(
 
 /**
  * HAB-03 click cycle (PRD v0.7): empty → done → minimum → empty. A past empty
- * day already means missed, so missed has no own step. Rest only for today
- * and future scheduled days, never for weekly_count. null = no log.
+ * day already means missed, so missed has no own step. Rest for any scheduled
+ * day (UX-01), never for weekly_count. null = no log.
  */
 export function nextCellStatus(
   current: LogStatus | null,
@@ -210,7 +210,7 @@ export function nextCellStatus(
           null,
           "done",
           ...(hasMinimum ? (["minimum"] as const) : []),
-          ...(when === "today" && !weekly ? (["rest"] as const) : []),
+          ...(!weekly ? (["rest"] as const) : []),
         ];
   const index = order.indexOf(current === "missed" ? null : current);
   return index === -1 ? null : order[(index + 1) % order.length];
@@ -225,7 +225,9 @@ export function statusForValue(
   value: number,
   target: number,
   min: number | null,
+  atMost = false, // HAB-11
 ): LogStatus {
+  if (atMost) return value <= target ? "done" : "missed";
   if (value >= target) return "done";
   return min !== null && value >= min ? "minimum" : "missed";
 }
@@ -397,6 +399,25 @@ export function cellClick(
         ? habit.min_value
         : null;
   return { status, value };
+}
+
+/**
+ * UX-01: whether the habit still waits for something today. Not on a rest day,
+ * off the plan, while paused, or once an X× a week habit has its week.
+ */
+export function needsToday(
+  habit: HabitRule,
+  pauses: Pause[],
+  logs: HabitLog[],
+  today: string,
+): boolean {
+  if (!isLoggable(habit, pauses, today, today)) return false;
+  const status = logs.find((l) => l.date === today)?.status;
+  if (status && status !== "missed") return false;
+  return (
+    habit.frequency !== "weekly_count" ||
+    weekSuccesses(logs, today) < (habit.weekly_target ?? 1)
+  );
 }
 
 /** DNE-02: successes (done or minimum) in today's week, Monday to Sunday. */

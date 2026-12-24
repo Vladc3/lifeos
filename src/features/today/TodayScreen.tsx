@@ -3,7 +3,7 @@ import { ui } from "../../i18n";
 import { formatDay } from "../../lib/dates";
 import { CalendarCard } from "../calendar";
 import { JournalEditor } from "../journal/JournalEditor";
-import { DailyLimitCard } from "./DailyLimitCard";
+import { MoneyCard } from "./MoneyCard";
 import { GoalCard } from "./GoalCard";
 import { HabitsCard } from "./HabitsCard";
 import { ReviewCard } from "./ReviewCard";
@@ -13,8 +13,9 @@ interface Props {
   db: Db;
   today: string;
   dataVersion: number; // bumped after every save and on focus, so cards reload
+  moneyHidden: boolean; // FIN-16
   onNewExpense: () => void;
-  onOpenSettings: () => void;
+  onOpenFinance: () => void;
   onOpenGoals: () => void;
   onOpenReview: () => void;
 }
@@ -32,13 +33,15 @@ export function TodayScreen(props: Props) {
           <p className="text-lg text-text-muted">{formatDay(today)}</p>
         </div>
         {/* DNE-06: opens FIN-01, the same dialog as Ctrl+N. */}
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={props.onNewExpense}
-        >
-          {ui.today.newExpense}
-        </button>
+        {!props.moneyHidden && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={props.onNewExpense}
+          >
+            {ui.today.newExpense}
+          </button>
+        )}
       </div>
       <ReviewCard
         db={db}
@@ -48,22 +51,26 @@ export function TodayScreen(props: Props) {
       />
       {/* The limit is the one thing to see first, so it gets the whole row. */}
       <div className="stagger grid gap-4 md:grid-cols-2">
-        <DailyLimitCard
-          db={db}
-          today={today}
-          dataVersion={dataVersion}
-          onOpenSettings={props.onOpenSettings}
-        />
+        {!props.moneyHidden && (
+          <MoneyCard
+            db={db}
+            today={today}
+            dataVersion={dataVersion}
+            onOpenFinance={props.onOpenFinance}
+          />
+        )}
         <HabitsCard db={db} today={today} dataVersion={dataVersion} />
         <div className="stagger flex flex-col gap-4">
           <CalendarCard today={today} dataVersion={dataVersion} />
           <TasksCard db={db} today={today} dataVersion={dataVersion} />
-          <GoalCard
-            db={db}
-            today={today}
-            dataVersion={dataVersion}
-            onOpenGoals={props.onOpenGoals}
-          />
+          {!props.moneyHidden && (
+            <GoalCard
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              onOpenGoals={props.onOpenGoals}
+            />
+          )}
         </div>
         {/* DEN-01. No dataVersion: a reload must not touch text being typed. */}
         <section

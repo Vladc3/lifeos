@@ -1,6 +1,6 @@
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useEffect, useState } from "react";
-import { getSetting, setSetting } from "../../db/settings";
+import { deleteSetting, getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
@@ -20,13 +20,21 @@ export function SettingsScreen({
   db,
   today,
   updates,
+  moneyHidden,
+  onMoneyHidden,
 }: {
   db: Db;
   today: string;
   updates: Updates;
+  moneyHidden: boolean;
+  onMoneyHidden: (hidden: boolean) => void;
 }) {
   const [tab, setTab] = useState<"finance" | "recurring" | "system">("finance");
-  const tabs = ["finance", "recurring", "system"] as const;
+  // FIN-16: without money only System is left, and the switch is right there.
+  const tabs = moneyHidden
+    ? (["system"] as const)
+    : (["finance", "recurring", "system"] as const);
+  const shown = moneyHidden ? "system" : tab;
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -40,7 +48,7 @@ export function SettingsScreen({
             type="button"
             role="tab"
             id={`settings-tab-${id}`}
-            aria-selected={tab === id}
+            aria-selected={shown === id}
             aria-controls="settings-panel"
             onClick={() => setTab(id)}
             className="rounded-md px-4 py-1.5 text-text-muted transition-colors duration-150 hover:text-text aria-selected:bg-text/12 aria-selected:text-text"
@@ -52,20 +60,25 @@ export function SettingsScreen({
       <div
         role="tabpanel"
         id="settings-panel"
-        aria-labelledby={`settings-tab-${tab}`}
+        aria-labelledby={`settings-tab-${shown}`}
         className="stagger space-y-4"
       >
-        {tab === "finance" ? (
+        {shown === "finance" ? (
           <>
             <BudgetSetting db={db} />
             <AccountSettings db={db} today={today} />
             <CategorySettings db={db} today={today} />
           </>
-        ) : tab === "recurring" ? (
+        ) : shown === "recurring" ? (
           <RecurringSettings db={db} today={today} />
         ) : (
           <>
             <LanguageSetting db={db} />
+            <FinanceSwitch
+              db={db}
+              hidden={moneyHidden}
+              onChange={onMoneyHidden}
+            />
             <SystemSettings />
             <IntroSettings db={db} />
             <CheckinSettings db={db} />
@@ -77,6 +90,44 @@ export function SettingsScreen({
         )}
       </div>
     </div>
+  );
+}
+
+/** FIN-16: without money tracking its screen, card and reminders go away; the data stay. */
+export function FinanceSwitch(props: {
+  db: Db;
+  hidden: boolean;
+  onChange: (hidden: boolean) => void;
+}) {
+  const [failed, setFailed] = useState(false);
+  async function toggle(hidden: boolean) {
+    setFailed(false);
+    try {
+      await (hidden
+        ? setSetting(props.db, "finance_hidden", "1")
+        : deleteSetting(props.db, "finance_hidden"));
+      props.onChange(hidden);
+    } catch {
+      setFailed(true);
+    }
+  }
+  return (
+    <section className="panel space-y-2">
+      <label className="flex items-center gap-3">
+        <input
+          type="checkbox"
+          checked={!props.hidden}
+          onChange={(event) => void toggle(!event.target.checked)}
+        />
+        {ui.settings.trackMoney}
+      </label>
+      <p className="text-sm text-text-muted">{ui.settings.trackMoneyHint}</p>
+      {failed && (
+        <p role="alert" className="text-danger">
+          {ui.saveError}
+        </p>
+      )}
+    </section>
   );
 }
 

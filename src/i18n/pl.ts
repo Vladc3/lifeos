@@ -14,7 +14,7 @@ export const pl = (currency: string): Texts => ({
     habits: "Nawyki",
     finance: "Finanse",
     goals: "Cele",
-    review: "Przegląd",
+    review: "Tydzień",
     journal: "Dziennik",
     settings: "Ustawienia",
   },
@@ -40,19 +40,25 @@ export const pl = (currency: string): Texts => ({
       recurring: "Płatności cykliczne",
       system: "System",
     },
+    trackMoney: "Śledź pieniądze",
+    trackMoneyHint:
+      "Po wyłączeniu znikną ekrany Finanse i Cele oraz wszystkie kwoty w aplikacji i w przypomnieniach. Nic nie zostanie usunięte.",
     autostart: "Uruchamiaj po zalogowaniu",
     autostartError:
       "Nie można teraz sprawdzić ani zmienić uruchamiania po zalogowaniu.",
-    checkins: "Check-iny",
-    checkin: { morning: "Poranny check-in", evening: "Wieczorny check-in" },
+    checkins: "Przypomnienia",
+    checkin: {
+      morning: "Poranne przypomnienie",
+      evening: "Wieczorne przypomnienie",
+    },
     checkinTime: (name: string) => `${name}: godzina`,
     checkinHint:
       "Powiadomienie przyjdzie tylko wtedy, gdy aplikacja działa (może być ukryta w zasobniku).",
-    budget: `Łączny budżet miesięczny (${currency})`,
-    budgetHint: "Puste = budżet nieustawiony.",
+    budget: `Ile najwyżej chcę wydać w miesiącu (${currency})`,
+    budgetHint: "Nieobowiązkowe. Jeśli nie chcesz pułapu, zostaw puste.",
     budgetSaved: "Zapisano.",
     budgetError:
-      "Budżet musi być kwotą dodatnią, najwyżej 2 miejsca po przecinku.",
+      "Pułap musi być kwotą dodatnią, najwyżej 2 miejsca po przecinku.",
     categories: "Kategorie",
     expenseCategories: "Wydatki",
     incomeCategories: "Przychody",
@@ -78,14 +84,14 @@ export const pl = (currency: string): Texts => ({
       budget: "Limit musi być kwotą dodatnią, najwyżej 2 miejsca po przecinku.",
       nameTaken: "Aktywna kategoria o tej nazwie już istnieje.",
       inUse:
-        "Tej kategorii używają transakcje, płatności cykliczne lub cele, więc nie można jej usunąć. Możesz ją zarchiwizować.",
+        "Tej kategorii używają wpisy, płatności cykliczne lub cele, więc nie można jej usunąć. Możesz ją zarchiwizować.",
       kindLocked:
         "Tej kategorii używa aktywna płatność cykliczna lub cel, więc nie można zmienić typu. Najpierw je zarchiwizuj.",
       archiveLocked:
         "Tej kategorii używa aktywna płatność cykliczna lub cel. Najpierw je zarchiwizuj, inaczej płatności trafiałyby do ukrytej kategorii.",
     },
     kindChange: (count: number) =>
-      `Zmieni się też ${count} ${plural(count, ["transakcja", "transakcje", "transakcji"])} w tej kategorii. Kontynuować?`,
+      `Zmieni się też ${count} ${plural(count, ["wpis", "wpisy", "wpisów"])} w tej kategorii. Kontynuować?`,
     kindChangeConfirm: "Kontynuuj",
   },
   money: {
@@ -96,50 +102,74 @@ export const pl = (currency: string): Texts => ({
     monthOverview: "Podsumowanie miesiąca",
     income: "Przychody",
     expenses: "Wydatki",
-    balance: "Różnica",
+    balance: "Wpływy minus wydatki",
     byDays: "Wydatki według dni",
     byCategory: "Wydatki według kategorii",
-    noMonthData: "W tym miesiącu nie ma jeszcze żadnych transakcji.",
+    noMonthData: "W tym miesiącu nic tu jeszcze nie ma.",
     day: (day: number) => `Dzień ${day}`,
-    canSpendToday: "Dziś możesz wydać",
-    setBudget: "Ustaw budżet",
-    noBudget: "Bez budżetu miesięcznego nie ma dziennego limitu.",
-    split: { spent: "Wydane", reserved: "Zarezerwowane", free: "Zostaje" },
     lastDays: "Ostatnie 7 dni",
     lastDaysTotal: (amount: string) => `Wydatki z ostatnich 7 dni: ${amount}`,
-    howComputed: "Jak to jest liczone",
-    limitFormula: (
-      budget: string,
-      spent: string,
-      reserved: string,
-      count: number,
-    ) =>
-      `(${budget} − ${spent} wydane − ${reserved} zarezerwowane) ÷ ${count} ${plural(count, days)}`,
+    moneyToday: {
+      title: "Na dziś masz",
+      over: "Dziś ponad",
+      short: "Do wypłaty brakuje",
+      shortMonth: "Do końca miesiąca brakuje",
+      categoriesOver: (list: string) => `Ponad limit: ${list}`,
+      ceilingOver: "Ponad miesięczny pułap",
+      untilPayday: (date: string, days: number) =>
+        `Wypłata ${date}, ${plural(days, ["został", "zostały", "zostało"])} ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
+      untilMonthEnd: (days: number) =>
+        `Do końca miesiąca ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
+      tomorrow: (amount: string) => `Od jutra wychodzi ${amount} na dzień.`,
+      ceilingDecides: "Decyduje twój miesięczny pułap, na kontach jest więcej.",
+      ceilingOnly:
+        "Liczone tylko z miesięcznego pułapu. Uzupełnij salda kont, a policzymy z pieniędzy, które naprawdę masz.",
+      empty:
+        "Uzupełnij, ile masz na kontach, i zobacz, ile jest na każdy dzień.",
+      fill: "Uzupełnij konta",
+      addPay:
+        "Dodaj wypłatę lub inny stały przychód w Ustawienia → Płatności cykliczne, a liczenie będzie szło do wypłaty.",
+      someUnknown: "Jedno z kont na co dzień nie ma salda, więc się nie liczy.",
+      how: "Jak to jest liczone",
+      accounts: "Na kontach na co dzień",
+      bills: "Do zapłacenia",
+      setAside: "Odłożone na cele",
+      toSplit: "Do podziału na dni",
+      accountsBefore: "Na codziennych kontach przed dzisiejszymi wydatkami",
+      free: "Wolne",
+      ceilingFree: "Zostaje do pułapu",
+      ceiling: "Miesięczny pułap",
+      spent: "Wydane do tej pory",
+      reserved: "Rachunki i cele",
+      perDay: (days: number) =>
+        `Na dzień, razem ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
+    },
     spentTodayNote: (amount: string) => `Dziś wydano ${amount}`,
+    paidTodayNote: (amount: string) => `Dzisiejsze stałe płatności ${amount}`,
     previousMonth: "Poprzedni miesiąc",
     nextMonth: "Następny miesiąc",
-    budget: "Budżet miesiąca",
+    budget: "Wydatki w tym miesiącu",
     budgetTotal: "Razem",
-    budgetNotSet: "Łączny budżet nie jest ustawiony.",
+    budgetNotSet: "Miesięczny pułap nie jest ustawiony.",
     budgetOpenSettings: "Ustaw w Ustawieniach",
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
     noCategoryLimits:
       "Żadna kategoria nie ma limitu. Limity ustawisz w Ustawienia → Kategorie.",
-    transactions: "Transakcje",
+    transactions: "Wpływy i wydatki",
     filter: "Kategoria",
     allCategories: "Wszystkie kategorie",
-    empty: "W tym miesiącu nie ma tu żadnych transakcji.",
+    empty: "W tym miesiącu nic tu nie ma.",
     search: "Szukaj",
     nothingFound: "Nic takiego tu nie ma.",
-    newTransaction: "Nowa transakcja (Ctrl+N)",
+    newTransaction: "Dodaj (Ctrl+N)",
     edit: "Edytuj",
     delete: "Usuń",
     confirmDelete: "Na pewno usunąć?",
     cancel: "Anuluj",
   },
   transactionDialog: {
-    titleNew: "Nowa transakcja",
-    titleEdit: "Edytuj transakcję",
+    titleNew: "Dodaj wydatek lub przychód",
+    titleEdit: "Edytuj wpis",
     amount: `Kwota (${currency})`,
     kind: "Typ",
     category: "Kategoria",
@@ -161,7 +191,12 @@ export const pl = (currency: string): Texts => ({
     name: "Nazwa",
     balance: `Ile jest na nim teraz (${currency})`,
     balanceHint:
-      "Jeśli kwota różni się od banku, nadpisz ją. Zapisane transakcje się nie zmienią.",
+      "Jeśli kwota różni się od banku, nadpisz ją. To, co masz zapisane, się nie zmieni.",
+    everyday: "Licz to konto do pieniędzy na dzień",
+    everydayHint: "Wyłącz dla oszczędności, podatków lub pieniędzy firmowych.",
+    lies: "Gdzie leżą te pieniądze",
+    liesHint:
+      "Odłożenie nie przenosi pieniędzy między kontami. Jeśli je przeniesiesz, zapisz w Finansach też przelew.",
     total: "Pieniądze razem",
     totalSoFar: "Na razie razem",
     onAccounts: (amount: string) => `na kontach ${amount}`,
@@ -189,7 +224,7 @@ export const pl = (currency: string): Texts => ({
         "Podaj kwotę, najwyżej 2 miejsca po przecinku. Na minusie zacznij od „-”.",
       nameTaken: "Aktywne konto o tej nazwie już istnieje.",
       notEmpty:
-        "Na koncie coś jeszcze jest albo czeka na nim transakcja z późniejszą datą. Przelej pieniądze, popraw saldo na 0 albo przenieś transakcję.",
+        "Na koncie coś jeszcze jest albo czeka na nim wpis z późniejszą datą. Przelej pieniądze, popraw saldo na 0 albo zmień ten wpis.",
       inUse:
         "Z tego konta idzie aktywna płatność cykliczna. Najpierw ustaw jej inne konto.",
       last: "Musi zostać co najmniej jedno konto.",
@@ -213,7 +248,7 @@ export const pl = (currency: string): Texts => ({
     archive: "Archiwizuj",
     archived: "Zarchiwizowane",
     editHint:
-      "Zmiana dotyczy kolejnych płatności, zapisane transakcje się nie zmieniają.",
+      "Zmiana dotyczy kolejnych płatności, zapisane wpisy się nie zmieniają.",
     generateError: "Nie udało się dodać płatności cyklicznych.",
     errors: {
       name: "Podaj nazwę, najwyżej 40 znaków.",
@@ -294,7 +329,7 @@ export const pl = (currency: string): Texts => ({
     valueHint:
       "Zapisanie zmienionej wartości nadpisze ją, dotychczasowe wpłaty już w niej są.",
     monthlyDeposit: `Miesięczna wpłata (${currency})`,
-    monthlyDepositHint: "O tę kwotę zmniejszy się dzienny limit.",
+    monthlyDepositHint: "Tyle co miesiąc odkładamy na ten cel.",
     perMonth: (amount: string) => `${amount} miesięcznie`,
     remaining: (amount: string) =>
       `W tym miesiącu zostało do wpłacenia ${amount}`,
@@ -316,34 +351,36 @@ export const pl = (currency: string): Texts => ({
     template: "Szablon",
     noTemplate: "Własny nawyk",
     name: "Nazwa",
-    identity: "Tożsamość (kim chcesz być)",
+    identity: "Dlaczego to robię (nieobowiązkowe)",
     type: "Typ",
     types: { check: "Tak/nie", count: "Liczba", duration: "Czas (minuty)" },
-    target: "Cel",
+    target: "Cel na jeden dzień",
+    atMost: "Cel to górna granica, chcę ograniczać",
     unit: "Jednostka",
-    minValue: "Minimum (wartość)",
-    minVersion: "Wersja minimalna",
+    minValue: "Jako minimum liczy się od (nieobowiązkowe)",
+    minVersion: "Na gorszy dzień wystarczy (nieobowiązkowe)",
     frequency: "Częstotliwość",
     frequencies: {
       daily: "Codziennie",
       days: "Wybrane dni",
-      weekly_count: "X× w tygodniu",
+      weekly_count: "Kilka razy w tygodniu",
     },
     weekdays: ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"],
     weeklyTarget: "Ile razy w tygodniu",
-    anchor: "Kotwica (po czym to zrobię)",
+    anchor: "Zaraz po czym (nieobowiązkowe)",
     errors: {
       name: "Nazwa musi mieć 1–40 znaków.",
       icon: "Wybierz ikonę.",
-      target: "Cel musi być liczbą całkowitą większą niż 0.",
-      min: "Minimum musi być liczbą całkowitą większą niż 0 i mniejszą niż cel.",
+      target:
+        "Cel musi być liczbą większą niż 0, najwyżej 2 miejsca po przecinku.",
+      min: "Minimum musi być większe niż 0 i mniejsze niż cel.",
       days: "Wybierz co najmniej jeden dzień.",
       weekly: "Ile razy w tygodniu: od 1 do 7.",
     },
     limitNearest: (name: string, gap: number, weeks: boolean) =>
       `Budujesz już 3 nawyki. Kolejny dodasz, gdy któryś się utrwali. Najbliżej jest ${name}: najwcześniej za ${gap} ${plural(gap, weeks ? weeksOf : days)}.`,
     limitConsistency: (name: string) =>
-      `Budujesz już 3 nawyki. Kolejny dodasz, gdy któryś się utrwali. Najbliżej jest ${name}: brakuje mu regularności 80%.`,
+      `Budujesz już 3 nawyki. Kolejny dodasz, gdy któryś się utrwali. Najbliżej jest ${name}: wystarczy zaliczyć 80% dni.`,
     edit: "Edytuj",
     pause: "Wstrzymaj",
     resume: "Wznów",
@@ -353,18 +390,17 @@ export const pl = (currency: string): Texts => ({
     archivedList: "Zarchiwizowane nawyki",
     typeLocked: "Po utworzeniu nie można zmienić typu.",
     frequencyWarning:
-      "Zmiana częstotliwości przelicza też minione dni (serię i regularność). Zapisać?",
+      "Zmiana częstotliwości przelicza też minione dni (serię i procenty). Zapisać?",
     frequencyConfirm: "Zapisz mimo to",
     establishedNotice: (name: string) => `${name}: nawyk się utrwalił`,
-    pastRest: "Dzień wolny można ustawić tylko na dziś lub później.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? weeksOf : days)}`,
-    atRisk: "zagrożony",
+    atRisk: "jedno pominięcie",
     established: "utrwalony",
     status: {
       done: "zrobione",
       minimum: "minimum",
-      missed: "pominięte",
+      missed: "brak wpisu",
       rest: "wolne",
       pending: "czeka",
       unscheduled: "niezaplanowane",
@@ -374,8 +410,10 @@ export const pl = (currency: string): Texts => ({
     matrix: "Miesięczna tabela nawyków",
     value: (unit: string | null) => (unit ? `Wartość (${unit})` : "Wartość"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
-    valueHint: "0 usuwa wpis. Prawy przycisk myszy lub Shift+Enter na polu.",
-    valueError: "Podaj liczbę całkowitą, 0 lub większą.",
+    valueAtMost: (target: string) => `Najwyżej ${target}`,
+    valueTarget: (target: string) => `Cel: ${target}`,
+    valueClear: "Wyczyść dzień",
+    valueError: "Podaj liczbę 0 lub większą, najwyżej 2 miejsca po przecinku.",
     autoName: "Dzień bez wydatków",
     autoTemplate: "Dzień bez wydatków (automatyczny)",
     autoHint:
@@ -393,14 +431,18 @@ export const pl = (currency: string): Texts => ({
   },
   checkin: {
     morning: "Dzień dobry",
-    evening: "Wieczorny check-in",
+    evening: "Jaki był dzień?",
     locked: "Odblokuj Life OS i spójrz na swój dzień.",
     noHabits: "Na dziś nie masz zaplanowanych nawyków.",
     habits: (count: number) =>
       `Dziś masz ${count} ${plural(count, ["nawyk", "nawyki", "nawyków"])}.`,
-    limit: (amount: string) => `Dziś możesz wydać ${amount}.`,
+    money: (amount: string) => `Na dziś masz ${amount}.`,
+    moneyShort: (amount: string) =>
+      `Do następnego przychodu brakuje ${amount}.`,
+    ceilingOver: (amount: string) =>
+      `Miesięczny pułap przekroczony o ${amount}.`,
     spent: (amount: string) => `Dziś wydano ${amount}.`,
-    review: "Jest niedziela, wypełnij przegląd tygodnia.",
+    review: "Jest niedziela, spójrz na miniony tydzień.",
     journal: "Napisz kilka słów w dzienniku.",
     missing: (names: string) => `Bez wpisu: ${names}.`,
     allDone: "Wszystkie nawyki są zapisane.",
@@ -413,8 +455,7 @@ export const pl = (currency: string): Texts => ({
     taskError: "Zadanie musi mieć 1–80 znaków.",
     noTasks: "Na dziś nie masz jeszcze żadnych zadań.",
     deleteTask: (title: string) => `Usuń zadanie ${title}`,
-    carryOver: (count: number) =>
-      `Z wczoraj: ${count} ${plural(count, ["niedokończone zadanie", "niedokończone zadania", "niedokończonych zadań"])}.`,
+    carryOver: (titles: string) => `Niedokończone: ${titles}`,
     carryOverButton: "Przenieś na dziś",
     habits: "Dzisiejsze nawyki",
     topGoal: "Główny cel",
@@ -424,19 +465,21 @@ export const pl = (currency: string): Texts => ({
     habitsDone: (done: number, all: number) => `${done} z ${all}`,
     noHabits: "Na dziś nie masz nawyków do zapisania.",
     todayWord: "dziś",
+    enterValue: "Wpisz liczbę",
+    weekSum: (amount: string) => `${amount} w tym tygodniu`,
     weekProgress: (done: number, target: number) =>
       `${done}/${target} w tym tygodniu`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks
-        ? `Nigdy dwa razy z rzędu: ${name}, w zeszłym tygodniu się nie udało. Dokończ w tym.`
-        : `Nigdy dwa razy z rzędu: ${name}, ostatnio się nie udało. Dziś nie odpuszczaj.`,
+        ? `${name}: w zeszłym tygodniu wpisów jest mniej, niż było w planie. Uzupełnij je w Nawykach albo wróć do tego w tym tygodniu.`
+        : `${name}: ostatnio nie zrobiono albo nie zapisano. Możesz to uzupełnić w Nawykach.`,
   },
   onboarding: {
     step: (step: number, of: number) => `Krok ${step} z ${of}`,
     titles: {
       language: "Witaj",
       overview: "Co gdzie jest",
-      budget: "Budżet",
+      budget: "Pieniądze",
       habits: "Nawyki",
       goal: "Pierwszy cel",
       end: "Gotowe",
@@ -447,7 +490,7 @@ export const pl = (currency: string): Texts => ({
       overview:
         "Siedem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
       budget:
-        "Ile możesz wydać w miesiącu? Z tego liczony jest dzienny limit. Limity kategorii są opcjonalne, 0 = bez limitu. Ten krok można pominąć.",
+        "Ile masz na kontach, kiedy przychodzą pieniądze i co płacisz regularnie. Z tego aplikacja policzy, ile masz na każdy dzień. Pułap i limity kategorii są nieobowiązkowe.",
       habits:
         "Wybierz najwyżej 3 nawyki, które chcesz budować. Kolejny dodasz, gdy któryś się utrwali.",
       goal: "Na co oszczędzasz? Cel możesz dodać też później w module Cele.",
@@ -536,12 +579,12 @@ export const pl = (currency: string): Texts => ({
     unlock: "Odblokuj",
   },
   stats: {
-    heading: "Regularność w miesiącu",
-    trend: "Trend dzienny",
+    heading: "Jak ci idzie w tym miesiącu",
+    trend: "Dzień po dniu",
     trendHint:
-      "Nawyków „X× w tygodniu” nie ma w trendzie, bo nie mają stałych dni.",
-    top: "Najlepsze nawyki",
-    votes: "Głosy na tożsamość",
+      "Nawyków kilka razy w tygodniu tu nie ma, bo nie mają stałych dni.",
+    top: "Nawyki w tym miesiącu",
+    votes: "Dlaczego to robię",
     vote: (count: number) =>
       `${count} ${plural(count, ["głos", "głosy", "głosów"])}`,
     none: "–",
@@ -556,14 +599,15 @@ export const pl = (currency: string): Texts => ({
     change_next: "Co zmienię w przyszłym tygodniu",
     autosave: "Zapisuje się samo.",
     habits: "Nawyki w tygodniu",
-    noHabits: "W tym tygodniu nie było zaplanowanych nawyków.",
+    noHabits: "W tym tygodniu nie ma jeszcze czego liczyć przy nawykach.",
     spending: "Wydatki tygodnia",
     noSpending: "W tym tygodniu nie ma wydatków.",
     history: "Historia",
-    noHistory: "Nie masz jeszcze żadnego przeglądu.",
+    noHistory: "Nie ma tu jeszcze żadnego tygodnia.",
+    thisWeekPlan: "W tym tygodniu chcę zmienić:",
     dueTitle: "Jest niedziela: spójrz na miniony tydzień",
     dueText: "Trzy krótkie odpowiedzi: co się udało, co nie i co zmienisz.",
-    open: "Napisz przegląd",
+    open: "Spójrz wstecz",
   },
   journal: {
     question: "Jaki był dzień?",
@@ -642,6 +686,7 @@ export const pl = (currency: string): Texts => ({
     goal: "Znikną też wszystkie jego wpłaty. Jeśli chcesz go tylko ukryć, lepiej go zarchiwizuj.",
     investment:
       "Znikną też wszystkie jej wpłaty, a pieniądze przelane na nią z konta wrócą do jego salda. Jeśli chcesz zachować historię, lepiej ją zarchiwizuj.",
+    task: "Zadanie zniknie. Jeśli chcesz zostawić je na później, po prostu go nie odhaczaj.",
     recurring: "Kolejne płatności nie będą już dodawane.",
     account: "Konto zniknie z aplikacji.",
     entry: "Tekst, nastrój i energia z tego dnia znikną.",
@@ -649,23 +694,27 @@ export const pl = (currency: string): Texts => ({
     paymentUsed:
       "Należą do niej wcześniejsze płatności w Finansach, więc można ją tylko zarchiwizować. Jeśli ma zniknąć całkiem, najpierw usuń je.",
     accountUsed:
-      "Z konta korzystają transakcje, przelewy, wpłaty lub płatności, więc można je tylko zarchiwizować.",
+      "Z konta korzystają wpisy, przelewy, wpłaty lub płatności, więc można je tylko zarchiwizować.",
     accountLast: "To jedyne aktywne konto, więc musi zostać.",
     goalCategory:
       "Jego kategoria jest w archiwum. Najpierw przywróć ją w Ustawieniach.",
   },
   intro: {
+    todayNoMoney: {
+      what: "Twój dzień na jednym ekranie: dzisiejsze nawyki, trzy główne zadania i dziennik.",
+      how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem.",
+    },
     gotIt: "Rozumiem",
     again: "Pokaż wprowadzenia ponownie",
     againDone: "Każdy ekran przedstawi się jeszcze raz.",
     modules: {
       today: {
-        what: "Twój dzień na jednym ekranie: ile możesz jeszcze wydać, dzisiejsze nawyki, trzy główne zadania i główny cel.",
+        what: "Twój dzień na jednym ekranie: ile masz pieniędzy na dziś, dzisiejsze nawyki, trzy główne zadania i główny cel.",
         how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem, wydatek zapiszesz przez Ctrl+N.",
       },
       habits: {
         what: "Wszystkie nawyki i wszystkie dni miesiąca w jednej tabeli.",
-        how: "Kliknij dzień, aby go oznaczyć: zrobione, minimum, puste. Naraz budujesz najwyżej trzy nawyki, więcej rzadko się utrzymuje. Gdy jeden się utrwali, możesz dodać kolejny.",
+        how: "Kliknij dzień, aby go oznaczyć: zrobione, minimum, wolne, puste. Nawyk z liczbą zapyta, ile to było. Naraz budujesz najwyżej trzy nawyki, więcej rzadko się utrzymuje. Gdy jeden się utrwali, możesz dodać kolejny.",
       },
       finance: {
         what: "Twoje konta, wydatki, przychody i przelewy.",
@@ -673,7 +722,7 @@ export const pl = (currency: string): Texts => ({
       },
       goals: {
         what: "Na co oszczędzasz i co chcesz ograniczyć.",
-        how: "Cele idą według priorytetu, a to, co odkładasz, najpierw odejmuje się od limitu dziennego. Inwestycje są pod nimi.",
+        how: "Najważniejszy cel jest na górze. Co odłożysz, nie liczy się do pieniędzy na dzień. Inwestycje są niżej.",
       },
       review: {
         what: "Krótkie spojrzenie na miniony tydzień.",
@@ -684,8 +733,8 @@ export const pl = (currency: string): Texts => ({
         how: "Obok widać nawyki, zadania i wydatki z tego dnia. Wszystko zapisuje się samo i zostaje na tym komputerze, ale nie jest zaszyfrowane.",
       },
       settings: {
-        what: "Budżet, konta, kategorie, płatności cykliczne, kalendarz i kopie zapasowe.",
-        how: "Najpierw ustaw miesięczny budżet, z niego liczy się limit dzienny. Od czasu do czasu zrób kopię, danych nie ma nigdzie indziej.",
+        what: "Konta, stałe płatności, kategorie, miesięczny pułap, kalendarz i kopie zapasowe.",
+        how: "Aktualizuj konta i płatności cykliczne, z nich liczą się pieniądze na dzień. Od czasu do czasu zrób kopię, danych nie ma nigdzie indziej.",
       },
     },
   },

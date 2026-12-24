@@ -40,6 +40,7 @@ export function DayOverview(props: {
   date: string;
   today: string;
   dataVersion: number;
+  moneyHidden: boolean; // FIN-16
 }) {
   const { db, date, today, dataVersion } = props;
   const [data, setData] = useState<DayData | null>(null);
@@ -144,21 +145,23 @@ export function DayOverview(props: {
           </ul>
         </section>
       </div>
-      <section aria-labelledby="day-spending">
-        <h3 id="day-spending" className="label">
-          {t.spending}
-        </h3>
-        {shares.length === 0 ? (
-          <p className="mt-2 text-text-muted">{t.noSpending}</p>
-        ) : (
-          <>
-            <p className="mb-3 text-3xl font-semibold">
-              {formatMoney(data.expenses.total)}
-            </p>
-            <CategoryShares shares={shares} />
-          </>
-        )}
-      </section>
+      {!props.moneyHidden && (
+        <section aria-labelledby="day-spending">
+          <h3 id="day-spending" className="label">
+            {t.spending}
+          </h3>
+          {shares.length === 0 ? (
+            <p className="mt-2 text-text-muted">{t.noSpending}</p>
+          ) : (
+            <>
+              <p className="mb-3 text-3xl font-semibold">
+                {formatMoney(data.expenses.total)}
+              </p>
+              <CategoryShares shares={shares} />
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

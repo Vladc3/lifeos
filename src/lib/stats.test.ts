@@ -3,6 +3,7 @@ import type { HabitLog, HabitRule } from "./habits";
 import {
   habitUnits,
   monthStats,
+  planForWeek,
   reviewDue,
   weekResult,
   type StatsRow,
@@ -117,6 +118,19 @@ describe("weekResult (REV-02)", () => {
   });
 });
 
+describe("weekResult agrees with Návyky (UX-01)", () => {
+  const pause = [{ start_date: "2026-11-05", end_date: "2026-11-08" }];
+
+  it("a past week cut by a pause is left out unless it was met", () => {
+    const habit = weekly("2026-10-26", 3);
+    expect(weekResult(habit, pause, [], "2026-11-02", TODAY)).toBeNull();
+    const own = logs("done", "2026-11-02", "2026-11-03", "2026-11-04");
+    expect(weekResult(habit, pause, own, "2026-11-02", TODAY)).toMatchObject({
+      percent: 100,
+    });
+  });
+});
+
 describe("monthStats (HAB-08)", () => {
   const row = (
     name: string,
@@ -206,5 +220,24 @@ describe("reviewDue (REV-01)", () => {
     expect(reviewDue("2026-11-15", weeks)).toBe(true);
     expect(reviewDue("2026-11-15", [...weeks, "2026-11-09"])).toBe(false);
     expect(reviewDue("2026-11-14", weeks)).toBe(false);
+  });
+});
+
+describe("planForWeek (UX-01)", () => {
+  const review = (week_start: string, change_next: string) => ({
+    week_start,
+    change_next,
+  });
+  it("is what last week's look back wanted to change", () => {
+    const reviews = [
+      review("2026-11-09", "this week's own"),
+      review("2026-11-02", "sleep by 23:00"),
+      review("2026-10-26", "older"),
+    ];
+    expect(planForWeek(TODAY, reviews)).toBe("sleep by 23:00");
+  });
+  it("nothing from an older week or an empty answer", () => {
+    expect(planForWeek(TODAY, [review("2026-10-26", "older")])).toBeNull();
+    expect(planForWeek(TODAY, [review("2026-11-02", "")])).toBeNull();
   });
 });

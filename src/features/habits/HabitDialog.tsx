@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
+  buildingFull,
   createHabit,
   createNoSpendHabit,
   listHabits,
@@ -60,12 +61,14 @@ const formOf = (h: Habit): HabitFormValues => ({
   anchor: h.anchor ?? "",
   minVersion: h.min_version ?? "",
   minValue: h.min_value?.toString() ?? "",
+  atMost: h.at_most === 1,
 });
 
 /** HAB-01 + HAB-09: new habit (optionally from a template); HAB-02: edit. */
 export function HabitDialog(props: {
   db: Db;
   habit: Habit | null;
+  moneyHidden?: boolean; // FIN-16: no habit made from spending
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -81,6 +84,16 @@ export function HabitDialog(props: {
   const isAuto = habit ? habit.auto_rule !== null : autoPicked;
   // P5: a frequency change recalculates the past, so it is confirmed once.
   const [confirmFrequency, setConfirmFrequency] = useState(false);
+
+  // UX-01: the limit is said before the form is filled in, not after.
+  useEffect(() => {
+    if (habit) return;
+    const today = todayLocal(new Date());
+    buildingFull(props.db).then(
+      async (full) => full && setError(await limitMessage(props.db, today)),
+      () => undefined, // saving checks it again
+    );
+  }, [props.db, habit]);
 
   const set = (change: Partial<HabitFormValues>) =>
     setValues((v) => ({ ...v, ...change }));
@@ -176,7 +189,9 @@ export function HabitDialog(props: {
                 {template.name}
               </option>
             ))}
-            <option value="auto">{t.autoTemplate}</option>
+            {!props.moneyHidden && (
+              <option value="auto">{t.autoTemplate}</option>
+            )}
           </select>
         </label>
 
@@ -245,7 +260,7 @@ export function HabitDialog(props: {
                     className="field"
                   />
                 </label>
-                <label className="block flex-1">
+                <label className={values.atMost ? "hidden" : "block flex-1"}>
                   <span className="label">{t.minValue}</span>
                   <input
                     inputMode="numeric"
@@ -255,6 +270,17 @@ export function HabitDialog(props: {
                   />
                 </label>
               </div>
+            )}
+
+            {measured && (
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={values.atMost}
+                  onChange={(e) => set({ atMost: e.target.checked })}
+                />
+                {t.atMost}
+              </label>
             )}
 
             <fieldset className="space-y-2">

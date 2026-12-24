@@ -1,6 +1,7 @@
 import type { HabitInput, HabitType } from "../db/habits";
 import { ui } from "../i18n";
 import type { Frequency } from "./habits";
+import { parseValue } from "./habitValue";
 
 /** Habit dialog fields as typed (HAB-01). */
 export interface HabitFormValues {
@@ -16,6 +17,7 @@ export interface HabitFormValues {
   anchor: string;
   minVersion: string;
   minValue: string;
+  atMost: boolean; // HAB-11
 }
 
 export type HabitFormResult =
@@ -38,6 +40,7 @@ export const emptyHabitForm: HabitFormValues = {
   anchor: "",
   minVersion: "",
   minValue: "",
+  atMost: false,
 };
 
 const words = ui.habits.templates;
@@ -110,10 +113,10 @@ export function validateHabitForm(values: HabitFormValues): HabitFormResult {
   let target: number | null = null;
   let minValue: number | null = null;
   if (values.type !== "check") {
-    target = whole(values.target);
+    target = parseValue(values.target);
     if (target === null || target <= 0) return { ok: false, error: "target" };
-    if (values.minValue.trim()) {
-      minValue = whole(values.minValue);
+    if (values.minValue.trim() && !values.atMost) {
+      minValue = parseValue(values.minValue);
       if (minValue === null || minValue <= 0 || minValue >= target)
         return { ok: false, error: "min" };
     }
@@ -145,6 +148,7 @@ export function validateHabitForm(values: HabitFormValues): HabitFormResult {
       anchor: textOrNull(values.anchor),
       min_version: textOrNull(values.minVersion),
       min_value: minValue,
+      at_most: values.type !== "check" && values.atMost ? 1 : 0,
     },
   };
 }

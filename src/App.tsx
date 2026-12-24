@@ -37,6 +37,9 @@ import {
 } from "./lib/shortcuts";
 import { ScreenIntro } from "./features/ScreenIntro";
 
+// FIN-16: the goals are about money too.
+const MONEY: ModuleId[] = ["finance", "goals"];
+
 /**
  * The gate: opens the DB and, with a PIN set (NFR-06), shows nothing else until
  * it is entered. Check-ins run here, so they come from a locked app too.
@@ -98,6 +101,16 @@ function Shell({ db }: { db: Db }) {
   // Read on every render: a window left open overnight gets the new day.
   const today = todayLocal(new Date());
 
+  // FIN-16: read again after the wizard and after a change in Settings.
+  const [moneyHidden, setMoneyHidden] = useState(false);
+  useEffect(() => {
+    getSetting(db, "finance_hidden").then(
+      (value) => setMoneyHidden(value !== null),
+      () => undefined,
+    );
+  }, [db, dataVersion]);
+  const modules = MODULES.filter((m) => !(moneyHidden && MONEY.includes(m)));
+
   // ONB-01: the wizard only for an empty DB (R2); null = not known yet.
   const [onboarding, setOnboarding] = useState<boolean | null>(null);
   useEffect(() => {
@@ -115,17 +128,17 @@ function Shell({ db }: { db: Db }) {
       }
       if (isNewTransactionShortcut(event)) {
         event.preventDefault();
-        setDialog({ mode: "new", kind: "expense" });
+        if (!moneyHidden) setDialog({ mode: "new", kind: "expense" });
         return;
       }
       const target = moduleForShortcut(event);
-      if (!target) return;
+      if (!target || (moneyHidden && MONEY.includes(target))) return;
       event.preventDefault();
       setActive(target);
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [moneyHidden]);
 
   // SYS-01 "Nový výdaj" from the tray (plan F2, E8). Rust stores the click,
   // so taking it after listen() also catches a click from before the app loaded.
@@ -183,6 +196,8 @@ function Shell({ db }: { db: Db }) {
         <Onboarding
           db={db}
           today={today}
+          moneyHidden={moneyHidden}
+          onMoneyHidden={setMoneyHidden}
           onDone={() => {
             setOnboarding(false);
             setActive("today");
@@ -204,10 +219,10 @@ function Shell({ db }: { db: Db }) {
             aria-hidden
             className="absolute inset-x-0 top-0 h-10 rounded-md bg-text/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] transition-transform duration-250 ease-out"
             style={{
-              transform: `translateY(${MODULES.indexOf(active) * 2.75}rem)`,
+              transform: `translateY(${modules.indexOf(active) * 2.75}rem)`,
             }}
           />
-          {MODULES.map((module, index) => (
+          {modules.map((module) => (
             <button
               key={module}
               type="button"
@@ -218,7 +233,7 @@ function Shell({ db }: { db: Db }) {
               <ModuleIcon module={module} />
               <span className="flex-1">{ui.modules[module]}</span>
               <kbd className="font-sans text-xs text-text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
-                Ctrl+{index + 1}
+                Ctrl+{MODULES.indexOf(module) + 1}
               </kbd>
             </button>
           ))}
@@ -242,14 +257,15 @@ function Shell({ db }: { db: Db }) {
               {ui.modules[active]}
             </h1>
           )}
-          <ScreenIntro db={db} module={active} />
+          <ScreenIntro db={db} module={active} moneyHidden={moneyHidden} />
           {active === "today" ? (
             <TodayScreen
               db={db}
               today={today}
               dataVersion={dataVersion}
+              moneyHidden={moneyHidden}
               onNewExpense={() => setDialog({ mode: "new", kind: "expense" })}
-              onOpenSettings={() => setActive("settings")}
+              onOpenFinance={() => setActive("finance")}
               onOpenGoals={() => setActive("goals")}
               onOpenReview={() => setActive("review")}
             />
@@ -276,11 +292,27 @@ function Shell({ db }: { db: Db }) {
           ) : active === "goals" ? (
             <GoalsScreen db={db} today={today} dataVersion={dataVersion} />
           ) : active === "review" ? (
-            <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
+            <ReviewScreen
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              moneyHidden={moneyHidden}
+            />
           ) : active === "journal" ? (
-            <JournalScreen db={db} today={today} dataVersion={dataVersion} />
+            <JournalScreen
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              moneyHidden={moneyHidden}
+            />
           ) : (
-            <SettingsScreen db={db} today={today} updates={updates} />
+            <SettingsScreen
+              db={db}
+              today={today}
+              updates={updates}
+              moneyHidden={moneyHidden}
+              onMoneyHidden={setMoneyHidden}
+            />
           )}
         </div>
       </main>
@@ -289,6 +321,7 @@ function Shell({ db }: { db: Db }) {
           key={habitDialog === "new" ? "new" : `edit-${habitDialog.id}`}
           db={db}
           habit={habitDialog === "new" ? null : habitDialog}
+          moneyHidden={moneyHidden}
           onClose={() => setHabitDialog(null)}
           onSaved={() => {
             setHabitDialog(null);

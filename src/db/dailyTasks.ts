@@ -49,26 +49,24 @@ export async function deleteTask(db: Db, id: number): Promise<void> {
   await db.execute("DELETE FROM daily_tasks WHERE id = $1", [id]);
 }
 
-/** DNE-01: undone tasks from yesterday, offered for moving to today. */
-export async function undoneCount(db: Db, today: string): Promise<number> {
-  const [row] = await db.select<{ n: number }[]>(
-    "SELECT count(*) AS n FROM daily_tasks WHERE date = $1 AND done = 0",
-    [addDays(today, -1)],
+const KEEP_DAYS = 14; // UX-01: how long an unfinished task is offered again
+
+/** DNE-01: undone tasks of the last two weeks, offered for moving to today. */
+export function listUndone(db: Db, today: string): Promise<DailyTask[]> {
+  return db.select<DailyTask[]>(
+    `SELECT id, date, title, done, position FROM daily_tasks
+     WHERE date >= $1 AND date < $2 AND done = 0 ORDER BY date, position`,
+    [addDays(today, -KEEP_DAYS), today],
   );
-  return row.n;
 }
 
 /**
- * DNE-01 (F12): moves yesterday's undone tasks in their order, as many as fit.
+ * DNE-01 (F12): moves the undone tasks in their order, as many as fit.
  * One UPDATE per task, each takes a free position or nothing. Returns how many moved.
  */
 export async function carryOver(db: Db, today: string): Promise<number> {
-  const undone = await db.select<{ id: number }[]>(
-    "SELECT id FROM daily_tasks WHERE date = $1 AND done = 0 ORDER BY position",
-    [addDays(today, -1)],
-  );
   let moved = 0;
-  for (const { id } of undone) {
+  for (const { id } of await listUndone(db, today)) {
     const result = await db.execute(
       `UPDATE daily_tasks SET date = $1, position = ${FREE_POSITION}
        WHERE id = $2 AND ${FREE_POSITION} IS NOT NULL`,

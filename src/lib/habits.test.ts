@@ -9,6 +9,7 @@ import {
   habitStreak,
   isLoggable,
   isScheduled,
+  needsToday,
   cellClick,
   nextCellStatus,
   noSpendLogs,
@@ -217,12 +218,19 @@ describe("nextCellStatus (HAB-03 cyklus kliku, PRD v0.7)", () => {
     return seen.slice(0, seen.indexOf(null, 1) + 1);
   };
 
-  it("past day: empty (= missed) → done → minimum → empty, never rest", () => {
-    expect(cycle("past", true)).toEqual([null, "done", "minimum", null]);
-    expect(cycle("past", false)).toEqual([null, "done", null]);
+  it("UX-01: a past day can be a rest day too, illness is not planned", () => {
+    expect(cycle("past", true)).toEqual([
+      null,
+      "done",
+      "minimum",
+      "rest",
+      null,
+    ]);
+    expect(cycle("past", false)).toEqual([null, "done", "rest", null]);
+    expect(cycle("past", true, true)).toEqual([null, "done", "minimum", null]);
   });
 
-  it("today adds rest", () => {
+  it("today has the same cycle", () => {
     expect(cycle("today", true)).toEqual([
       null,
       "done",
@@ -258,6 +266,16 @@ describe("statusForValue (CALC-02, called only when a log is written)", () => {
     [0, 10, 1, "missed"],
   ] as const)("%d of %d (min %s) → %s", (value, target, min, status) => {
     expect(statusForValue(value, target, min)).toBe(status);
+  });
+});
+
+describe("statusForValue of an at most habit (HAB-11)", () => {
+  it.each([
+    [0, 5, "done"],
+    [5, 5, "done"],
+    [6, 5, "missed"],
+  ] as const)("%d with at most %d → %s", (value, target, status) => {
+    expect(statusForValue(value, target, null, true)).toBe(status);
   });
 });
 
@@ -680,5 +698,50 @@ describe("weekSuccesses (DNE-02, X× týdně on Dnes)", () => {
       { date: "2026-11-12", status: "rest", value: null },
     ];
     expect(weekSuccesses(logs, "2026-11-12")).toBe(2);
+  });
+});
+
+describe("needsToday (UX-01)", () => {
+  const log = (date: string, status: HabitLog["status"]): HabitLog => ({
+    date,
+    status,
+    value: null,
+  });
+  const weekly: HabitRule = {
+    ...daily("2026-10-01"),
+    frequency: "weekly_count",
+    weekly_target: 2,
+  };
+  const THURSDAY = "2026-10-29";
+
+  it("an empty scheduled day does, a done, minimum or rest day does not", () => {
+    const habit = daily("2026-10-01");
+    expect(needsToday(habit, [], [], TODAY)).toBe(true);
+    for (const status of ["done", "minimum", "rest"] as const)
+      expect(needsToday(habit, [], [log(TODAY, status)], TODAY)).toBe(false);
+  });
+
+  it("not on a day off the plan and not while paused", () => {
+    const mondays: HabitRule = {
+      ...daily("2026-10-01"),
+      frequency: "days",
+      days_mask: 1,
+    };
+    expect(needsToday(mondays, [], [], TODAY)).toBe(true);
+    expect(needsToday(mondays, [], [], THURSDAY)).toBe(false);
+    const paused = [{ start_date: "2026-10-20", end_date: null }];
+    expect(needsToday(daily("2026-10-01"), paused, [], TODAY)).toBe(false);
+  });
+
+  it("times a week: until the week is met", () => {
+    const one = [log(TODAY, "done")];
+    expect(needsToday(weekly, [], one, THURSDAY)).toBe(true);
+    expect(
+      needsToday(weekly, [], [...one, log("2026-10-27", "done")], THURSDAY),
+    ).toBe(false);
+  });
+
+  it("times a week: today done is enough for today", () => {
+    expect(needsToday(weekly, [], [log(TODAY, "done")], TODAY)).toBe(false);
   });
 });

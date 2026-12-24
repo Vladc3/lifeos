@@ -18,6 +18,7 @@ export interface DailyLimitData extends DailyLimit {
   spentBefore: number;
   spentToday: number;
   reserved: number;
+  paidToday: number; // regular payments of today, part of `reserved`
   daysLeft: number;
   freeForGoals: number; // FIN-08 (D5)
 }
@@ -43,12 +44,18 @@ export async function loadDailyLimit(
   const month = monthOf(today);
   // D3: a generated expense from today on stays reserved, it is not today's spending.
   const [spent] = await db.select<
-    { before_today: number; on_today: number; generated: number }[]
+    {
+      before_today: number;
+      on_today: number;
+      generated: number;
+      paid_today: number;
+    }[]
   >(
     `SELECT
        coalesce(sum(CASE WHEN t.date < $2 THEN t.amount END), 0) AS before_today,
        coalesce(sum(CASE WHEN t.date = $2 AND t.recurring_id IS NULL THEN t.amount END), 0) AS on_today,
-       coalesce(sum(CASE WHEN t.date >= $2 AND t.recurring_id IS NOT NULL THEN t.amount END), 0) AS generated
+       coalesce(sum(CASE WHEN t.date >= $2 AND t.recurring_id IS NOT NULL THEN t.amount END), 0) AS generated,
+       coalesce(sum(CASE WHEN t.date = $2 AND t.recurring_id IS NOT NULL THEN t.amount END), 0) AS paid_today
      FROM transactions t JOIN categories c ON c.id = t.category_id
      WHERE c.kind = 'expense' AND substr(t.date, 1, 7) = $1`,
     [month, today],
@@ -107,5 +114,7 @@ export async function loadDailyLimit(
     spentToday: spent.on_today,
   };
   const limit = dailyLimit(input);
-  return limit && { ...input, ...limit, freeForGoals };
+  return (
+    limit && { ...input, ...limit, freeForGoals, paidToday: spent.paid_today }
+  );
 }

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import {
   createAccount,
   setAccountBalance,
+  setEveryday,
   updateAccount,
   type Account,
 } from "../../db/accounts";
@@ -33,6 +34,7 @@ export function AccountDialog(props: {
   const [name, setName] = useState(account?.name ?? "");
   const [icon, setIcon] = useState(account?.icon ?? "💳");
   const [balance, setBalance] = useState(before);
+  const [everyday, setEverydayChecked] = useState(account?.everyday !== 0);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -56,12 +58,13 @@ export function AccountDialog(props: {
     try {
       const saved = account
         ? await updateAccount(db, account.id, input)
-        : await createAccount(db, input, halere ?? 0);
+        : await createAccount(db, input, halere ?? 0, everyday);
       if (saved === "name_taken") {
         setError(t.errors.nameTaken);
         setSaving(false);
         return;
       }
+      if (account) await setEveryday(db, account.id, everyday);
       if (account && !untouched && halere !== null)
         await setAccountBalance(db, account.id, halere, today);
       props.onSaved();
@@ -104,6 +107,20 @@ export function AccountDialog(props: {
           {before && (
             <span className="text-sm text-text-muted">{t.balanceHint}</span>
           )}
+        </label>
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={everyday}
+            onChange={(e) => setEverydayChecked(e.target.checked)}
+          />
+          <span>
+            {t.everyday}
+            <span className="block text-sm text-text-muted">
+              {t.everydayHint}
+            </span>
+          </span>
         </label>
         <IconPicker icons={ACCOUNT_ICONS} value={icon} onChange={setIcon} />
         {error && (

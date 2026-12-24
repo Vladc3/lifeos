@@ -11,6 +11,7 @@ import {
   shiftMonth,
   todayLocal,
   weekStart,
+  isValidDate,
 } from "./dates";
 
 describe("todayLocal (CLAUDE.md: YYYY-MM-DD v lokálním čase)", () => {
@@ -109,4 +110,10 @@ describe("formatDay", () => {
   it("weekday and day without the year", () => {
     expect(formatDay("2026-12-23")).toBe("středa 23. prosince");
   });
+});
+
+it("UX-01: a year typed only halfway is not a date", () => {
+  expect(isValidDate("0009-12-24")).toBe(false);
+  expect(isValidDate("0202-12-24")).toBe(false);
+  expect(isValidDate("2000-01-01")).toBe(true);
 });

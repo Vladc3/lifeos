@@ -5,7 +5,6 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import {
   DEMO_ACCOUNTS,
-  DEMO_BUDGET,
   DEMO_LIMITS,
   demoGoals,
   demoHabits,
@@ -96,10 +95,10 @@ try {
   db.exec("DELETE FROM transfers");
   db.exec("DELETE FROM accounts");
   const addAccount = db.prepare(
-    "INSERT INTO accounts (id, name, icon, opening_balance) VALUES (?, ?, ?, ?)",
+    "INSERT INTO accounts (id, name, icon, opening_balance, everyday) VALUES (?, ?, ?, ?, ?)",
   );
   for (const a of inLanguage(DEMO_ACCOUNTS))
-    addAccount.run(a.id, a.name, a.icon, a.opening_balance);
+    addAccount.run(a.id, a.name, a.icon, a.opening_balance, a.everyday);
   const addTransfer = db.prepare(
     "INSERT INTO transfers (date, amount, from_account_id, to_account_id) VALUES (?, ?, ?, ?)",
   );
@@ -112,9 +111,8 @@ try {
   const share = language === "en" ? 10 : 1; // like englishDemo
   for (const { id, name } of categories)
     if (DEMO_LIMITS[name]) limit.run(DEMO_LIMITS[name] / share, id);
-  db.prepare(
-    "INSERT INTO settings (key, value) VALUES ('monthly_budget', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-  ).run(String(DEMO_BUDGET / share));
+  // CALC-14: the money on Dnes counts from the balances, so no monthly ceiling.
+  db.exec("DELETE FROM settings WHERE key = 'monthly_budget'");
   const insert = db.prepare(
     "INSERT INTO transactions (date, amount, category_id, note, account_id) VALUES (?, ?, ?, ?, ?)",
   );

@@ -19,6 +19,7 @@ import { expensesBetween, type ExpenseTotals } from "../../db/transactions";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { addDays, formatWeek, weekStart } from "../../lib/dates";
+import { formatValue, sumValues } from "../../lib/habitValue";
 import { formatMoney } from "../../lib/money";
 import { categoryShares } from "../../lib/overview";
 import { weekResult } from "../../lib/stats";
@@ -40,6 +41,7 @@ export function ReviewScreen(props: {
   db: Db;
   today: string;
   dataVersion: number;
+  moneyHidden: boolean; // FIN-16
 }) {
   const { db, today } = props;
   const thisWeek = weekStart(today);
@@ -166,6 +168,7 @@ export function ReviewScreen(props: {
           week={week}
           today={today}
           dataVersion={props.dataVersion}
+          moneyHidden={props.moneyHidden}
         />
       </div>
 
@@ -219,6 +222,7 @@ function WeekOverview(props: {
   week: string;
   today: string;
   dataVersion: number;
+  moneyHidden: boolean; // FIN-16
 }) {
   const { db, week, today, dataVersion } = props;
   const [data, setData] = useState<WeekData | null>(null);
@@ -260,7 +264,9 @@ function WeekOverview(props: {
 
   const results = habitRows(data).flatMap(({ habit, pauses, logs }) => {
     const result = weekResult(habit, pauses, logs, week, today);
-    return result ? [{ habit, result }] : [];
+    if (!result) return [];
+    const sum = sumValues(logs, week, addDays(week, 6));
+    return [{ habit, result, sum }];
   });
   const shares = categoryShares(data.expenses.byCategory, data.categories);
 
@@ -274,13 +280,15 @@ function WeekOverview(props: {
           <p className="text-text-muted">{t.noHabits}</p>
         )}
         <ul className="space-y-1.5">
-          {results.map(({ habit, result }) => (
+          {results.map(({ habit, result, sum }) => (
             <li key={habit.id} className="flex justify-between gap-4">
               <span className="min-w-0 truncate">
                 <HabitLabel habit={habit} />
               </span>
               <span className="whitespace-nowrap">
                 <span className="text-text-muted">
+                  {habit.type !== "check" &&
+                    `${formatValue(sum, habit.unit)} · `}
                   {result.done}/{result.planned}
                 </span>{" "}
                 · {ui.percent(result.percent)}
@@ -289,21 +297,23 @@ function WeekOverview(props: {
           ))}
         </ul>
       </section>
-      <section aria-labelledby="week-spending">
-        <h3 id="week-spending" className="label">
-          {t.spending}
-        </h3>
-        {shares.length === 0 ? (
-          <p className="mt-2 text-text-muted">{t.noSpending}</p>
-        ) : (
-          <>
-            <p className="mb-3 text-3xl font-semibold">
-              {formatMoney(data.expenses.total)}
-            </p>
-            <CategoryShares shares={shares} />
-          </>
-        )}
-      </section>
+      {!props.moneyHidden && (
+        <section aria-labelledby="week-spending">
+          <h3 id="week-spending" className="label">
+            {t.spending}
+          </h3>
+          {shares.length === 0 ? (
+            <p className="mt-2 text-text-muted">{t.noSpending}</p>
+          ) : (
+            <>
+              <p className="mb-3 text-3xl font-semibold">
+                {formatMoney(data.expenses.total)}
+              </p>
+              <CategoryShares shares={shares} />
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

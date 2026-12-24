@@ -14,16 +14,19 @@ interface Props {
 }
 
 /** SYS-05: a deletion for good says what goes with it and asks first. */
-export function DeleteButton(props: Props & { className?: string }) {
+export function DeleteButton(
+  props: Props & { className?: string; icon?: string },
+) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         type="button"
         className={props.className ?? "btn btn-ghost"}
+        aria-label={props.icon && `${t.button}: ${props.name}`}
         onClick={() => setOpen(true)}
       >
-        {t.button}
+        {props.icon ?? t.button}
       </button>
       {/* Out of the faded row, but inside .ambient: the glass takes its colours there. */}
       {open &&

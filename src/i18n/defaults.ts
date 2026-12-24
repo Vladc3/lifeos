@@ -1,4 +1,4 @@
-// What a new database starts with (migrations 0003 and 0010), in every language.
+// What a new database starts with (migrations 0003, 0010 and 0014), in every language.
 // No imports: scripts/demo.ts runs this directly in Node.
 export const LANGUAGES = ["en", "cs", "sk", "pl"] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -17,6 +17,8 @@ export const DEFAULT_CATEGORIES: Record<Language, string[]> = {
     "Other",
     "Work",
     "Other income",
+    "Housing",
+    "Health",
   ],
   cs: [
     "Jídlo",
@@ -31,6 +33,8 @@ export const DEFAULT_CATEGORIES: Record<Language, string[]> = {
     "Ostatní",
     "Práce / zakázky",
     "Ostatní příjmy",
+    "Bydlení",
+    "Zdraví",
   ],
   sk: [
     "Jedlo",
@@ -45,6 +49,8 @@ export const DEFAULT_CATEGORIES: Record<Language, string[]> = {
     "Ostatné",
     "Práca / zákazky",
     "Ostatné príjmy",
+    "Bývanie",
+    "Zdravie",
   ],
   pl: [
     "Jedzenie",
@@ -59,6 +65,8 @@ export const DEFAULT_CATEGORIES: Record<Language, string[]> = {
     "Inne",
     "Praca / zlecenia",
     "Inne przychody",
+    "Mieszkanie",
+    "Zdrowie",
   ],
 };
 

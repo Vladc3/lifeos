@@ -59,7 +59,9 @@ export function weekResult(
     const week = weekResults(habit, pauses, logs, today).find(
       (w) => w.monday === monday,
     );
-    if (!active || !week) return null;
+    // A past week cut by a pause or the start is left out, as on Návyky.
+    const partial = week?.judged === "skip" && monday < weekStart(today);
+    if (!active || !week || partial) return null;
     units = { done: week.successes, planned: habit.weekly_target ?? 1 };
   } else units = dayUnits(habit, pauses, logs, monday, sunday, today);
   const percent = percentOf(units);
@@ -150,4 +152,13 @@ export function monthStats(rows: StatsRow[], month: string, today: string) {
 /** REV-01: Sunday without a review of the current week. */
 export function reviewDue(today: string, reviewedWeeks: string[]): boolean {
   return isoWeekday(today) === 7 && !reviewedWeeks.includes(weekStart(today));
+}
+
+/** UX-01: what last week's look back wanted to change, for this week's Dnes. */
+export function planForWeek(
+  today: string,
+  reviews: { week_start: string; change_next: string }[],
+): string | null {
+  const last = addDays(weekStart(today), -7);
+  return reviews.find((r) => r.week_start === last)?.change_next || null;
 }

@@ -4,16 +4,17 @@ import {
   carryOver,
   deleteTask,
   listTasks,
+  listUndone,
   setTaskDone,
-  undoneCount,
   type DailyTask,
 } from "../../db/dailyTasks";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
+import { DeleteButton } from "../DeleteButton";
 
 const t = ui.today;
 
-/** DNE-01: up to 3 tasks today, yesterday's undone ones move with one click. */
+/** DNE-01: up to 3 tasks today, undone ones of the last two weeks move with one click. */
 export function TasksCard(props: {
   db: Db;
   today: string;
@@ -21,18 +22,18 @@ export function TasksCard(props: {
 }) {
   const { db, today, dataVersion } = props;
   const [tasks, setTasks] = useState<DailyTask[] | null>(null);
-  const [leftover, setLeftover] = useState(0);
+  const [leftover, setLeftover] = useState<DailyTask[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let current = true;
-    Promise.all([listTasks(db, today), undoneCount(db, today)]).then(
-      ([list, count]) => {
+    Promise.all([listTasks(db, today), listUndone(db, today)]).then(
+      ([list, undone]) => {
         if (!current) return;
         setTasks(list);
-        setLeftover(count);
+        setLeftover(undone);
       },
       () => current && setError(ui.loadError),
     );
@@ -94,27 +95,30 @@ export function TasksCard(props: {
                 {task.title}
               </span>
             </label>
-            <button
-              type="button"
+            <DeleteButton
+              name={task.title}
+              icon="✕"
               className="btn btn-ghost btn-icon quiet"
-              aria-label={t.deleteTask(task.title)}
-              onClick={() => void run(() => deleteTask(db, task.id))}
-            >
-              ✕
-            </button>
+              warning={ui.remove.task}
+              onDelete={() => run(() => deleteTask(db, task.id))}
+            />
           </li>
         ))}
       </ul>
-      {leftover > 0 && !full && (
+      {leftover.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-text-muted">{t.carryOver(leftover)}</span>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => void run(() => carryOver(db, today))}
-          >
-            {t.carryOverButton}
-          </button>
+          <span className="text-text-muted">
+            {t.carryOver(leftover.map((task) => task.title).join(", "))}
+          </span>
+          {!full && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void run(() => carryOver(db, today))}
+            >
+              {t.carryOverButton}
+            </button>
+          )}
         </div>
       )}
       {!full && (

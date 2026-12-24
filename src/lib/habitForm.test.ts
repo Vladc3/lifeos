@@ -33,6 +33,7 @@ describe("validateHabitForm (HAB-01, NFR-07)", () => {
         anchor: null,
         min_version: null,
         min_value: 1,
+        at_most: 0,
       },
     });
   });
@@ -84,7 +85,7 @@ describe("validateHabitForm (HAB-01, NFR-07)", () => {
     ["icon", { icon: "" }],
     ["target", { target: "" }],
     ["target", { target: "0" }],
-    ["target", { target: "1,5" }],
+    ["target", { target: "1,555" }],
     ["min", { minValue: "10" }], // must be below the target
     ["min", { minValue: "0" }],
     ["days", { frequency: "days", daysMask: 0 }],
@@ -113,4 +114,20 @@ describe("HABIT_TEMPLATES (HAB-09, PRD kap. 10)", () => {
     for (const template of HABIT_TEMPLATES)
       expect(validateHabitForm(template).ok, template.name).toBe(true);
   });
+});
+
+it("HAB-11: at most has no minimum and is kept only for a number", () => {
+  const base = { ...emptyHabitForm, name: "Cigarety", target: "5" };
+  const count = validateHabitForm({
+    ...base,
+    type: "count",
+    atMost: true,
+    minValue: "9",
+  });
+  expect(count).toMatchObject({
+    ok: true,
+    value: { at_most: 1, min_value: null },
+  });
+  const check = validateHabitForm({ ...base, atMost: true });
+  expect(check).toMatchObject({ ok: true, value: { at_most: 0 } });
 });

@@ -5,9 +5,9 @@ import {
   sendNotification,
 } from "@tauri-apps/plugin-notification";
 import { useEffect } from "react";
-import { loadDailyLimit } from "../../db/dailyLimit";
 import { listHabits, listLogs, listPauses } from "../../db/habits";
 import { journalDue } from "../../db/journal";
+import { loadMoneyToday } from "../../db/moneyToday";
 import { listReviews } from "../../db/reviews";
 import { claimCheckin, getSetting } from "../../db/settings";
 import { spentOn } from "../../db/transactions";
@@ -18,20 +18,21 @@ import {
   type CheckinKind,
 } from "../../lib/checkin";
 import { todayLocal } from "../../lib/dates";
-import { isLoggable } from "../../lib/habits";
+import { isLoggable, needsToday } from "../../lib/habits";
 import { reviewDue } from "../../lib/stats";
 
 /** CALC-12 input from the DB: today's loggable habits, limit and spending. */
 async function checkinInput(db: Db, kind: CheckinKind, today: string) {
-  const [habits, logs, pauses, limit, spentToday, reviews, noEntry] =
+  const [habits, logs, pauses, money, spentToday, reviews, noEntry, hidden] =
     await Promise.all([
       listHabits(db),
       listLogs(db, today),
       listPauses(db),
-      loadDailyLimit(db, today),
+      loadMoneyToday(db, today),
       spentOn(db, today),
       listReviews(db),
       journalDue(db, today),
+      getSetting(db, "finance_hidden"),
     ]);
   return {
     kind,
@@ -49,9 +50,15 @@ async function checkinInput(db: Db, kind: CheckinKind, today: string) {
       .map((h) => ({
         name: h.name,
         auto: h.auto_rule !== null,
-        logged: logs.some((l) => l.habit_id === h.id && l.date === today),
+        logged: !needsToday(
+          h,
+          pauses.filter((p) => p.habit_id === h.id),
+          logs.filter((l) => l.habit_id === h.id),
+          today,
+        ),
       })),
-    limit: limit?.shown ?? null,
+    money: hidden ? null : money,
+    moneyHidden: !!hidden,
     spentToday,
     journalDue: noEntry,
     reviewDue: reviewDue(

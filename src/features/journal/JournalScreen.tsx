@@ -15,6 +15,7 @@ export function JournalScreen(props: {
   db: Db;
   today: string;
   dataVersion: number;
+  moneyHidden: boolean; // FIN-16
 }) {
   const { db, today, dataVersion } = props;
   const [picked, setPicked] = useState<string | null>(null); // null = today
@@ -143,6 +144,7 @@ export function JournalScreen(props: {
             date={date}
             today={today}
             dataVersion={dataVersion}
+            moneyHidden={props.moneyHidden}
           />
         </div>
       </div>

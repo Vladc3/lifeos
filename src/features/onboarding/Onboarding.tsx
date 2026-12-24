@@ -14,15 +14,17 @@ import { monthOf, todayLocal } from "../../lib/dates";
 import { HABIT_TEMPLATES, validateHabitForm } from "../../lib/habitForm";
 import { GoalDialog } from "../goals/GoalDialog";
 import { HabitDialog } from "../habits/HabitDialog";
+import { AccountSettings } from "../settings/AccountSettings";
 import { BudgetSetting } from "../settings/BudgetSetting";
 import { CategorySettings } from "../settings/CategorySettings";
 import { LanguageSetting } from "../settings/LanguageSetting";
-import { CheckinSettings } from "../settings/SettingsScreen";
+import { RecurringSettings } from "../settings/RecurringSettings";
+import { CheckinSettings, FinanceSwitch } from "../settings/SettingsScreen";
 import { GoalLabel, HabitLabel } from "../CategoryIcon";
 import { ScreenList } from "../ScreenIntro";
 
 const t = ui.onboarding;
-const steps = [
+const STEPS = [
   "language",
   "overview",
   "budget",
@@ -39,9 +41,12 @@ const steps = [
 export function Onboarding(props: {
   db: Db;
   today: string;
+  moneyHidden: boolean; // FIN-16
+  onMoneyHidden: (hidden: boolean) => void;
   onDone: () => void;
 }) {
-  const { db, today } = props;
+  const { db, today, moneyHidden } = props;
+  const steps = STEPS.filter((s) => !(moneyHidden && s === "goal"));
   const [step, setStep] = useState(0);
   const [autostart, setAutostart] = useState(true); // ONB-05: on by default
   const [error, setError] = useState<string | null>(null);
@@ -73,11 +78,22 @@ export function Onboarding(props: {
       {current === "overview" && <ScreenList />}
       {current === "budget" && (
         <div className="space-y-4">
-          <BudgetSetting db={db} />
-          <CategorySettings db={db} today={today} />
+          <FinanceSwitch
+            db={db}
+            hidden={moneyHidden}
+            onChange={props.onMoneyHidden}
+          />
+          {!moneyHidden && (
+            <>
+              <AccountSettings db={db} today={today} />
+              <RecurringSettings db={db} today={today} />
+              <BudgetSetting db={db} />
+              <CategorySettings db={db} today={today} />
+            </>
+          )}
         </div>
       )}
-      {current === "habits" && <HabitsStep db={db} />}
+      {current === "habits" && <HabitsStep db={db} moneyHidden={moneyHidden} />}
       {current === "goal" && <GoalStep db={db} today={today} />}
       {current === "end" && (
         <div className="space-y-6">
@@ -99,9 +115,6 @@ export function Onboarding(props: {
         </p>
       )}
       <footer className="glass sticky bottom-4 flex flex-wrap gap-2 p-3">
-        <button type="button" className="btn" onClick={() => void finish(true)}>
-          {t.skipAll}
-        </button>
         {step > 0 && (
           <button
             type="button"
@@ -120,13 +133,22 @@ export function Onboarding(props: {
         >
           {current === "end" ? t.finish : t.next}
         </button>
+        {/* Last in Tab order: skipping must not be the first thing Enter hits. */}
+        <button
+          type="button"
+          className="btn order-first"
+          onClick={() => void finish(true)}
+        >
+          {t.skipAll}
+        </button>
       </footer>
     </div>
   );
 }
 
 /** ONB-03: templates or a custom habit, at most 3 building (CALC-06). */
-function HabitsStep({ db }: { db: Db }) {
+function HabitsStep(props: { db: Db; moneyHidden: boolean }) {
+  const { db, moneyHidden } = props;
   const [habits, setHabits] = useState<Habit[]>([]);
   const [version, setVersion] = useState(0);
   const [custom, setCustom] = useState(false);
@@ -188,20 +210,26 @@ function HabitsStep({ db }: { db: Db }) {
             </button>
           </li>
         ))}
-        <li className="row flex items-center gap-3 px-5 py-3">
-          <span className="flex-1">
-            <HabitLabel habit={{ icon: "💸", name: ui.habits.autoTemplate }} />
-            <span className="block text-sm text-text-muted">{t.autoNote}</span>
-          </span>
-          <button
-            type="button"
-            className="btn"
-            disabled={habits.some((h) => h.auto_rule)}
-            onClick={() => void add("auto")}
-          >
-            {habits.some((h) => h.auto_rule) ? t.added : t.add}
-          </button>
-        </li>
+        {!moneyHidden && (
+          <li className="row flex items-center gap-3 px-5 py-3">
+            <span className="flex-1">
+              <HabitLabel
+                habit={{ icon: "💸", name: ui.habits.autoTemplate }}
+              />
+              <span className="block text-sm text-text-muted">
+                {t.autoNote}
+              </span>
+            </span>
+            <button
+              type="button"
+              className="btn"
+              disabled={habits.some((h) => h.auto_rule)}
+              onClick={() => void add("auto")}
+            >
+              {habits.some((h) => h.auto_rule) ? t.added : t.add}
+            </button>
+          </li>
+        )}
       </ul>
       <button
         type="button"
@@ -226,6 +254,7 @@ function HabitsStep({ db }: { db: Db }) {
         <HabitDialog
           db={db}
           habit={null}
+          moneyHidden={moneyHidden}
           onClose={() => setCustom(false)}
           onSaved={() => {
             setCustom(false);

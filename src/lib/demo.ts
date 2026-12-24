@@ -6,9 +6,6 @@ import type { TransferInput } from "../db/accounts";
 import type { TransactionInput } from "../db/transactions";
 import type { HabitInput } from "../db/habits";
 
-/** Total monthly budget of the demo, in haléře (15 000 Kč). */
-export const DEMO_BUDGET = 1500000;
-
 /** Demo limits by category name (haléře), chosen so the bars show all 3 colors. */
 export const DEMO_LIMITS: Record<string, number> = {
   Jídlo: 600000,
@@ -19,9 +16,9 @@ export const DEMO_LIMITS: Record<string, number> = {
 
 /** FIN-13: made-up accounts, the same three every new database starts with. */
 export const DEMO_ACCOUNTS = [
-  { id: 1, name: "Běžný", icon: "💳", opening_balance: 1840000 },
-  { id: 2, name: "Hotovost", icon: "💵", opening_balance: 60000 },
-  { id: 3, name: "Spořicí", icon: "🐷", opening_balance: 2500000 },
+  { id: 1, name: "Běžný", icon: "💳", opening_balance: 800000, everyday: 1 },
+  { id: 2, name: "Hotovost", icon: "💵", opening_balance: 60000, everyday: 1 },
+  { id: 3, name: "Spořicí", icon: "🐷", opening_balance: 2500000, everyday: 0 },
 ];
 
 /**
@@ -54,6 +51,7 @@ export function devDbPath(
 /** Demo texts in English (NFR-09). Default categories are translated by i18n/defaults. */
 export const DEMO_EN: Record<string, string> = {
   Běžný: "Checking",
+  Výplata: "Pay",
   "Fakturu mám z krku. Večer běh, hlava čistá.":
     "The invoice is finally out. Evening run, clear head.",
   "Dlouhý den, na vaření už nebyla síla.": "Long day, too tired to cook.",
@@ -153,7 +151,7 @@ const RULES: Rule[] = [
   { category: "Doprava", on: (day) => day % 9 === 4, amount: () => 4900 },
   {
     category: "Zábava",
-    on: (day) => day === 12 || day === 24,
+    on: (day) => day === 12 || day === 22,
     amount: (_day, month) => 34900 + month * 5000,
   },
   { category: "Sport a gym", on: (day) => day === 2, amount: () => 89000 },
@@ -165,14 +163,9 @@ const RULES: Rule[] = [
   { category: "Ostatní", on: (day) => day === 20, amount: () => 15000 },
   {
     category: "Práce / zakázky",
-    on: (day) => day === 10,
-    amount: () => 1800000,
-    note: "faktura",
-  },
-  {
-    category: "Práce / zakázky",
     on: (day) => day === 25,
-    amount: () => 650000,
+    amount: () => 400000,
+    note: "faktura",
   },
   {
     category: "Ostatní příjmy",
@@ -245,22 +238,33 @@ export interface DemoRecurring {
   first_month: string;
 }
 
-/** Plan F4, E13: day 5 has no other demo expense. The app generates the transactions. */
+/** Plan F4, E13: days 5 and 10 have no other demo rows. The app generates the transactions. */
 export function demoRecurring(
   today: string,
   categories: DemoCategory[],
 ): DemoRecurring[] {
-  const category = categories.find((c) => c.name === "Předplatné");
-  if (!category) return [];
   return [
     {
+      category: "Předplatné",
       name: "Předplatné",
       amount: 25900,
-      category_id: category.id,
       day_of_month: 5,
-      first_month: shiftedMonth(today, -2),
     },
-  ];
+    {
+      category: "Práce / zakázky",
+      name: "Výplata",
+      amount: 1200000,
+      day_of_month: 10,
+    },
+  ].flatMap(({ category, ...payment }) =>
+    categories
+      .filter((c) => c.name === category)
+      .map((c) => ({
+        ...payment,
+        category_id: c.id,
+        first_month: shiftedMonth(today, -2),
+      })),
+  );
 }
 
 export interface DemoGoal {

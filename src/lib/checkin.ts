@@ -2,6 +2,7 @@
 // Pure: Rust only ticks, the caller reads the clock and shows the notification.
 import { ui } from "../i18n";
 import { formatMoney } from "./money";
+import type { UntilPayday } from "./untilPayday";
 
 export type CheckinKind = "morning" | "evening";
 
@@ -46,11 +47,22 @@ export interface CheckinInput {
   kind: CheckinKind;
   /** Today's loggable habits; automatic ones (HAB-10) are left out here. */
   habits: { name: string; logged: boolean; auto: boolean }[];
-  limit: number | null; // CALC-07 shown value in haléře, null = no budget
+  /** CALC-14; null = no balance and no budget yet. */
+  money: { plan: UntilPayday; source: "money" | "budget" } | null;
   spentToday: number; // haléře
+  moneyHidden?: boolean; // FIN-16
   reviewDue: boolean; // REV-01, see stats.ts
   journalDue?: boolean; // DEN-01; never what the entry says
   locked?: boolean; // NFR-06: a locked app shows no data, not even here
+}
+
+function moneyLine({ plan, source }: NonNullable<CheckinInput["money"]>) {
+  const t = ui.checkin;
+  if (plan.state === "short")
+    return (source === "budget" ? t.ceilingOver : t.moneyShort)(
+      formatMoney(plan.missing),
+    );
+  return t.money(formatMoney(plan.state === "left" ? plan.left : 0));
 }
 
 /** CALC-12. The evening one also asks for the diary (DEN-01) and review (REV-01). */
@@ -64,14 +76,14 @@ export function checkinContent(input: CheckinInput): {
   const habits = input.habits.filter((h) => !h.auto);
   if (input.kind === "morning") {
     const parts = [habits.length === 0 ? t.noHabits : t.habits(habits.length)];
-    if (input.limit !== null) parts.push(t.limit(formatMoney(input.limit)));
+    if (input.money) parts.push(moneyLine(input.money));
     return { title, body: parts.join(" ") };
   }
   const missing = habits.filter((h) => !h.logged).map((h) => h.name);
   const parts = [
     missing.length > 0 ? t.missing(missing.join(", ")) : t.allDone,
-    t.spent(formatMoney(input.spentToday)),
   ];
+  if (!input.moneyHidden) parts.push(t.spent(formatMoney(input.spentToday)));
   if (input.journalDue) parts.push(t.journal);
   if (input.reviewDue) parts.push(t.review);
   return { title, body: parts.join(" ") };

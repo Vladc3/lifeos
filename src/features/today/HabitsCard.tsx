@@ -11,15 +11,18 @@ import {
 import { ProgressRing } from "../goals/GoalsScreen";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
-import { addDays, todayLocal } from "../../lib/dates";
+import { addDays, todayLocal, weekStart } from "../../lib/dates";
 import {
   cellClick,
   dayStatuses,
   habitStreak,
   isLoggable,
+  needsToday,
   weekSuccesses,
   type DayStatus,
 } from "../../lib/habits";
+import { formatValue, sumValues } from "../../lib/habitValue";
+import { ValueDialog } from "../habits/ValueDialog";
 import { HabitLabel } from "../CategoryIcon";
 
 const t = ui.today;
@@ -41,9 +44,19 @@ const dot: Partial<Record<DayStatus, string>> = {
   missed: "bg-danger/70",
 };
 
+interface Row {
+  habit: Habit;
+  pauses: StoredPause[];
+  logs: StoredLog[];
+  week: DayStatus[];
+  status: DayStatus;
+  streak: number;
+  atRisk: boolean;
+}
+
 /**
  * DNE-02: today's habits, one click = done, the next = minimum (cellClick).
- * DNE-04: "Nikdy dvakrát" for each habit at risk (CALC-03), automatic included.
+ * DNE-04: a hint for each habit at risk (CALC-03) that can be done today.
  */
 export function HabitsCard(props: {
   db: Db;
@@ -54,6 +67,7 @@ export function HabitsCard(props: {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  const [valueFor, setValueFor] = useState<Row | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -82,15 +96,15 @@ export function HabitsCard(props: {
         ...habitStreak(habit, pauses, logs, today),
       };
     });
-  type Row = (typeof rows)[number];
   const loggable = rows.filter(
     (row) =>
       !row.habit.auto_rule && isLoggable(row.habit, row.pauses, today, today),
   );
 
-  const done = loggable.filter(
-    (row) => row.status === "done" || row.status === "minimum",
-  ).length;
+  const needs = (row: Row) =>
+    !row.habit.auto_rule && needsToday(row.habit, row.pauses, row.logs, today);
+  const planned = loggable.filter((row) => row.status !== "rest");
+  const done = planned.filter((row) => !needs(row)).length;
 
   async function click(row: Row) {
     // "Today" at the moment of the click (council F3): after midnight, reload.
@@ -100,7 +114,7 @@ export function HabitsCard(props: {
     const next = cellClick(row.habit, current, now, now, true);
     setError(null);
     try {
-      await setLog(db, row.habit.id, now, next.status, next.value, now);
+      await setLog(db, row.habit.id, now, next.status, next.value);
     } catch {
       setError(ui.saveError);
     }
@@ -113,11 +127,11 @@ export function HabitsCard(props: {
         <h2 id="habits-heading" className="label">
           {t.habits}
         </h2>
-        {loggable.length > 0 && (
+        {planned.length > 0 && (
           <span className="flex items-center gap-2 text-sm">
-            {t.habitsDone(done, loggable.length)}
+            {t.habitsDone(done, planned.length)}
             <ProgressRing
-              percent={Math.round((done / loggable.length) * 100)}
+              percent={Math.round((done / planned.length) * 100)}
               over={false}
               className="size-6"
             />
@@ -130,11 +144,15 @@ export function HabitsCard(props: {
       <ul className="mt-3 space-y-1">
         {loggable.map((row) => {
           const weekly = row.habit.frequency === "weekly_count";
+          const logged = row.logs.find((l) => l.date === today)?.value;
           return (
             <li key={row.habit.id} className="flex items-center gap-4 py-1.5">
               <button
                 type="button"
-                onClick={() => void click(row)}
+                // How many cigarettes is never one click: ask for the number.
+                onClick={() =>
+                  row.habit.at_most ? setValueFor(row) : void click(row)
+                }
                 aria-label={h.cell(
                   row.habit.name,
                   t.todayWord,
@@ -171,8 +189,34 @@ export function HabitsCard(props: {
                         row.habit.weekly_target ?? 0,
                       )
                     : h.streak(row.streak, false)}
+                  {row.habit.type !== "check" && (
+                    <>
+                      {" · "}
+                      {/* A weekly habit already says "this week" before it. */}
+                      {(row.habit.frequency === "weekly_count"
+                        ? String
+                        : t.weekSum)(
+                        formatValue(
+                          sumValues(row.logs, weekStart(today), today),
+                          row.habit.unit,
+                        ),
+                      )}
+                    </>
+                  )}
                 </span>
               </span>
+              {row.habit.type !== "check" && (
+                <button
+                  type="button"
+                  className="btn"
+                  aria-label={`${row.habit.name}: ${h.value(row.habit.unit)}`}
+                  onClick={() => setValueFor(row)}
+                >
+                  {logged != null
+                    ? formatValue(logged, row.habit.unit)
+                    : t.enterValue}
+                </button>
+              )}
               {/* The last 7 days; the matrix on Návyky says them in words. */}
               <span aria-hidden className="flex gap-1">
                 {row.week.map((status, i) => (
@@ -187,12 +231,12 @@ export function HabitsCard(props: {
         })}
       </ul>
       {rows
-        .filter((row) => row.atRisk)
+        .filter((row) => row.atRisk && needs(row))
         .map((row) => (
           <p
             key={row.habit.id}
             role="status"
-            className="mt-3 text-sm text-warning"
+            className="mt-3 text-sm text-text-muted"
           >
             {t.neverTwice(
               row.habit.name,
@@ -200,6 +244,19 @@ export function HabitsCard(props: {
             )}
           </p>
         ))}
+      {valueFor && (
+        <ValueDialog
+          db={db}
+          habit={valueFor.habit}
+          date={today}
+          log={valueFor.logs.find((l) => l.date === today)}
+          onClose={() => setValueFor(null)}
+          onSaved={() => {
+            setValueFor(null);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger">
           {error}

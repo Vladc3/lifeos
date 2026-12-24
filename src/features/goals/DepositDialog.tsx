@@ -15,7 +15,8 @@ export function DepositDialog(props: {
   title: string;
   today: string;
   load: () => Promise<Deposit[]>;
-  accounts?: Account[]; // FIN-12: where the money comes from
+  accounts: Account[]; // FIN-12: where it comes from, a goal: where it lies
+  stays?: boolean; // a goal: the money stays on the account (FIN-07)
   onAdd: (deposit: DepositInput, accountId: number | null) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
   onChanged: () => void;
@@ -26,7 +27,12 @@ export function DepositDialog(props: {
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(props.today);
   const [accountId, setAccountId] = useState(
-    String(props.accounts?.[0]?.id ?? ""),
+    String(
+      (
+        (props.stays && props.accounts.find((a) => !a.everyday)) ||
+        props.accounts[0]
+      )?.id ?? "",
+    ),
   );
   const [deposits, setDeposits] = useState<Deposit[]>([]);
   const [version, setVersion] = useState(0);
@@ -101,15 +107,20 @@ export function DepositDialog(props: {
             className="field"
           />
         </label>
-        {props.accounts && (
+        <div>
           <AccountSelect
-            label={ui.accounts.from}
+            label={props.stays ? ui.accounts.lies : ui.accounts.from}
             accounts={props.accounts}
             value={accountId}
             empty={ui.accounts.elsewhere}
             onChange={setAccountId}
           />
-        )}
+          {props.stays && (
+            <p className="mt-1 text-sm text-text-muted">
+              {ui.accounts.liesHint}
+            </p>
+          )}
+        </div>
         {error && (
           <p role="alert" className="text-danger">
             {error}

@@ -128,7 +128,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-11 | Grafický přehled financí | Na obrazovce Cíle: útrata měsíce proti rozpočtu, spořicí cíle a jejich plnění, součet hodnoty investic a vklady měsíce |
 | FIN-12 | Investice | Účet: název, ikona, aktuální hodnota, měsíční vklad. Přidat, upravit, archivovat, obnovit, smazat (SYS-05). Vklad není výdaj, zvýší hodnotu a jde smazat. Hodnotu jde přepsat, dosavadní vklady pak v ní jsou a jejich smazání ji nezmění. Vklad může jít z účtu (sníží jeho zůstatek), nebo odjinud |
 | FIN-13 | Účty | Název, ikona, zůstatek (CALC-13). Na začátku Běžný, Hotovost a Spořicí, zůstatek doplní uživatel. Přidat, upravit, opravit zůstatek (transakce se nezmění), archivovat, obnovit, smazat (SYS-05). Archivovat jde jen účet s nulou, bez pozdějších transakcí a bez aktivní opakované platby, poslední účet nikdy. Účet smí do minusu, je pak červeně |
-| FIN-14 | Převody mezi vlastními účty | Částka, z účtu, na účet, datum, poznámka. Převod není výdaj ani příjem: rozpočet, denní limit (CALC-07) ani Den bez utrácení (CALC-10) se nezmění. Jde upravit a smazat |
+| FIN-14 | Převody mezi vlastními účty | Částka, z účtu, na účet, datum, poznámka. Převod není výdaj ani příjem: strop (CALC-07) ani Den bez utrácení (CALC-10) se nezmění. Peníze na den (CALC-14) sníží převod na účet mimo běžné utrácení, převod zpátky je zvýší, mezi běžnými účty se nemění. Jde upravit a smazat |
 | FIN-15 | Celkem peněz | Součet zůstatků aktivních účtů a hodnoty investic. Účet bez doplněného zůstatku se nepočítá a app to řekne |
 | FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Systém. Zmizí modul Finance, karta peněz na Dnes, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
 
@@ -342,7 +342,7 @@ Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02),
 
 ## Změny ve verzi 1.5
 
-Podle `docs/plans/UX-01-penize-do-vyplaty.md` (nálezy osmi simulovaných uživatelů):
+Podle `docs/plans/UX-01-penize-do-vyplaty.md` (nálezy simulovaných uživatelů, pět dokončených reportů):
 
 - Nové CALC-14 a FIN-16. DNE-03 vychází z peněz na účtech do výplaty, CALC-07 je dobrovolný strop.
 - DNE-01, DNE-04, ONB-02: úkoly nemizí po jednom dni, připomenutí návyku nevyčítá, průvodce začíná zůstatky.

@@ -5,7 +5,7 @@ Implementace je předem povolená, sloučení a vydání dělá uživatel.
 
 ## Z čeho plán vychází
 
-Osm simulovaných uživatelů používalo appku naslepo, každý několik týdnů posunutého času.
+Osm simulovaných uživatelů začalo používat appku naslepo, pět z nich to dokončilo, každý několik týdnů posunutého času.
 Jsou to agenti, ne skuteční lidé: ukazují rozpory a nejasnosti, ne poptávku.
 Hotových je pět reportů (studentka, máma s hypotékou, člověk s dluhy, sportovec, freelancerka).
 

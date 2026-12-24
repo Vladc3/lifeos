@@ -360,8 +360,9 @@ export const pl = (currency: string): Texts => ({
     errors: {
       name: "Nazwa musi mieć 1–40 znaków.",
       icon: "Wybierz ikonę.",
-      target: "Cel musi być liczbą całkowitą większą niż 0.",
-      min: "Minimum musi być liczbą całkowitą większą niż 0 i mniejszą niż cel.",
+      target:
+        "Cel musi być liczbą większą niż 0, najwyżej 2 miejsca po przecinku.",
+      min: "Minimum musi być większe niż 0 i mniejsze niż cel.",
       days: "Wybierz co najmniej jeden dzień.",
       weekly: "Ile razy w tygodniu: od 1 do 7.",
     },
@@ -381,7 +382,6 @@ export const pl = (currency: string): Texts => ({
       "Zmiana częstotliwości przelicza też minione dni (serię i regularność). Zapisać?",
     frequencyConfirm: "Zapisz mimo to",
     establishedNotice: (name: string) => `${name}: nawyk się utrwalił`,
-    pastRest: "Dzień wolny można ustawić tylko na dziś lub później.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? weeksOf : days)}`,
     atRisk: "zagrożony",
@@ -399,8 +399,9 @@ export const pl = (currency: string): Texts => ({
     matrix: "Miesięczna tabela nawyków",
     value: (unit: string | null) => (unit ? `Wartość (${unit})` : "Wartość"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
-    valueHint: "0 usuwa wpis. Prawy przycisk myszy lub Shift+Enter na polu.",
-    valueError: "Podaj liczbę całkowitą, 0 lub większą.",
+    valueTarget: (target: string) => `Cel: ${target}`,
+    valueClear: "Wyczyść dzień",
+    valueError: "Podaj liczbę 0 lub większą, najwyżej 2 miejsca po przecinku.",
     autoName: "Dzień bez wydatków",
     autoTemplate: "Dzień bez wydatków (automatyczny)",
     autoHint:
@@ -452,6 +453,8 @@ export const pl = (currency: string): Texts => ({
     habitsDone: (done: number, all: number) => `${done} z ${all}`,
     noHabits: "Na dziś nie masz nawyków do zapisania.",
     todayWord: "dziś",
+    enterValue: "Wpisz liczbę",
+    weekSum: (amount: string) => `${amount} w tym tygodniu`,
     weekProgress: (done: number, target: number) =>
       `${done}/${target} w tym tygodniu`,
     neverTwice: (name: string, weeks: boolean) =>

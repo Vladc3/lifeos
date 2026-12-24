@@ -89,27 +89,23 @@ describe("habits repository: logs (HAB-03)", () => {
   });
 
   it("writes, overwrites and deletes one log per day", async () => {
-    expect(await setLog(db, id, "2026-10-20", "done", null, TODAY)).toBe("ok");
-    expect(await setLog(db, id, "2026-10-20", "minimum", null, TODAY)).toBe(
-      "ok",
-    );
+    expect(await setLog(db, id, "2026-10-20", "done", null)).toBe("ok");
+    expect(await setLog(db, id, "2026-10-20", "minimum", null)).toBe("ok");
     expect(await listLogs(db, TODAY)).toEqual([
       { habit_id: id, date: "2026-10-20", status: "minimum", value: null },
     ]);
-    expect(await setLog(db, id, "2026-10-20", null, null, TODAY)).toBe("ok");
+    expect(await setLog(db, id, "2026-10-20", null, null)).toBe("ok");
     expect(await listLogs(db, TODAY)).toEqual([]);
   });
 
-  it("refuses rest on a past day (CALC-02), allows it today and later", async () => {
-    expect(await setLog(db, id, "2026-10-26", "rest", null, TODAY)).toBe(
-      "past_rest",
-    );
-    expect(await setLog(db, id, TODAY, "rest", null, TODAY)).toBe("ok");
-    expect(await setLog(db, id, "2026-10-30", "rest", null, TODAY)).toBe("ok");
-    expect((await listLogs(db, TODAY)).map((l) => l.date)).toEqual([
-      TODAY,
-      "2026-10-30",
-    ]);
+  it("UX-01: rest can be set for any day, illness is not planned", async () => {
+    for (const day of ["2026-10-26", TODAY, "2026-10-30"])
+      expect(await setLog(db, id, day, "rest", null)).toBe("ok");
+  });
+
+  it("UX-01: a value can have decimals", async () => {
+    await setLog(db, id, TODAY, "done", 8.25);
+    expect((await listLogs(db, TODAY))[0]?.value).toBe(8.25);
   });
 });
 
@@ -176,7 +172,7 @@ describe("habits repository: lifecycle (HAB-02, CALC-06)", () => {
 
   it("archiving keeps the logs (HAB-02)", async () => {
     const [a] = await ids();
-    await setLog(db, a, "2026-10-20", "done", null, TODAY);
+    await setLog(db, a, "2026-10-20", "done", null);
     await archiveHabit(db, a, TODAY);
     expect(await listLogs(db, TODAY)).toHaveLength(1);
   });
@@ -187,7 +183,7 @@ describe("syncPhases (CALC-05, HAB-06)", () => {
     const start = "2026-08-01";
     const id = (await createHabit(db, named("Učení"), start)) as number;
     for (let d = start; d < TODAY; d = addDays(d, 1))
-      await setLog(db, id, d, "done", null, TODAY);
+      await setLog(db, id, d, "done", null);
     await createHabit(db, named("Nový"), TODAY);
 
     expect(await syncPhases(db, TODAY)).toEqual(["Učení"]);
@@ -203,7 +199,7 @@ describe("archive keeps the archived days out of the streak (dev-team review)", 
   it("archived days are not missed after restore; restore resumes", async () => {
     const id = (await createHabit(db, named("Čtení"), "2026-10-01")) as number;
     for (let d = "2026-10-01"; d <= "2026-10-10"; d = addDays(d, 1))
-      await setLog(db, id, d, "done", null, TODAY);
+      await setLog(db, id, d, "done", null);
     await archiveHabit(db, id, "2026-10-11");
     expect(await restoreHabit(db, id, "2026-10-21")).toBe("ok");
     // archived 11..20 = a pause, restore ends it yesterday
@@ -292,10 +288,8 @@ describe("automatic habit Den bez utrácení (HAB-10, CALC-06, CALC-10)", () => 
   it("a manual log is refused, nothing is stored", async () => {
     const auto = (await createNoSpendHabit(db, START)) as number;
     await spend("2026-11-02");
-    expect(await setLog(db, auto, "2026-11-02", "done", null, NOW)).toBe(
-      "auto",
-    );
-    expect(await setLog(db, auto, "2026-11-01", null, null, NOW)).toBe("auto");
+    expect(await setLog(db, auto, "2026-11-02", "done", null)).toBe("auto");
+    expect(await setLog(db, auto, "2026-11-01", null, null)).toBe("auto");
     expect(
       await db.select("SELECT * FROM habit_logs WHERE habit_id = $1", [auto]),
     ).toEqual([]);

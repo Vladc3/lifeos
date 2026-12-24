@@ -84,7 +84,7 @@ describe("validateHabitForm (HAB-01, NFR-07)", () => {
     ["icon", { icon: "" }],
     ["target", { target: "" }],
     ["target", { target: "0" }],
-    ["target", { target: "1,5" }],
+    ["target", { target: "1,555" }],
     ["min", { minValue: "10" }], // must be below the target
     ["min", { minValue: "0" }],
     ["days", { frequency: "days", daysMask: 0 }],

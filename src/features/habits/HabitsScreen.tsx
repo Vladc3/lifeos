@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   archiveHabit,
   listHabits,
@@ -34,10 +28,10 @@ import {
   habitStreak,
   cellClick,
   isLoggable,
-  statusForValue,
 } from "../../lib/habits";
-import { dialogClass, useModalDialog } from "../useModalDialog";
 import { limitMessage } from "./HabitDialog";
+import { formatValue, sumValues } from "../../lib/habitValue";
+import { ValueDialog } from "./ValueDialog";
 import { cellLook } from "./cellLook";
 import { habitRows } from "./habitRows";
 import { HabitStats } from "./HabitStats";
@@ -74,7 +68,7 @@ export function HabitsScreen(props: {
     Number(today.slice(8)) - 1,
   ]);
   const grid = useRef<HTMLTableElement>(null);
-  // Exact value of a count/duration day (PRD v0.7: right click or Shift+Enter).
+  // A count/duration day asks for the real number (UX-01).
   const [valueFor, setValueFor] = useState<{
     row: Row;
     date: string;
@@ -150,45 +144,21 @@ export function HabitsScreen(props: {
     }
   }
 
-  function openValue(row: Row, date: string) {
-    if (
-      row.habit.type === "check" ||
-      row.habit.auto_rule ||
-      !isLoggable(row.habit, row.pauses, date, todayLocal(new Date()))
-    )
-      return;
-    setValueFor({ row, date });
-  }
-
-  async function saveValue(row: Row, date: string, value: number) {
-    const { habit } = row;
-    const now = todayLocal(new Date());
-    // statusForValue only here, when writing: a later target change keeps history.
-    const status =
-      value === 0
-        ? null
-        : statusForValue(value, habit.target_value ?? 0, habit.min_value);
-    try {
-      await setLog(db, habit.id, date, status, status ? value : null, now);
-      setValueFor(null);
-      setVersion((v) => v + 1);
-    } catch {
-      setNotice(ui.saveError);
-    }
-  }
-
   async function cycle(row: Row, date: string) {
     // "Today" at the moment of the click, not of the render (council F3).
     const now = todayLocal(new Date());
     const { habit } = row;
     // HAB-10: computed from expenses, never by hand.
     if (habit.auto_rule || !isLoggable(habit, row.pauses, date, now)) return;
+    if (habit.type !== "check" && date <= now) {
+      setValueFor({ row, date });
+      return;
+    }
     const current = row.logs.find((l) => l.date === date)?.status ?? null;
     const { status: next, value } = cellClick(habit, current, date, now);
     setNotice(null);
     try {
-      const result = await setLog(db, habit.id, date, next, value, now);
-      if (result === "past_rest") setNotice(t.pastRest);
+      await setLog(db, habit.id, date, next, value);
       setVersion((v) => v + 1);
     } catch {
       setNotice(ui.saveError);
@@ -307,6 +277,16 @@ export function HabitsScreen(props: {
                             row.streak,
                             row.habit.frequency === "weekly_count",
                           )}
+                          {row.habit.type !== "check" && (
+                            <span>
+                              {" "}
+                              ·{" "}
+                              {formatValue(
+                                sumValues(row.logs, first, last),
+                                row.habit.unit,
+                              )}
+                            </span>
+                          )}
                           {row.atRisk && (
                             <span className="text-warning"> · {t.atRisk}</span>
                           )}
@@ -370,6 +350,8 @@ export function HabitsScreen(props: {
                     {days.map((day, c) => {
                       const status = row.statuses.get(day) ?? "unscheduled";
                       const look = cellLook[status];
+                      const value = row.logs.find((l) => l.date === day)?.value;
+                      const short = value ? String(Math.round(value)) : "";
                       return (
                         <td key={day}>
                           <button
@@ -380,27 +362,23 @@ export function HabitsScreen(props: {
                             }
                             onFocus={() => setFocus([r, c])}
                             onClick={() => void cycle(row, day)}
-                            onContextMenu={(event) => {
-                              event.preventDefault();
-                              openValue(row, day);
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter" && event.shiftKey) {
-                                event.preventDefault();
-                                openValue(row, day);
-                              }
-                            }}
                             aria-label={t.cell(
                               row.habit.name,
                               formatDate(day),
-                              t.status[status],
+                              value
+                                ? formatValue(value, row.habit.unit)
+                                : t.status[status],
                             )}
                             aria-disabled={
                               row.habit.auto_rule ? true : undefined
                             }
                             className={`size-7 rounded-sm text-sm transition-[scale,background-color] duration-150 active:scale-90 ${look.className} ${day === today ? "ring-1 ring-text-muted" : ""} ${row.habit.auto_rule ? "cursor-default" : ""}`}
                           >
-                            {look.symbol}
+                            {short && short.length < 4 ? (
+                              <span className="text-xs">{short}</span>
+                            ) : (
+                              look.symbol
+                            )}
                           </button>
                         </td>
                       );
@@ -451,75 +429,17 @@ export function HabitsScreen(props: {
 
       {valueFor && (
         <ValueDialog
-          title={t.valueTitle(
-            valueFor.row.habit.name,
-            formatDate(valueFor.date),
-          )}
-          unit={valueFor.row.habit.unit}
-          initial={
-            valueFor.row.logs.find((l) => l.date === valueFor.date)?.value ??
-            null
-          }
+          db={db}
+          habit={valueFor.row.habit}
+          date={valueFor.date}
+          log={valueFor.row.logs.find((l) => l.date === valueFor.date)}
           onClose={() => setValueFor(null)}
-          onSave={(value) => void saveValue(valueFor.row, valueFor.date, value)}
+          onSaved={() => {
+            setValueFor(null);
+            setVersion((v) => v + 1);
+          }}
         />
       )}
     </div>
-  );
-}
-
-function ValueDialog(props: {
-  title: string;
-  unit: string | null;
-  initial: number | null;
-  onClose: () => void;
-  onSave: (value: number) => void;
-}) {
-  const { ref, onCancel } = useModalDialog(props.onClose);
-  const [text, setText] = useState(
-    props.initial === null ? "" : String(props.initial),
-  );
-  const [error, setError] = useState(false);
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    const trimmed = text.trim();
-    if (!/^\d+$/.test(trimmed)) {
-      setError(true);
-      return;
-    }
-    props.onSave(Number(trimmed));
-  }
-
-  return (
-    <dialog ref={ref} onCancel={onCancel} className={dialogClass}>
-      <form onSubmit={submit} className="space-y-4">
-        <h2 className="text-lg font-semibold">{props.title}</h2>
-        <label className="block">
-          <span className="label">{t.value(props.unit)}</span>
-          <input
-            data-autofocus
-            inputMode="numeric"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            className="field text-2xl"
-          />
-          <span className="text-sm text-text-muted">{t.valueHint}</span>
-        </label>
-        {error && (
-          <p role="alert" className="text-danger">
-            {t.valueError}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={props.onClose} className="btn">
-            {ui.transactionDialog.cancel}
-          </button>
-          <button type="submit" className="btn btn-primary">
-            {ui.transactionDialog.save}
-          </button>
-        </div>
-      </form>
-    </dialog>
   );
 }

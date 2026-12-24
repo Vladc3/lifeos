@@ -136,7 +136,6 @@ export function listPauses(db: Db): Promise<StoredPause[]> {
 
 /**
  * HAB-03: write, overwrite or (status null) delete the log of a day.
- * Rest only for today and later (CALC-02): a miss can't be excused afterwards.
  */
 export async function setLog(
   db: Db,
@@ -144,9 +143,7 @@ export async function setLog(
   date: string,
   status: LogStatus | null,
   value: number | null,
-  today: string,
-): Promise<"ok" | "past_rest" | "auto"> {
-  if (status === "rest" && date < today) return "past_rest";
+): Promise<"ok" | "auto"> {
   // HAB-10: never by hand. One user, so a read before the write is enough.
   const [habit] = await db.select<{ auto_rule: string | null }[]>(
     "SELECT auto_rule FROM habits WHERE id = $1",

@@ -1,6 +1,7 @@
 import type { HabitInput, HabitType } from "../db/habits";
 import { ui } from "../i18n";
 import type { Frequency } from "./habits";
+import { parseValue } from "./habitValue";
 
 /** Habit dialog fields as typed (HAB-01). */
 export interface HabitFormValues {
@@ -110,10 +111,10 @@ export function validateHabitForm(values: HabitFormValues): HabitFormResult {
   let target: number | null = null;
   let minValue: number | null = null;
   if (values.type !== "check") {
-    target = whole(values.target);
+    target = parseValue(values.target);
     if (target === null || target <= 0) return { ok: false, error: "target" };
     if (values.minValue.trim()) {
-      minValue = whole(values.minValue);
+      minValue = parseValue(values.minValue);
       if (minValue === null || minValue <= 0 || minValue >= target)
         return { ok: false, error: "min" };
     }

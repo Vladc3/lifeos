@@ -11,7 +11,7 @@ import {
 import { ProgressRing } from "../goals/GoalsScreen";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
-import { addDays, todayLocal } from "../../lib/dates";
+import { addDays, todayLocal, weekStart } from "../../lib/dates";
 import {
   cellClick,
   dayStatuses,
@@ -21,6 +21,8 @@ import {
   weekSuccesses,
   type DayStatus,
 } from "../../lib/habits";
+import { formatValue, sumValues } from "../../lib/habitValue";
+import { ValueDialog } from "../habits/ValueDialog";
 import { HabitLabel } from "../CategoryIcon";
 
 const t = ui.today;
@@ -42,6 +44,16 @@ const dot: Partial<Record<DayStatus, string>> = {
   missed: "bg-danger/70",
 };
 
+interface Row {
+  habit: Habit;
+  pauses: StoredPause[];
+  logs: StoredLog[];
+  week: DayStatus[];
+  status: DayStatus;
+  streak: number;
+  atRisk: boolean;
+}
+
 /**
  * DNE-02: today's habits, one click = done, the next = minimum (cellClick).
  * DNE-04: a hint for each habit at risk (CALC-03) that can be done today.
@@ -55,6 +67,7 @@ export function HabitsCard(props: {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  const [valueFor, setValueFor] = useState<Row | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -83,7 +96,6 @@ export function HabitsCard(props: {
         ...habitStreak(habit, pauses, logs, today),
       };
     });
-  type Row = (typeof rows)[number];
   const loggable = rows.filter(
     (row) =>
       !row.habit.auto_rule && isLoggable(row.habit, row.pauses, today, today),
@@ -102,7 +114,7 @@ export function HabitsCard(props: {
     const next = cellClick(row.habit, current, now, now, true);
     setError(null);
     try {
-      await setLog(db, row.habit.id, now, next.status, next.value, now);
+      await setLog(db, row.habit.id, now, next.status, next.value);
     } catch {
       setError(ui.saveError);
     }
@@ -173,8 +185,34 @@ export function HabitsCard(props: {
                         row.habit.weekly_target ?? 0,
                       )
                     : h.streak(row.streak, false)}
+                  {row.habit.type !== "check" && (
+                    <>
+                      {" · "}
+                      {t.weekSum(
+                        formatValue(
+                          sumValues(row.logs, weekStart(today), today),
+                          row.habit.unit,
+                        ),
+                      )}
+                    </>
+                  )}
                 </span>
               </span>
+              {row.habit.type !== "check" && (
+                <button
+                  type="button"
+                  className="btn"
+                  aria-label={`${row.habit.name}: ${h.value(row.habit.unit)}`}
+                  onClick={() => setValueFor(row)}
+                >
+                  {row.logs.find((l) => l.date === today)?.value
+                    ? formatValue(
+                        row.logs.find((l) => l.date === today)?.value ?? 0,
+                        row.habit.unit,
+                      )
+                    : t.enterValue}
+                </button>
+              )}
               {/* The last 7 days; the matrix on Návyky says them in words. */}
               <span aria-hidden className="flex gap-1">
                 {row.week.map((status, i) => (
@@ -202,6 +240,19 @@ export function HabitsCard(props: {
             )}
           </p>
         ))}
+      {valueFor && (
+        <ValueDialog
+          db={db}
+          habit={valueFor.habit}
+          date={today}
+          log={valueFor.logs.find((l) => l.date === today)}
+          onClose={() => setValueFor(null)}
+          onSaved={() => {
+            setValueFor(null);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger">
           {error}

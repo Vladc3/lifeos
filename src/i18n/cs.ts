@@ -352,8 +352,8 @@ export const cs = (currency: string): Texts => ({
     errors: {
       name: "Název musí mít 1–40 znaků.",
       icon: "Vyber ikonu.",
-      target: "Cíl musí být celé číslo větší než 0.",
-      min: "Minimum musí být celé číslo větší než 0 a menší než cíl.",
+      target: "Cíl musí být číslo větší než 0, nejvýš 2 desetinná místa.",
+      min: "Minimum musí být větší než 0 a menší než cíl.",
       days: "Vyber aspoň jeden den.",
       weekly: "Kolikrát týdně: 1 až 7.",
     },
@@ -373,7 +373,6 @@ export const cs = (currency: string): Texts => ({
       "Změna frekvence přepočítá i minulé dny (série a konzistence). Uložit?",
     frequencyConfirm: "Uložit i tak",
     establishedNotice: (name: string) => `${name}: návyk je zaběhnutý`,
-    pastRest: "Volno jde nastavit jen na dnešek a dál.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? ["týden", "týdny", "týdnů"] : ["den", "dny", "dní"])}`,
     atRisk: "v ohrožení",
@@ -391,8 +390,9 @@ export const cs = (currency: string): Texts => ({
     matrix: "Měsíční matice návyků",
     value: (unit: string | null) => (unit ? `Hodnota (${unit})` : "Hodnota"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
-    valueHint: "0 záznam smaže. Pravý klik nebo Shift+Enter na buňce.",
-    valueError: "Zadej celé číslo 0 nebo větší.",
+    valueTarget: (target: string) => `Cíl: ${target}`,
+    valueClear: "Vymazat den",
+    valueError: "Zadej číslo 0 nebo větší, nejvýš 2 desetinná místa.",
     autoName: "Den bez utrácení",
     autoTemplate: "Den bez utrácení (automatický)",
     autoHint:
@@ -442,6 +442,8 @@ export const cs = (currency: string): Texts => ({
     habitsDone: (done: number, all: number) => `${done} z ${all}`,
     noHabits: "Na dnešek nemáš žádný návyk k zapsání.",
     todayWord: "dnes",
+    enterValue: "Zapsat číslo",
+    weekSum: (amount: string) => `${amount} tento týden`,
     weekProgress: (done: number, target: number) =>
       `${done}/${target} tento týden`,
     neverTwice: (name: string, weeks: boolean) =>

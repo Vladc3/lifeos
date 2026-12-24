@@ -352,8 +352,8 @@ export const sk = (currency: string): Texts => ({
     errors: {
       name: "Názov musí mať 1–40 znakov.",
       icon: "Vyber ikonu.",
-      target: "Cieľ musí byť celé číslo väčšie ako 0.",
-      min: "Minimum musí byť celé číslo väčšie ako 0 a menšie ako cieľ.",
+      target: "Cieľ musí byť číslo väčšie ako 0, najviac 2 desatinné miesta.",
+      min: "Minimum musí byť väčšie ako 0 a menšie ako cieľ.",
       days: "Vyber aspoň jeden deň.",
       weekly: "Koľkokrát týždenne: 1 až 7.",
     },
@@ -373,7 +373,6 @@ export const sk = (currency: string): Texts => ({
       "Zmena frekvencie prepočíta aj minulé dni (séria a konzistencia). Uložiť?",
     frequencyConfirm: "Uložiť aj tak",
     establishedNotice: (name: string) => `${name}: návyk je zabehnutý`,
-    pastRest: "Voľno sa dá nastaviť len na dnešok a ďalej.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? ["týždeň", "týždne", "týždňov"] : ["deň", "dni", "dní"])}`,
     atRisk: "v ohrození",
@@ -391,8 +390,9 @@ export const sk = (currency: string): Texts => ({
     matrix: "Mesačná matica návykov",
     value: (unit: string | null) => (unit ? `Hodnota (${unit})` : "Hodnota"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
-    valueHint: "0 záznam zmaže. Pravý klik alebo Shift+Enter na bunke.",
-    valueError: "Zadaj celé číslo 0 alebo väčšie.",
+    valueTarget: (target: string) => `Cieľ: ${target}`,
+    valueClear: "Vymazať deň",
+    valueError: "Zadaj číslo 0 alebo väčšie, najviac 2 desatinné miesta.",
     autoName: "Deň bez míňania",
     autoTemplate: "Deň bez míňania (automatický)",
     autoHint:
@@ -442,6 +442,8 @@ export const sk = (currency: string): Texts => ({
     habitsDone: (done: number, all: number) => `${done} z ${all}`,
     noHabits: "Na dnešok nemáš žiadny návyk na zapísanie.",
     todayWord: "dnes",
+    enterValue: "Zapísať číslo",
+    weekSum: (amount: string) => `${amount} tento týždeň`,
     weekProgress: (done: number, target: number) =>
       `${done}/${target} tento týždeň`,
     neverTwice: (name: string, weeks: boolean) =>

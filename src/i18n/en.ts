@@ -357,8 +357,8 @@ export const en = (currency: string) => ({
     errors: {
       name: "The name must have 1–40 characters.",
       icon: "Pick an icon.",
-      target: "The target must be a whole number above 0.",
-      min: "The minimum must be a whole number above 0 and below the target.",
+      target: "The target must be a number above 0, at most 2 decimal places.",
+      min: "The minimum must be above 0 and below the target.",
       days: "Pick at least one day.",
       weekly: "Times a week: 1 to 7.",
     },
@@ -378,7 +378,6 @@ export const en = (currency: string) => ({
       "Changing the frequency also recalculates past days (streak and consistency). Save?",
     frequencyConfirm: "Save anyway",
     establishedNotice: (name: string) => `${name}: this habit has stuck`,
-    pastRest: "A rest day can only be set for today or later.",
     streak: (count: number, weeks: boolean) =>
       `${count} ${plural(count, weeks ? "week" : "day")}`,
     atRisk: "at risk",
@@ -396,8 +395,9 @@ export const en = (currency: string) => ({
     matrix: "Monthly habit grid",
     value: (unit: string | null) => (unit ? `Value (${unit})` : "Value"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
-    valueHint: "0 deletes the entry. Right-click or Shift+Enter on a cell.",
-    valueError: "Enter a whole number, 0 or more.",
+    valueTarget: (target: string) => `Target: ${target}`,
+    valueClear: "Clear the day",
+    valueError: "Enter a number, 0 or more, at most 2 decimal places.",
     autoName: "No-spend day",
     autoTemplate: "No-spend day (automatic)",
     autoHint:
@@ -448,6 +448,8 @@ export const en = (currency: string) => ({
     habitsDone: (done: number, all: number) => `${done} of ${all}`,
     noHabits: "No habits to log today.",
     todayWord: "today",
+    enterValue: "Enter number",
+    weekSum: (amount: string) => `${amount} this week`,
     weekProgress: (done: number, target: number) =>
       `${done}/${target} this week`,
     neverTwice: (name: string, weeks: boolean) =>

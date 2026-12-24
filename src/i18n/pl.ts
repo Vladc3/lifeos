@@ -706,7 +706,7 @@ export const pl = (currency: string): Texts => ({
       },
       habits: {
         what: "Wszystkie nawyki i wszystkie dni miesiąca w jednej tabeli.",
-        how: "Kliknij dzień, aby go oznaczyć: zrobione, minimum, puste. Naraz budujesz najwyżej trzy nawyki, więcej rzadko się utrzymuje. Gdy jeden się utrwali, możesz dodać kolejny.",
+        how: "Kliknij dzień, aby go oznaczyć: zrobione, minimum, puste. Nawyk z liczbą zapyta, ile to było. Naraz budujesz najwyżej trzy nawyki, więcej rzadko się utrzymuje. Gdy jeden się utrwali, możesz dodać kolejny.",
       },
       finance: {
         what: "Twoje konta, wydatki, przychody i przelewy.",

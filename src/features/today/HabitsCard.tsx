@@ -188,7 +188,10 @@ export function HabitsCard(props: {
                   {row.habit.type !== "check" && (
                     <>
                       {" · "}
-                      {t.weekSum(
+                      {/* A weekly habit already says "this week" before it. */}
+                      {(row.habit.frequency === "weekly_count"
+                        ? String
+                        : t.weekSum)(
                         formatValue(
                           sumValues(row.logs, weekStart(today), today),
                           row.habit.unit,

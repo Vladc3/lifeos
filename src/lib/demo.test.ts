@@ -201,6 +201,24 @@ describe("demoRecurring (PUB-04, plan F4, E13)", () => {
     ]);
   });
 
+  it("CALC-14: a regular pay on day 10, so the money counts to a payday", () => {
+    const work = { id: 11, name: "Práce / zakázky", kind: "income" as const };
+    expect(demoRecurring("2026-10-26", [work])).toEqual([
+      {
+        name: "Výplata",
+        amount: 1200000,
+        category_id: 11,
+        day_of_month: 10,
+        first_month: "2026-08",
+      },
+    ]);
+    expect(
+      demoTransactions("2026-10-26", [work]).some((t) =>
+        t.date.endsWith("-10"),
+      ),
+    ).toBe(false);
+  });
+
   it("crosses the year", () => {
     expect(demoRecurring("2027-01-10", categories)[0].first_month).toBe(
       "2026-11",
@@ -394,7 +412,7 @@ describe("englishDemo (PUB-04, NFR-09: screenshots in English)", () => {
 
   it("amounts are a tenth, whole cents; habits keep their targets", () => {
     const en = englishDemo(all);
-    expect(en.accounts[0].opening_balance).toBe(184000);
+    expect(en.accounts[0].opening_balance).toBe(80000);
     expect(en.transactions.every((t) => Number.isInteger(t.amount))).toBe(true);
     expect(en.habits[0].habit.target_value).toBe(10);
     expect(en.goals[0].deposits[0].amount).toBe(50000);

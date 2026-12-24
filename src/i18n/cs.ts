@@ -689,7 +689,7 @@ export const cs = (currency: string): Texts => ({
       },
       habits: {
         what: "Všechny návyky a všechny dny měsíce v jedné tabulce.",
-        how: "Klikem na den ho označíš: splněno, minimum, prázdné. Naráz buduješ nejvýš tři návyky, víc se jich málokdy udrží. Až se jeden zaběhne, můžeš přidat další.",
+        how: "Klikem na den ho označíš: splněno, minimum, prázdné. Návyk s číslem se zeptá, kolik to bylo. Naráz buduješ nejvýš tři návyky, víc se jich málokdy udrží. Až se jeden zaběhne, můžeš přidat další.",
       },
       finance: {
         what: "Tvoje účty, výdaje, příjmy a převody.",

@@ -370,7 +370,7 @@ export const en = (currency: string) => ({
     limitNearest: (name: string, gap: number, weeks: boolean) =>
       `You are building 3 habits. You can add another once one of them sticks. The closest is ${name}: in ${gap} ${plural(gap, weeks ? "week" : "day")} at the earliest.`,
     limitConsistency: (name: string) =>
-      `You are building 3 habits. You can add another once one of them sticks. The closest is ${name}: it still needs 80% consistency.`,
+      `You are building 3 habits. You can add another once one of them sticks. The closest is ${name}: it needs 80% of its days done.`,
     edit: "Edit",
     pause: "Pause",
     resume: "Resume",
@@ -380,7 +380,7 @@ export const en = (currency: string) => ({
     archivedList: "Archived habits",
     typeLocked: "The type can't be changed later.",
     frequencyWarning:
-      "Changing the frequency also recalculates past days (streak and consistency). Save?",
+      "Changing the frequency also recalculates past days (streak and percentages). Save?",
     frequencyConfirm: "Save anyway",
     establishedNotice: (name: string) => `${name}: this habit has stuck`,
     streak: (count: number, weeks: boolean) =>
@@ -565,7 +565,7 @@ export const en = (currency: string) => ({
     unlock: "Unlock",
   },
   stats: {
-    heading: "Consistency this month",
+    heading: "How this month is going",
     trend: "Day by day",
     trendHint:
       "Habits done several times a week are not here, they have no fixed days.",
@@ -697,7 +697,7 @@ export const en = (currency: string) => ({
       },
       habits: {
         what: "Every habit and every day of the month in one table.",
-        how: "Click a day to mark it: done, minimum, empty. Three habits at once at most, because more rarely stick. When one is established, you can add another.",
+        how: "Click a day to mark it: done, minimum, empty. A habit with a number asks how much it was. Three habits at once at most, because more rarely stick. When one is established, you can add another.",
       },
       finance: {
         what: "Your accounts, expenses, income and transfers.",

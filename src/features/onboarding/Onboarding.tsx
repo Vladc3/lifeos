@@ -24,7 +24,7 @@ import { GoalLabel, HabitLabel } from "../CategoryIcon";
 import { ScreenList } from "../ScreenIntro";
 
 const t = ui.onboarding;
-const steps = [
+const STEPS = [
   "language",
   "overview",
   "budget",
@@ -41,12 +41,14 @@ const steps = [
 export function Onboarding(props: {
   db: Db;
   today: string;
+  moneyHidden: boolean; // FIN-16
+  onMoneyHidden: (hidden: boolean) => void;
   onDone: () => void;
 }) {
-  const { db, today } = props;
+  const { db, today, moneyHidden } = props;
+  const steps = STEPS.filter((s) => !(moneyHidden && s === "goal"));
   const [step, setStep] = useState(0);
   const [autostart, setAutostart] = useState(true); // ONB-05: on by default
-  const [moneyHidden, setMoneyHidden] = useState(false); // FIN-16
   const [error, setError] = useState<string | null>(null);
   const current = steps[step] ?? "end";
 
@@ -79,7 +81,7 @@ export function Onboarding(props: {
           <FinanceSwitch
             db={db}
             hidden={moneyHidden}
-            onChange={setMoneyHidden}
+            onChange={props.onMoneyHidden}
           />
           {!moneyHidden && (
             <>
@@ -91,7 +93,7 @@ export function Onboarding(props: {
           )}
         </div>
       )}
-      {current === "habits" && <HabitsStep db={db} />}
+      {current === "habits" && <HabitsStep db={db} moneyHidden={moneyHidden} />}
       {current === "goal" && <GoalStep db={db} today={today} />}
       {current === "end" && (
         <div className="space-y-6">
@@ -145,7 +147,8 @@ export function Onboarding(props: {
 }
 
 /** ONB-03: templates or a custom habit, at most 3 building (CALC-06). */
-function HabitsStep({ db }: { db: Db }) {
+function HabitsStep(props: { db: Db; moneyHidden: boolean }) {
+  const { db, moneyHidden } = props;
   const [habits, setHabits] = useState<Habit[]>([]);
   const [version, setVersion] = useState(0);
   const [custom, setCustom] = useState(false);
@@ -207,20 +210,26 @@ function HabitsStep({ db }: { db: Db }) {
             </button>
           </li>
         ))}
-        <li className="row flex items-center gap-3 px-5 py-3">
-          <span className="flex-1">
-            <HabitLabel habit={{ icon: "💸", name: ui.habits.autoTemplate }} />
-            <span className="block text-sm text-text-muted">{t.autoNote}</span>
-          </span>
-          <button
-            type="button"
-            className="btn"
-            disabled={habits.some((h) => h.auto_rule)}
-            onClick={() => void add("auto")}
-          >
-            {habits.some((h) => h.auto_rule) ? t.added : t.add}
-          </button>
-        </li>
+        {!moneyHidden && (
+          <li className="row flex items-center gap-3 px-5 py-3">
+            <span className="flex-1">
+              <HabitLabel
+                habit={{ icon: "💸", name: ui.habits.autoTemplate }}
+              />
+              <span className="block text-sm text-text-muted">
+                {t.autoNote}
+              </span>
+            </span>
+            <button
+              type="button"
+              className="btn"
+              disabled={habits.some((h) => h.auto_rule)}
+              onClick={() => void add("auto")}
+            >
+              {habits.some((h) => h.auto_rule) ? t.added : t.add}
+            </button>
+          </li>
+        )}
       </ul>
       <button
         type="button"
@@ -245,6 +254,7 @@ function HabitsStep({ db }: { db: Db }) {
         <HabitDialog
           db={db}
           habit={null}
+          moneyHidden={moneyHidden}
           onClose={() => setCustom(false)}
           onSaved={() => {
             setCustom(false);

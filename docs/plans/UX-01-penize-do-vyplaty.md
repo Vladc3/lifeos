@@ -89,7 +89,8 @@ Potom druhé kolo se simulovanými uživateli na nové verzi.
 - Přidáno: dotaz před smazáním úkolu, kategorie přes limit a týdenní předsevzetí na Dnes, limit 3 návyků se hlásí hned při otevření formuláře, kategorie Bydlení a Zdraví.
 - Nezměněno: vrácené peníze zůstávají příjmem. PRD to tak výslovně rozhodlo (Q8), změna je na uživateli.
 - Nezměněno: „zaplaceno z cíle“ a strop minulých měsíců. Peníze uvolní archivace cíle.
-- Druhé kolo se simulovanými uživateli zatím neproběhlo.
+- Druhé kolo: dva noví simulovaní uživatelé prošli hotovou verzi (12 a 15 dní). Všechna čísla na den, která ručně přepočítali, seděla. Opraveno podle nich: návyk se stropem (HAB-11), zbylé částky po vypnutí peněz, součty v Týdnu, desetiny v matici, popisky výpočtu.
+- Z druhého kola zůstává: upozornění na připsanou výplatu, týdenní cíl v kilometrech, skloňování vlastních jednotek („3 cigaret“), volno na víc dní naráz.
 
 ## Mimo rozsah
 

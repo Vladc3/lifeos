@@ -88,6 +88,12 @@ pub fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/0014_new_defaults.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 15,
+            description: "at_most",
+            sql: include_str!("../migrations/0015_at_most.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

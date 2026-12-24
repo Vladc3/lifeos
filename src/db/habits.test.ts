@@ -304,3 +304,24 @@ describe("automatic habit Den bez utrácení (HAB-10, CALC-06, CALC-10)", () => 
     expect((await listHabits(db))[0]?.phase).toBe("building");
   });
 });
+
+it("HAB-11: at most is stored and edited, time without a unit is in minutes", async () => {
+  const cigarettes: HabitInput = {
+    ...named("Cigarety"),
+    type: "count",
+    target_value: 5,
+    at_most: 1,
+  };
+  const id = (await createHabit(db, cigarettes, TODAY)) as number;
+  await createHabit(
+    db,
+    { ...named("Procházka"), type: "duration", target_value: 30 },
+    TODAY,
+  );
+  expect(await listHabits(db)).toMatchObject([
+    { at_most: 1, unit: null },
+    { at_most: 0, unit: "min" },
+  ]);
+  await updateHabit(db, id, { ...cigarettes, at_most: 0 });
+  expect((await listHabits(db))[0]?.at_most).toBe(0);
+});

@@ -37,6 +37,9 @@ import {
 } from "./lib/shortcuts";
 import { ScreenIntro } from "./features/ScreenIntro";
 
+// FIN-16: the goals are about money too.
+const MONEY: ModuleId[] = ["finance", "goals"];
+
 /**
  * The gate: opens the DB and, with a PIN set (NFR-06), shows nothing else until
  * it is entered. Check-ins run here, so they come from a locked app too.
@@ -106,7 +109,7 @@ function Shell({ db }: { db: Db }) {
       () => undefined,
     );
   }, [db, dataVersion]);
-  const modules = MODULES.filter((m) => !(moneyHidden && m === "finance"));
+  const modules = MODULES.filter((m) => !(moneyHidden && MONEY.includes(m)));
 
   // ONB-01: the wizard only for an empty DB (R2); null = not known yet.
   const [onboarding, setOnboarding] = useState<boolean | null>(null);
@@ -129,7 +132,7 @@ function Shell({ db }: { db: Db }) {
         return;
       }
       const target = moduleForShortcut(event);
-      if (!target || (moneyHidden && target === "finance")) return;
+      if (!target || (moneyHidden && MONEY.includes(target))) return;
       event.preventDefault();
       setActive(target);
     }
@@ -193,6 +196,8 @@ function Shell({ db }: { db: Db }) {
         <Onboarding
           db={db}
           today={today}
+          moneyHidden={moneyHidden}
+          onMoneyHidden={setMoneyHidden}
           onDone={() => {
             setOnboarding(false);
             setActive("today");
@@ -252,7 +257,7 @@ function Shell({ db }: { db: Db }) {
               {ui.modules[active]}
             </h1>
           )}
-          <ScreenIntro db={db} module={active} />
+          <ScreenIntro db={db} module={active} moneyHidden={moneyHidden} />
           {active === "today" ? (
             <TodayScreen
               db={db}
@@ -287,9 +292,19 @@ function Shell({ db }: { db: Db }) {
           ) : active === "goals" ? (
             <GoalsScreen db={db} today={today} dataVersion={dataVersion} />
           ) : active === "review" ? (
-            <ReviewScreen db={db} today={today} dataVersion={dataVersion} />
+            <ReviewScreen
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              moneyHidden={moneyHidden}
+            />
           ) : active === "journal" ? (
-            <JournalScreen db={db} today={today} dataVersion={dataVersion} />
+            <JournalScreen
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              moneyHidden={moneyHidden}
+            />
           ) : (
             <SettingsScreen
               db={db}
@@ -306,6 +321,7 @@ function Shell({ db }: { db: Db }) {
           key={habitDialog === "new" ? "new" : `edit-${habitDialog.id}`}
           db={db}
           habit={habitDialog === "new" ? null : habitDialog}
+          moneyHidden={moneyHidden}
           onClose={() => setHabitDialog(null)}
           onSaved={() => {
             setHabitDialog(null);

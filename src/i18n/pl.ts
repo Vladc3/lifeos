@@ -42,7 +42,7 @@ export const pl = (currency: string): Texts => ({
     },
     trackMoney: "Śledź pieniądze",
     trackMoneyHint:
-      "Po wyłączeniu znikną ekran Finanse, pieniądze na ekranie Dziś i kwoty w przypomnieniach. Nic nie zostanie usunięte.",
+      "Po wyłączeniu znikną ekrany Finanse i Cele oraz wszystkie kwoty w aplikacji i w przypomnieniach. Nic nie zostanie usunięte.",
     autostart: "Uruchamiaj po zalogowaniu",
     autostartError:
       "Nie można teraz sprawdzić ani zmienić uruchamiania po zalogowaniu.",
@@ -134,6 +134,8 @@ export const pl = (currency: string): Texts => ({
       accounts: "Na kontach na co dzień",
       bills: "Do zapłacenia",
       setAside: "Odłożone na cele",
+      toSplit: "Do podziału na dni",
+      accountsBefore: "Na codziennych kontach przed dzisiejszymi wydatkami",
       free: "Wolne",
       ceilingFree: "Zostaje do pułapu",
       ceiling: "Miesięczny pułap",
@@ -352,7 +354,8 @@ export const pl = (currency: string): Texts => ({
     identity: "Dlaczego to robię (nieobowiązkowe)",
     type: "Typ",
     types: { check: "Tak/nie", count: "Liczba", duration: "Czas (minuty)" },
-    target: "Cel",
+    target: "Cel na jeden dzień",
+    atMost: "Cel to górna granica, chcę ograniczać",
     unit: "Jednostka",
     minValue: "Jako minimum liczy się od (nieobowiązkowe)",
     minVersion: "Na gorszy dzień wystarczy (nieobowiązkowe)",
@@ -407,6 +410,7 @@ export const pl = (currency: string): Texts => ({
     matrix: "Miesięczna tabela nawyków",
     value: (unit: string | null) => (unit ? `Wartość (${unit})` : "Wartość"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueAtMost: (target: string) => `Najwyżej ${target}`,
     valueTarget: (target: string) => `Cel: ${target}`,
     valueClear: "Wyczyść dzień",
     valueError: "Podaj liczbę 0 lub większą, najwyżej 2 miejsca po przecinku.",
@@ -468,7 +472,7 @@ export const pl = (currency: string): Texts => ({
     neverTwice: (name: string, weeks: boolean) =>
       weeks
         ? `${name}: w zeszłym tygodniu wpisów jest mniej, niż było w planie. Uzupełnij je w Nawykach albo wróć do tego w tym tygodniu.`
-        : `${name}: ostatnio brakuje wpisu. Uzupełnij go w Nawykach albo wróć do tego dziś.`,
+        : `${name}: ostatnio nie zrobiono albo nie zapisano. Możesz to uzupełnić w Nawykach.`,
   },
   onboarding: {
     step: (step: number, of: number) => `Krok ${step} z ${of}`,
@@ -696,6 +700,10 @@ export const pl = (currency: string): Texts => ({
       "Jego kategoria jest w archiwum. Najpierw przywróć ją w Ustawieniach.",
   },
   intro: {
+    todayNoMoney: {
+      what: "Twój dzień na jednym ekranie: dzisiejsze nawyki, trzy główne zadania i dziennik.",
+      how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem.",
+    },
     gotIt: "Rozumiem",
     again: "Pokaż wprowadzenia ponownie",
     againDone: "Każdy ekran przedstawi się jeszcze raz.",
@@ -706,7 +714,7 @@ export const pl = (currency: string): Texts => ({
       },
       habits: {
         what: "Wszystkie nawyki i wszystkie dni miesiąca w jednej tabeli.",
-        how: "Kliknij dzień, aby go oznaczyć: zrobione, minimum, puste. Nawyk z liczbą zapyta, ile to było. Naraz budujesz najwyżej trzy nawyki, więcej rzadko się utrzymuje. Gdy jeden się utrwali, możesz dodać kolejny.",
+        how: "Kliknij dzień, aby go oznaczyć: zrobione, minimum, wolne, puste. Nawyk z liczbą zapyta, ile to było. Naraz budujesz najwyżej trzy nawyki, więcej rzadko się utrzymuje. Gdy jeden się utrwali, możesz dodać kolejny.",
       },
       finance: {
         what: "Twoje konta, wydatki, przychody i przelewy.",

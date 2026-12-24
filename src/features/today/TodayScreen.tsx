@@ -63,12 +63,14 @@ export function TodayScreen(props: Props) {
         <div className="stagger flex flex-col gap-4">
           <CalendarCard today={today} dataVersion={dataVersion} />
           <TasksCard db={db} today={today} dataVersion={dataVersion} />
-          <GoalCard
-            db={db}
-            today={today}
-            dataVersion={dataVersion}
-            onOpenGoals={props.onOpenGoals}
-          />
+          {!props.moneyHidden && (
+            <GoalCard
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              onOpenGoals={props.onOpenGoals}
+            />
+          )}
         </div>
         {/* DEN-01. No dataVersion: a reload must not touch text being typed. */}
         <section

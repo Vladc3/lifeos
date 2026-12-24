@@ -351,7 +351,10 @@ export function HabitsScreen(props: {
                       const status = row.statuses.get(day) ?? "unscheduled";
                       const look = cellLook[status];
                       const value = row.logs.find((l) => l.date === day)?.value;
-                      const short = value ? String(Math.round(value)) : "";
+                      const short =
+                        value == null
+                          ? ""
+                          : formatValue(Math.round(value * 10) / 10, null);
                       return (
                         <td key={day}>
                           <button
@@ -365,7 +368,7 @@ export function HabitsScreen(props: {
                             aria-label={t.cell(
                               row.habit.name,
                               formatDate(day),
-                              value
+                              value != null
                                 ? formatValue(value, row.habit.unit)
                                 : t.status[status],
                             )}
@@ -374,7 +377,7 @@ export function HabitsScreen(props: {
                             }
                             className={`size-7 rounded-sm text-sm transition-[scale,background-color] duration-150 active:scale-90 ${look.className} ${day === today ? "ring-1 ring-text-muted" : ""} ${row.habit.auto_rule ? "cursor-default" : ""}`}
                           >
-                            {short && short.length < 4 ? (
+                            {short && short.length < 5 ? (
                               <span className="text-xs">{short}</span>
                             ) : (
                               look.symbol

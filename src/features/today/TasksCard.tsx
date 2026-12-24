@@ -105,18 +105,20 @@ export function TasksCard(props: {
           </li>
         ))}
       </ul>
-      {leftover.length > 0 && !full && (
+      {leftover.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-text-muted">
             {t.carryOver(leftover.map((task) => task.title).join(", "))}
           </span>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => void run(() => carryOver(db, today))}
-          >
-            {t.carryOverButton}
-          </button>
+          {!full && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void run(() => carryOver(db, today))}
+            >
+              {t.carryOverButton}
+            </button>
+          )}
         </div>
       )}
       {!full && (

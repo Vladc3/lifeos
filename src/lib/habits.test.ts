@@ -269,6 +269,16 @@ describe("statusForValue (CALC-02, called only when a log is written)", () => {
   });
 });
 
+describe("statusForValue of an at most habit (HAB-11)", () => {
+  it.each([
+    [0, 5, "done"],
+    [5, 5, "done"],
+    [6, 5, "missed"],
+  ] as const)("%d with at most %d → %s", (value, target, status) => {
+    expect(statusForValue(value, target, null, true)).toBe(status);
+  });
+});
+
 describe("consistency (CALC-04)", () => {
   const start = "2026-10-16"; // 10 days before TODAY
   it("successes ÷ scheduled days up to yesterday, rest not counted, rounded", () => {

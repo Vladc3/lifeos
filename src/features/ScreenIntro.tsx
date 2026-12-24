@@ -12,7 +12,12 @@ const seen = async (db: Db) =>
   ((await getSetting(db, KEY)) ?? "").split(",").filter(Boolean);
 
 /** ONB-07: what a screen is for, until the user puts it away. */
-export function ScreenIntro({ db, module }: { db: Db; module: ModuleId }) {
+export function ScreenIntro(props: {
+  db: Db;
+  module: ModuleId;
+  moneyHidden: boolean; // FIN-16
+}) {
+  const { db, module } = props;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -32,14 +37,18 @@ export function ScreenIntro({ db, module }: { db: Db; module: ModuleId }) {
   }
 
   if (!open) return null;
+  const text =
+    props.moneyHidden && module === "today"
+      ? t.todayNoMoney
+      : t.modules[module];
   return (
     <section
       aria-label={ui.modules[module]}
       className="panel mb-5 flex flex-wrap items-center gap-x-5 gap-y-3"
     >
       <div className="min-w-0 flex-1 basis-80 space-y-1">
-        <p className="font-semibold">{t.modules[module].what}</p>
-        <p className="text-text-muted">{t.modules[module].how}</p>
+        <p className="font-semibold">{text.what}</p>
+        <p className="text-text-muted">{text.how}</p>
       </div>
       <button
         type="button"

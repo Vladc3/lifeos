@@ -22,7 +22,7 @@ export function ValueDialog(props: {
   const target = habit.target_value ?? 0;
   const { ref, onCancel } = useModalDialog(props.onClose);
   const [text, setText] = useState(
-    log?.value ? formatValue(log.value, null) : "",
+    log && log.value !== null ? formatValue(log.value, null) : "",
   );
   const [error, setError] = useState<string | null>(null);
 
@@ -43,9 +43,12 @@ export function ValueDialog(props: {
       return;
     }
     // statusForValue only here, when writing: a later target change keeps history.
-    void (value === 0
+    void (value === 0 && !habit.at_most
       ? save(null, null)
-      : save(statusForValue(value, target, habit.min_value), value));
+      : save(
+          statusForValue(value, target, habit.min_value, habit.at_most === 1),
+          value,
+        ));
   }
 
   return (
@@ -70,7 +73,9 @@ export function ValueDialog(props: {
             className="field text-2xl"
           />
           <span className="text-sm text-text-muted">
-            {t.valueTarget(formatValue(target, habit.unit))}
+            {(habit.at_most ? t.valueAtMost : t.valueTarget)(
+              formatValue(target, habit.unit),
+            )}
           </span>
         </label>
         {error && (

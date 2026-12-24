@@ -180,7 +180,7 @@ function steps(money: MoneyToday): [string, string][] {
   const byBudget = source === "budget" && budget;
   const start: [string, number] = byBudget
     ? [t.ceiling, budget.budget]
-    : [t.accounts, money.money];
+    : [spentToday > 0 ? t.accountsBefore : t.accounts, money.money];
   const taken: [string, number][] = byBudget
     ? [
         [t.spent, budget.spentBefore + budget.paidToday],
@@ -200,7 +200,10 @@ function steps(money: MoneyToday): [string, string][] {
     ...taken
       .filter(([, amount]) => amount > 0)
       .map(([label, amount]): [string, string] => [label, minus(amount)]),
-    [byBudget ? t.ceilingFree : t.free, formatMoney(free)],
+    [
+      byBudget ? t.ceilingFree : plan.state === "short" ? t.free : t.toSplit,
+      formatMoney(free),
+    ],
     ...(plan.state === "short"
       ? []
       : [

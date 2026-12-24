@@ -40,7 +40,7 @@ export const en = (currency: string) => ({
     },
     trackMoney: "Track money",
     trackMoneyHint:
-      "Turned off, the Finance screen, the money on Today and the amounts in reminders go away. Nothing is deleted.",
+      "Turned off, the Finance and Goals screens and all amounts in the app and in reminders go away. Nothing is deleted.",
     autostart: "Start after login",
     autostartError: "Start after login can't be read or changed right now.",
     checkins: "Reminders",
@@ -132,6 +132,8 @@ export const en = (currency: string) => ({
       accounts: "In your everyday accounts",
       bills: "Still to pay",
       setAside: "Put aside for goals",
+      toSplit: "To split over the days",
+      accountsBefore: "In your everyday accounts before today’s spending",
       free: "Free",
       ceilingFree: "Left of the ceiling",
       ceiling: "Monthly ceiling",
@@ -346,7 +348,8 @@ export const en = (currency: string) => ({
     identity: "Why I do it (optional)",
     type: "Type",
     types: { check: "Yes/no", count: "Count", duration: "Time (minutes)" },
-    target: "Target",
+    target: "Target for one day",
+    atMost: "The target is a ceiling, I want to cut down",
     unit: "Unit",
     minValue: "Counts as minimum from (optional)",
     minVersion: "On a bad day this is enough (optional)",
@@ -400,6 +403,7 @@ export const en = (currency: string) => ({
     matrix: "Monthly habit grid",
     value: (unit: string | null) => (unit ? `Value (${unit})` : "Value"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueAtMost: (target: string) => `At most ${target}`,
     valueTarget: (target: string) => `Target: ${target}`,
     valueClear: "Clear the day",
     valueError: "Enter a number, 0 or more, at most 2 decimal places.",
@@ -460,7 +464,7 @@ export const en = (currency: string) => ({
     neverTwice: (name: string, weeks: boolean) =>
       weeks
         ? `${name}: last week has fewer entries than planned. Add what is missing in Habits, or get back to it this week.`
-        : `${name}: no entry last time. Add it in Habits, or get back to it today.`,
+        : `${name}: not done last time, or not logged. You can still add it in Habits.`,
   },
   onboarding: {
     step: (step: number, of: number) => `Step ${step} of ${of}`,
@@ -687,6 +691,10 @@ export const en = (currency: string) => ({
       "Its category is archived. Restore the category in Settings first.",
   },
   intro: {
+    todayNoMoney: {
+      what: "Your day on one screen: today’s habits, three main tasks and your diary.",
+      how: "Start here every morning. Tick a habit with one click.",
+    },
     gotIt: "Got it",
     again: "Show the introductions again",
     againDone: "Every screen will introduce itself once more.",
@@ -697,7 +705,7 @@ export const en = (currency: string) => ({
       },
       habits: {
         what: "Every habit and every day of the month in one table.",
-        how: "Click a day to mark it: done, minimum, empty. A habit with a number asks how much it was. Three habits at once at most, because more rarely stick. When one is established, you can add another.",
+        how: "Click a day to mark it: done, minimum, rest day, empty. A habit with a number asks how much it was. Three habits at once at most, because more rarely stick. When one is established, you can add another.",
       },
       finance: {
         what: "Your accounts, expenses, income and transfers.",

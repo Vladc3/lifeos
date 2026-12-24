@@ -25,6 +25,7 @@ export interface HabitInput {
   anchor: string | null;
   min_version: string | null;
   min_value: number | null;
+  at_most?: number; // HAB-11: 1 = the target is a ceiling, 0 = a goal to reach
 }
 
 export interface Habit extends HabitInput {
@@ -40,7 +41,7 @@ export type StoredLog = HabitLog & { habit_id: number };
 export type StoredPause = Pause & { habit_id: number };
 
 const COLUMNS =
-  "name, icon, identity, type, target_value, unit, frequency, days_mask, weekly_target, anchor, min_version, min_value";
+  "name, icon, identity, type, target_value, unit, frequency, days_mask, weekly_target, anchor, min_version, min_value, at_most";
 
 // CALC-06: active (not archived, not paused) manual habits in the building phase.
 const BUILDING_COUNT = `(SELECT count(*) FROM habits h
@@ -49,7 +50,8 @@ const BUILDING_COUNT = `(SELECT count(*) FROM habits h
 
 export function listHabits(db: Db): Promise<Habit[]> {
   return db.select<Habit[]>(
-    `SELECT id, ${COLUMNS}, phase, start_date, archived_at, auto_rule FROM habits ORDER BY id`,
+    // Time is always in minutes, also when the unit was left empty.
+    `SELECT id, ${COLUMNS.replace("unit", "coalesce(unit, CASE type WHEN 'duration' THEN 'min' END) AS unit")}, phase, start_date, archived_at, auto_rule FROM habits ORDER BY id`,
   );
 }
 
@@ -72,7 +74,7 @@ export async function createHabit(
 ): Promise<number | "limit"> {
   const result = await db.execute(
     `INSERT INTO habits (${COLUMNS}, start_date)
-     SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
+     SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
      WHERE ${BUILDING_COUNT} < 3`,
     [
       input.name,
@@ -87,6 +89,7 @@ export async function createHabit(
       input.anchor,
       input.min_version,
       input.min_value,
+      input.at_most ?? 0,
       today,
     ],
   );
@@ -186,7 +189,7 @@ export async function updateHabit(
 ): Promise<void> {
   await db.execute(
     `UPDATE habits SET name = $2, icon = $3, identity = $4, target_value = $5, unit = $6,
-       frequency = $7, days_mask = $8, weekly_target = $9, anchor = $10, min_version = $11, min_value = $12
+       frequency = $7, days_mask = $8, weekly_target = $9, anchor = $10, min_version = $11, min_value = $12, at_most = $13
      WHERE id = $1`,
     [
       id,
@@ -201,6 +204,7 @@ export async function updateHabit(
       input.anchor,
       input.min_version,
       input.min_value,
+      input.at_most ?? 0,
     ],
   );
 }

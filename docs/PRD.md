@@ -92,6 +92,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | HAB-08 | Statistiky | Konzistence měsíce v % (CALC-04), trend konzistence po dnech, top 5 návyků, hlasy pro identitu (počet úspěšných dní na identitu za měsíc) |
 | HAB-09 | Šablony návyků | Při vytváření jde vybrat šablonu z kap. 10 a upravit ji |
 | HAB-10 | Automatický návyk „Den bez utrácení“ | Stav se počítá z transakcí podle CALC-10 a ručně nejde změnit |
+| HAB-11 | Návyk, kde je cíl strop („nejvýš 5 cigaret“) | Zaškrtávátko u typu počet/čas. Splněno = zapsaná hodnota ≤ cíl, i 0. Minimum nemá. Klik na Dnes i v matici se vždy zeptá na číslo |
 | REV-01 | Týdenní review | V neděli se na Dnes nabídne review aktuálního týdne. 3 textová pole: co šlo, co nešlo, co změním. V modulu Review jde vyplnit nebo upravit review kteréhokoli minulého týdne (jedno na týden) |
 | REV-02 | Přehled týdne v review | Konzistence každého návyku za týden + celkové výdaje týdne podle kategorií |
 | REV-03 | Historie review | Seznam minulých review, řazeno od nejnovějšího |
@@ -130,7 +131,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-13 | Účty | Název, ikona, zůstatek (CALC-13). Na začátku Běžný, Hotovost a Spořicí, zůstatek doplní uživatel. Přidat, upravit, opravit zůstatek (transakce se nezmění), archivovat, obnovit, smazat (SYS-05). Archivovat jde jen účet s nulou, bez pozdějších transakcí a bez aktivní opakované platby, poslední účet nikdy. Účet smí do minusu, je pak červeně |
 | FIN-14 | Převody mezi vlastními účty | Částka, z účtu, na účet, datum, poznámka. Převod není výdaj ani příjem: strop (CALC-07) ani Den bez utrácení (CALC-10) se nezmění. Peníze na den (CALC-14) sníží převod na účet mimo běžné utrácení, převod zpátky je zvýší, mezi běžnými účty se nemění. Jde upravit a smazat |
 | FIN-15 | Celkem peněz | Součet zůstatků aktivních účtů a hodnoty investic. Účet bez doplněného zůstatku se nepočítá a app to řekne |
-| FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Systém. Zmizí modul Finance, karta peněz na Dnes, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
+| FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Systém. Zmizí moduly Finance a Cíle, jejich karty na Dnes, útrata v Týdnu a Deníku, záložky peněz v Nastavení, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
 
 ## 6. Výpočty a pravidla
 
@@ -166,7 +167,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 
 | Tabulka | Sloupce | Poznámka |
 | --- | --- | --- |
-| habits | name, start\_date, icon, identity, type (`check` / `count` / `duration`), target\_value, unit, frequency (`daily` / `days` / `weekly_count`), days\_mask, weekly\_target, anchor, min\_version, min\_value, auto\_rule (`null` / `no_spend`, od fáze 5), phase (`building` / `established`), archived\_at | days\_mask = bitová maska Po–Ne. phase se mění jen podle CALC-05 |
+| habits | name, start\_date, icon, identity, type (`check` / `count` / `duration`), target\_value, unit, frequency (`daily` / `days` / `weekly_count`), days\_mask, weekly\_target, anchor, min\_version, min\_value, at\_most (HAB-11), auto\_rule (`null` / `no_spend`, od fáze 5), phase (`building` / `established`), archived\_at | days\_mask = bitová maska Po–Ne. phase se mění jen podle CALC-05 |
 | habit\_pauses | habit\_id, start\_date, end\_date | Pro CALC-01, end\_date null = stále pozastaveno |
 | habit\_logs | habit\_id, date, value, status (`done` / `minimum` / `missed` / `rest`), note | UNIQUE(habit\_id, date). Automatický návyk sem nezapisuje (CALC-10) |
 | daily\_tasks | date, title (1–80 znaků), done, position (1–3) | UNIQUE(date, position) = max 3 na date přímo v DB |
@@ -344,11 +345,11 @@ Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02),
 
 Podle `docs/plans/UX-01-penize-do-vyplaty.md` (nálezy simulovaných uživatelů, pět dokončených reportů):
 
-- Nové CALC-14 a FIN-16. DNE-03 vychází z peněz na účtech do výplaty, CALC-07 je dobrovolný strop.
+- Nové CALC-14, FIN-16 a HAB-11. DNE-03 vychází z peněz na účtech do výplaty, CALC-07 je dobrovolný strop.
 - DNE-01, DNE-04, ONB-02: úkoly nemizí po jednom dni, připomenutí návyku nevyčítá, průvodce začíná zůstatky.
 - HAB-03, CALC-02: volno jde nastavit i zpětně. Návyk s číslem se zapisuje skutečnou hodnotou, i desetinnou, a ukazuje součet týdne a měsíce. Klik na jeho den otevře zápis čísla.
 - REV-01: co chci příští týden změnit, je další týden vidět na Dnes.
-- Nové výchozí kategorie Bydlení a Zdraví, jen v nové databázi. Migrace `0013_everyday.sql` a `0014_new_defaults.sql`.
+- Nové výchozí kategorie Bydlení a Zdraví, jen v nové databázi. Migrace `0013_everyday.sql`, `0014_new_defaults.sql` a `0015_at_most.sql`.
 - Slova v appce: Týden místo Review, Pohyby místo Transakce, Připomenutí místo Check-in a další, viz část D plánu.
 
 ## Změny ve verzi 1.4

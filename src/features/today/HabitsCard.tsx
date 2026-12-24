@@ -144,11 +144,15 @@ export function HabitsCard(props: {
       <ul className="mt-3 space-y-1">
         {loggable.map((row) => {
           const weekly = row.habit.frequency === "weekly_count";
+          const logged = row.logs.find((l) => l.date === today)?.value;
           return (
             <li key={row.habit.id} className="flex items-center gap-4 py-1.5">
               <button
                 type="button"
-                onClick={() => void click(row)}
+                // How many cigarettes is never one click: ask for the number.
+                onClick={() =>
+                  row.habit.at_most ? setValueFor(row) : void click(row)
+                }
                 aria-label={h.cell(
                   row.habit.name,
                   t.todayWord,
@@ -208,11 +212,8 @@ export function HabitsCard(props: {
                   aria-label={`${row.habit.name}: ${h.value(row.habit.unit)}`}
                   onClick={() => setValueFor(row)}
                 >
-                  {row.logs.find((l) => l.date === today)?.value
-                    ? formatValue(
-                        row.logs.find((l) => l.date === today)?.value ?? 0,
-                        row.habit.unit,
-                      )
+                  {logged != null
+                    ? formatValue(logged, row.habit.unit)
                     : t.enterValue}
                 </button>
               )}

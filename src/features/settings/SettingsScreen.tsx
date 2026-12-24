@@ -30,7 +30,11 @@ export function SettingsScreen({
   onMoneyHidden: (hidden: boolean) => void;
 }) {
   const [tab, setTab] = useState<"finance" | "recurring" | "system">("finance");
-  const tabs = ["finance", "recurring", "system"] as const;
+  // FIN-16: without money only System is left, and the switch is right there.
+  const tabs = moneyHidden
+    ? (["system"] as const)
+    : (["finance", "recurring", "system"] as const);
+  const shown = moneyHidden ? "system" : tab;
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -44,7 +48,7 @@ export function SettingsScreen({
             type="button"
             role="tab"
             id={`settings-tab-${id}`}
-            aria-selected={tab === id}
+            aria-selected={shown === id}
             aria-controls="settings-panel"
             onClick={() => setTab(id)}
             className="rounded-md px-4 py-1.5 text-text-muted transition-colors duration-150 hover:text-text aria-selected:bg-text/12 aria-selected:text-text"
@@ -56,16 +60,16 @@ export function SettingsScreen({
       <div
         role="tabpanel"
         id="settings-panel"
-        aria-labelledby={`settings-tab-${tab}`}
+        aria-labelledby={`settings-tab-${shown}`}
         className="stagger space-y-4"
       >
-        {tab === "finance" ? (
+        {shown === "finance" ? (
           <>
             <BudgetSetting db={db} />
             <AccountSettings db={db} today={today} />
             <CategorySettings db={db} today={today} />
           </>
-        ) : tab === "recurring" ? (
+        ) : shown === "recurring" ? (
           <RecurringSettings db={db} today={today} />
         ) : (
           <>

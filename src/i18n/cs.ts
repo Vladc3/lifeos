@@ -40,7 +40,7 @@ export const cs = (currency: string): Texts => ({
     },
     trackMoney: "Sledovat peníze",
     trackMoneyHint:
-      "Po vypnutí zmizí obrazovka Finance, peníze na Dnes i částky v připomenutích. Nic se nesmaže.",
+      "Po vypnutí zmizí obrazovky Finance a Cíle a všechny částky v appce i v připomenutích. Nic se nesmaže.",
     autostart: "Spouštět po přihlášení",
     autostartError: "Spouštění po přihlášení teď nejde zjistit ani změnit.",
     checkins: "Připomenutí",
@@ -127,6 +127,8 @@ export const cs = (currency: string): Texts => ({
       accounts: "Na účtech na běžné utrácení",
       bills: "Ještě odejde",
       setAside: "Stranou na cíle",
+      toSplit: "Na rozdělení mezi dny",
+      accountsBefore: "Na běžných účtech před dnešní útratou",
       free: "Volné",
       ceilingFree: "Zbývá do stropu",
       ceiling: "Měsíční strop",
@@ -341,7 +343,8 @@ export const cs = (currency: string): Texts => ({
     identity: "Proč to dělám (nepovinné)",
     type: "Typ",
     types: { check: "Ano/ne", count: "Počet", duration: "Čas (minuty)" },
-    target: "Cíl",
+    target: "Cíl na jeden den",
+    atMost: "Cíl je strop, chci ubírat",
     unit: "Jednotka",
     minValue: "Jako minimum se počítá od (nepovinné)",
     minVersion: "V horší den stačí (nepovinné)",
@@ -395,6 +398,7 @@ export const cs = (currency: string): Texts => ({
     matrix: "Měsíční matice návyků",
     value: (unit: string | null) => (unit ? `Hodnota (${unit})` : "Hodnota"),
     valueTitle: (habit: string, date: string) => `${habit} · ${date}`,
+    valueAtMost: (target: string) => `Nejvýš ${target}`,
     valueTarget: (target: string) => `Cíl: ${target}`,
     valueClear: "Vymazat den",
     valueError: "Zadej číslo 0 nebo větší, nejvýš 2 desetinná místa.",
@@ -454,7 +458,7 @@ export const cs = (currency: string): Texts => ({
     neverTwice: (name: string, weeks: boolean) =>
       weeks
         ? `${name}: minulý týden je zapsáno míň, než bylo v plánu. Doplň to v Návycích, nebo se k tomu tento týden vrať.`
-        : `${name}: naposledy chybí záznam. Doplň ho v Návycích, nebo se k tomu dnes vrať.`,
+        : `${name}: naposledy nesplněno, nebo nezapsáno. Doplnit to jde v Návycích.`,
   },
   onboarding: {
     step: (step: number, of: number) => `Krok ${step} z ${of}`,
@@ -679,6 +683,10 @@ export const cs = (currency: string): Texts => ({
       "Jeho kategorie je archivovaná. Nejdřív ji obnov v Nastavení.",
   },
   intro: {
+    todayNoMoney: {
+      what: "Tvůj den na jedné obrazovce: dnešní návyky, tři hlavní úkoly a deník.",
+      how: "Začni tady každé ráno. Návyk odškrtneš jedním klikem.",
+    },
     gotIt: "Rozumím",
     again: "Ukázat úvody znovu",
     againDone: "Každá obrazovka se ti znovu představí.",
@@ -689,7 +697,7 @@ export const cs = (currency: string): Texts => ({
       },
       habits: {
         what: "Všechny návyky a všechny dny měsíce v jedné tabulce.",
-        how: "Klikem na den ho označíš: splněno, minimum, prázdné. Návyk s číslem se zeptá, kolik to bylo. Naráz buduješ nejvýš tři návyky, víc se jich málokdy udrží. Až se jeden zaběhne, můžeš přidat další.",
+        how: "Klikem na den ho označíš: splněno, minimum, volno, prázdné. Návyk s číslem se zeptá, kolik to bylo. Naráz buduješ nejvýš tři návyky, víc se jich málokdy udrží. Až se jeden zaběhne, můžeš přidat další.",
       },
       finance: {
         what: "Tvoje účty, výdaje, příjmy a převody.",

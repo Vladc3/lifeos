@@ -225,7 +225,9 @@ export function statusForValue(
   value: number,
   target: number,
   min: number | null,
+  atMost = false, // HAB-11
 ): LogStatus {
+  if (atMost) return value <= target ? "done" : "missed";
   if (value >= target) return "done";
   return min !== null && value >= min ? "minimum" : "missed";
 }

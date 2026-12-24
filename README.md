@@ -16,7 +16,7 @@ It also answers one question every morning: how much can I spend today?
 
 ## Status
 
-1.4.0, everything from the original spec plus accounts, updates from the app, four languages, a diary and events from your calendar:
+1.4.1, everything from the original spec plus accounts, updates from the app, four languages, a diary and events from your calendar:
 
 - **Today**: three main tasks, one-click habit logging, how much you can spend today, your top goal. A first-run wizard sets it up.
 - **Habits**: monthly matrix, streaks with "never miss twice", at most three habits being built at once, monthly consistency, trend, top habits and identity votes. A "no-spend day" habit fills itself in from your expenses.

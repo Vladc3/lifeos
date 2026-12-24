@@ -101,6 +101,11 @@ export const HABIT_TEMPLATES: (HabitFormValues & { name: string })[] = [
   },
 ];
 
+/** The form for a <select> value: an index above, "" = a habit of one's own. */
+export function templateForm(choice: string): HabitFormValues {
+  return choice === "" ? emptyHabitForm : HABIT_TEMPLATES[Number(choice)];
+}
+
 const whole = (text: string) =>
   /^\d+$/.test(text.trim()) ? Number(text.trim()) : null;
 const textOrNull = (text: string) => text.trim() || null;

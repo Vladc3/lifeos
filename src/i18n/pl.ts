@@ -145,7 +145,7 @@ export const pl = (currency: string): Texts => ({
         "Uzupełnij, ile masz na kontach, i zobacz, ile jest na każdy dzień.",
       fill: "Uzupełnij konta",
       addPay:
-        "Dodaj wypłatę lub inny stały przychód w Ustawienia → Płatności cykliczne, a liczenie będzie szło do wypłaty.",
+        "Dodaj wypłatę lub inny stały przychód w Ustawienia → Pieniądze, a liczenie będzie szło do wypłaty.",
       someUnknown: "Jedno z kont na co dzień nie ma salda, więc się nie liczy.",
       how: "Jak to jest liczone",
       accounts: "Na kontach na co dzień",
@@ -177,7 +177,7 @@ export const pl = (currency: string): Texts => ({
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
     moreBack: (back: string) => `wróciło o ${back} więcej, niż wydano`,
     noCategoryLimits:
-      "Żadna kategoria nie ma limitu. Limity ustawisz w Ustawienia → Kategorie.",
+      "Żadna kategoria nie ma limitu. Limity ustawisz w Ustawienia → Pieniądze.",
     transactions: "Wpływy i wydatki",
     filter: "Kategoria",
     allCategories: "Wszystkie kategorie",

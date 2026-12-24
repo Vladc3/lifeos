@@ -15,6 +15,7 @@ import { todayLocal } from "../../lib/dates";
 import {
   HABIT_TEMPLATES,
   emptyHabitForm,
+  templateForm,
   validateHabitForm,
   type HabitFormValues,
 } from "../../lib/habitForm";
@@ -177,13 +178,11 @@ export function HabitDialog(props: {
         <label className={habit ? "hidden" : "block"}>
           <span className="label">{t.template}</span>
           <select
-            data-autofocus={habit ? undefined : true}
             defaultValue=""
             onChange={(e) => {
               const auto = e.target.value === "auto";
-              const template = HABIT_TEMPLATES[Number(e.target.value)];
               setAutoPicked(auto);
-              setValues(auto ? autoForm : (template ?? emptyHabitForm));
+              setValues(auto ? autoForm : templateForm(e.target.value));
               setError(null);
             }}
             className="field"
@@ -205,7 +204,7 @@ export function HabitDialog(props: {
         <label className="block">
           <span className="label">{t.name}</span>
           <input
-            data-autofocus={habit ? true : undefined}
+            data-autofocus
             value={values.name}
             disabled={isAuto && !habit}
             maxLength={40}

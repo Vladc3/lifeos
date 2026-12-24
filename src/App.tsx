@@ -117,8 +117,10 @@ function Shell({ db }: { db: Db }) {
 
   // NAS-02: the screen to start on. Only once, at the start.
   useEffect(() => {
+    const back = sessionStorage.getItem("back"); // LanguageSetting
+    sessionStorage.removeItem("back");
     Promise.all([
-      getSetting(db, "start_screen"),
+      back ?? getSetting(db, "start_screen"),
       getSetting(db, "finance_hidden"),
     ]).then(
       ([saved, hidden]) => {
@@ -250,8 +252,15 @@ function Shell({ db }: { db: Db }) {
                 setSettingsTab("general");
                 setActive(module);
               }}
-              className="group relative flex h-10 items-center gap-3 rounded-md px-3 text-left text-text-muted transition-colors duration-150 hover:text-text aria-[current=page]:text-text"
+              className={`group relative flex h-10 items-center gap-3 rounded-md pr-3 text-left text-text-muted transition-colors duration-150 hover:text-text aria-[current=page]:text-text ${module === "goals" ? "pl-11" : "pl-3"}`}
             >
+              {/* The goals are about money: a branch of Finance above them. */}
+              {module === "goals" && (
+                <span
+                  aria-hidden
+                  className="absolute -top-1.5 left-5.5 h-6.5 w-3 rounded-bl-md border-b border-l border-text/20"
+                />
+              )}
               <ModuleIcon module={module} />
               <span className="flex-1">{ui.modules[module]}</span>
               <kbd className="font-sans text-xs text-text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">

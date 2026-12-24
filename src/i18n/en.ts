@@ -146,7 +146,7 @@ export const en = (currency: string) => ({
         "Fill in how much is in your accounts and see how much there is for each day.",
       fill: "Fill in accounts",
       addPay:
-        "Add your pay or other regular income in Settings → Recurring payments and this will count to payday.",
+        "Add your pay or other regular income in Settings → Money and this will count to payday.",
       someUnknown:
         "An everyday account has no balance yet, so it is not counted.",
       how: "How this is calculated",
@@ -178,7 +178,7 @@ export const en = (currency: string) => ({
     spentOf: (spent: string, limit: string) => `${spent} of ${limit}`,
     moreBack: (back: string) => `${back} more came back than you spent`,
     noCategoryLimits:
-      "No category has a limit. Set limits in Settings → Categories.",
+      "No category has a limit. Set limits in Settings → Money.",
     transactions: "Money in and out",
     filter: "Category",
     allCategories: "All categories",

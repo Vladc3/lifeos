@@ -5,6 +5,7 @@ import {
   restoreAccount,
   type Account,
 } from "../../db/accounts";
+import { generateRecurring } from "../../db/recurring";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { formatMoney } from "../../lib/money";
@@ -31,9 +32,11 @@ export function AccountSettings({ db, today }: { db: Db; today: string }) {
   );
 
   useEffect(() => {
-    listAccounts(db, today).then(setAccounts, () =>
-      setNotice({ id: 0, text: ui.loadError }),
-    );
+    // Payments that came due first (CALC-11), they are part of the balances.
+    generateRecurring(db, today)
+      .catch(() => undefined) // Finance says so, the accounts still show
+      .then(() => listAccounts(db, today))
+      .then(setAccounts, () => setNotice({ id: 0, text: ui.loadError }));
   }, [db, today, version]);
 
   const reload = () => setVersion((v) => v + 1);

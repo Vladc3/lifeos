@@ -132,7 +132,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | FIN-13 | Účty | Název, ikona, zůstatek (CALC-13). Na začátku Běžný, Hotovost a Spořicí, zůstatek doplní uživatel. Přidat, upravit, opravit zůstatek (transakce se nezmění), archivovat, obnovit, smazat (SYS-05). Archivovat jde jen účet s nulou, bez pozdějších transakcí a bez aktivní opakované platby, poslední účet nikdy. Účet smí do minusu, je pak červeně |
 | FIN-14 | Převody mezi vlastními účty | Částka, z účtu, na účet, datum, poznámka. Převod není výdaj ani příjem: strop (CALC-07) ani Den bez utrácení (CALC-10) se nezmění. Peníze na den (CALC-14) sníží převod na účet mimo běžné utrácení, převod zpátky je zvýší, mezi běžnými účty se nemění. Jde upravit a smazat |
 | FIN-15 | Celkem peněz | Součet zůstatků aktivních účtů a hodnoty investic. Účet bez doplněného zůstatku se nepočítá a app to řekne |
-| FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Systém. Zmizí moduly Finance a Cíle, jejich karty na Dnes, útrata v Týdnu a Deníku, záložky peněz v Nastavení, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
+| FIN-16 | Sledování peněz jde vypnout | V průvodci nebo v Nastavení → Peníze. Zmizí moduly Finance a Cíle, jejich karty na Dnes, útrata v Týdnu a Deníku, záložky peněz v Nastavení, Ctrl+N a částky v připomenutích. Data zůstanou (`settings.finance_hidden`) |
 | FIN-17 | Potvrzení připsané výplaty | Pravidelný příjem připsaný podle plánu se na Dnes 7 dní ptá, jestli sedí. „Sedí“ dotaz schová, „Nesedí, upravit“ otevře pohyb. Změněná částka je také odpověď. Příjem posunutý na pozdější den je nejbližší výplata pro CALC-14 |
 | FIN-19 | Vratka: peníze zpátky za něco koupeného | Zaškrtnutí u výdaje. Vrátí peníze na účet a sníží výdaje kategorie, týdne a měsíce v den, kdy přišla, i pod nulu (CALC-07, CALC-09). Den bez utrácení nezkazí (CALC-10). Dnešní útratu sníží jen ve své kategorii a nejvýš na nulu, zbytek se do peněz na den rozpočítá jako každé příchozí peníze (CALC-07, CALC-14). Kdo chce vidět, co stál měsíc nákupu, dá vratce datum nákupu |
 
@@ -190,7 +190,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 
 ## 8. UI a design
 
-**Navigace:** levý sidebar s moduly Dnes, Návyky, Finance, Cíle, Review, Deník, Nastavení. Layout je navržený pro okno od 1024 × 680 px, ale okno minimální velikost nevynucuje: tiling na Hyprlandu by jinak obsah roztáhl a rozmazal. Menší okno nesmí rozbít layout.
+**Navigace:** levý sidebar s moduly Dnes, Návyky, Finance (pod nimi jako větev Cíle), Týden, Deník, Nastavení. Layout je navržený pro okno od 1024 × 680 px, ale okno minimální velikost nevynucuje: tiling na Hyprlandu by jinak obsah roztáhl a rozmazal. Menší okno nesmí rozbít layout.
 
 | Obrazovka | Obsah |
 | --- | --- |
@@ -351,6 +351,7 @@ Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02),
 ## Změny ve verzi 1.7
 
 - PUB-06: appka se jmenuje Daypane.
+- Cíle jsou v navigaci větev Financí, protože jsou finanční. Ctrl+4 zůstává. Zadal vlastník 2026-12-24.
 - NAS-01, NAS-02: nastavení po částech, volba karet na Dnes, obrazovka po spuštění, zvláštní připomínka deníku. První den týdne se vrátí s kalendářem v 1.8, protože týden od pondělí je i v sériích a v uložených týdnech.
 - FIN-19: vratka snižuje výdaje své kategorie, mění rozhodnutí Q8. Migrace 0017 přidává do `transactions` sloupce `refund` a dopočítaný `spent`. Schválil vlastník 2026-12-24.
 - DNE-03, DNE-06: peníze na Dnes jsou malá karta pod úkoly, první jsou návyky a deník. Zadal vlastník 2026-12-24.

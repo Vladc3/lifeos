@@ -140,7 +140,7 @@ export const cs = (currency: string): Texts => ({
       empty: "Doplň, kolik máš na účtech, a uvidíš, kolik je na každý den.",
       fill: "Doplnit účty",
       addPay:
-        "Přidej výplatu nebo jiný pravidelný příjem v Nastavení → Opakované platby a bude se počítat do výplaty.",
+        "Přidej výplatu nebo jiný pravidelný příjem v Nastavení → Peníze a bude se počítat do výplaty.",
       someUnknown:
         "Některý účet na běžné utrácení nemá zůstatek, proto se nepočítá.",
       how: "Jak se to počítá",
@@ -173,7 +173,7 @@ export const cs = (currency: string): Texts => ({
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
     moreBack: (back: string) => `vrátilo se o ${back} víc, než se utratilo`,
     noCategoryLimits:
-      "Žádná kategorie nemá limit. Limity nastavíš v Nastavení → Kategorie.",
+      "Žádná kategorie nemá limit. Limity nastavíš v Nastavení → Peníze.",
     transactions: "Pohyby",
     filter: "Kategorie",
     allCategories: "Všechny kategorie",

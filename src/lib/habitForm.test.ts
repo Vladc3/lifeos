@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   HABIT_TEMPLATES,
+  templateForm,
   emptyHabitForm,
   validateHabitForm,
   type HabitFormValues,
@@ -158,5 +159,12 @@ it("HAB-12: a total for the week needs no times a week, minimum or ceiling", () 
   expect(validateHabitForm({ ...run, type: "check" })).toEqual({
     ok: false,
     error: "weekly",
+  });
+});
+
+describe("templateForm (HAB-09)", () => {
+  it("fills in the chosen template and an own habit starts empty", () => {
+    expect(templateForm("1")).toEqual(HABIT_TEMPLATES[1]);
+    expect(templateForm("")).toEqual(emptyHabitForm); // Number("") is 0
   });
 });

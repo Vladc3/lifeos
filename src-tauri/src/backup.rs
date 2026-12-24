@@ -19,7 +19,7 @@ const PENDING: &str = "life-os-restore-pending.db";
 /// Why a file cannot be restored; the frontend has a message for each code.
 #[derive(Debug, PartialEq)]
 pub enum Refusal {
-    /// Not a Life OS database.
+    /// Not a Daypane database.
     NotBackup,
     /// Made by a newer version of the app.
     Newer,

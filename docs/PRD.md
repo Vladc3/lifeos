@@ -1,18 +1,18 @@
-# Life OS – PRD
+# Daypane – PRD
 
 Verze 1.5 · 2026-12-24 · vlastník: Vova
 
 ## 1. Přehled
 
-Life OS je lokální desktop aplikace pro jednoho uživatele. Spojuje budování návyků a osobní finance v jednom okně. Uživatel si návyky i finanční cíle definuje sám.
+Daypane je lokální desktop aplikace pro jednoho uživatele. Spojuje budování návyků a osobní finance v jednom okně. Uživatel si návyky i finanční cíle definuje sám.
 
 - **Uživatel:** jeden člověk (student), žádné účty ani přihlašování.
 - **Platformy:** Windows 10/11 a Linux (Arch / Omarchy, Hyprland na Waylandu).
 - **Jazyk UI:** angličtina (základ), čeština, slovenština, polština. Měna: EUR, CZK, PLN (NFR-09).
 
-**Problém:** vlastník dnes návyky ani peníze nesleduje, nosí je v hlavě. Aplikace na návyky už zkoušel a vzdal je ze 3 důvodů. Life OS řeší každý z nich:
+**Problém:** vlastník dnes návyky ani peníze nesleduje, nosí je v hlavě. Aplikace na návyky už zkoušel a vzdal je ze 3 důvodů. Daypane řeší každý z nich:
 
-| Proč jsem přestal | Odpověď v Life OS |
+| Proč jsem přestal | Odpověď v Daypane |
 | --- | --- |
 | Zapomněl jsem app otevřít | App běží v liště, spouští se po přihlášení a 2× denně se ozve (SYS-01, SYS-02, HAB-07) |
 | Zapisování bylo moc práce | Zápis do 5 s, jedna klávesová zkratka (princip 3, FIN-01, DNE-02) |
@@ -326,9 +326,10 @@ Repo je veřejné od prvního commitu. Veřejný je kód a postup, nikdy vlastn�
 | --- | --- | --- |
 | PUB-01 | Veřejný GitHub repozitář s licencí MIT a README | README: co app dělá, screenshot, jak ji spustit na Windows a Linuxu |
 | PUB-02 | Do repa se nikdy nedostanou reálná data | `.gitignore` obsahuje `*.db`, `*.db-*` a zálohy. Commity používají GitHub noreply e-mail. Testové fixtures jsou smyšlené |
-| PUB-03 | Vývoj odděleně od reálných dat | Výchozí `tauri.conf.json` je vývojový (identifier `io.github.vladc3.lifeos.dev`, „Life OS Dev“), takže `npm run tauri dev` i obyčejný build používají vlastní složku. Reálnou verzi (`io.github.vladc3.lifeos`, „Life OS“) postaví jen `npm run build:release`. Vývoj ani demo data nikdy nesahají na reálnou DB |
+| PUB-03 | Vývoj odděleně od reálných dat | Výchozí `tauri.conf.json` je vývojový (identifier `io.github.vladc3.lifeos.dev`, „Daypane Dev“), takže `npm run tauri dev` i obyčejný build používají vlastní složku. Reálnou verzi (`io.github.vladc3.lifeos`, „Daypane“) postaví jen `npm run build:release`. Vývoj ani demo data nikdy nesahají na reálnou DB |
 | PUB-04 | Demo data pro screenshoty | Příkaz naplní dev DB smyšlenými transakcemi a návyky (návyky od fáze 3). Screenshoty v README a příspěvcích jsou jen z demo dat |
 | PUB-05 | Příspěvek o postupu za každou fázi | Při tagu verze: release notes z Conventional Commits + krátký příspěvek (co je hotové, co jsem se naučil, screenshot) |
+| PUB-06 | Jméno Daypane (do 1.6 Life OS) | Mění se jméno v appce, instalátorech a dokumentaci. Identifier, složka dat, název databáze a repozitář zůstávají. Aktualizace na Windows starou instalaci nahradí, na Linuxu se převezme spouštění po přihlášení, balíček deb nahradí `life-os` |
 
 ## 12. Otevřené otázky
 
@@ -346,6 +347,7 @@ Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02),
 
 ## Změny ve verzi 1.7
 
+- PUB-06: appka se jmenuje Daypane.
 - DNE-03, DNE-06: peníze na Dnes jsou malá karta pod úkoly, první jsou návyky a deník. Zadal vlastník 2026-12-24.
 
 ## Změny ve verzi 1.6

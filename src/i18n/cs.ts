@@ -5,7 +5,7 @@ const plural = (count: number, words: [string, string, string]) =>
   forms("cs", count, words);
 
 export const cs = (currency: string): Texts => ({
-  appName: "Life OS",
+  appName: "Daypane",
   nav: "Moduly",
   modules: {
     today: "Dnes",
@@ -427,7 +427,7 @@ export const cs = (currency: string): Texts => ({
   checkin: {
     morning: "Dobré ráno",
     evening: "Jaký byl den?",
-    locked: "Odemkni Life OS a podívej se na dnešek.",
+    locked: "Odemkni Daypane a podívej se na dnešek.",
     noHabits: "Dnes nemáš naplánovaný žádný návyk.",
     habits: (count: number) =>
       `Dnes máš ${count} ${plural(count, ["návyk", "návyky", "návyků"])}.`,
@@ -532,7 +532,7 @@ export const cs = (currency: string): Texts => ({
     exportError: "Zálohu se nepodařilo uložit. Zkus jinou složku.",
     restore: "Obnovit ze zálohy",
     restoreTitle: "Vyber soubor zálohy",
-    fileType: "Záloha Life OS",
+    fileType: "Záloha Daypane",
     confirm: (file: string) =>
       `Obnovit data ze souboru ${file}? Nahradí všechno, co je teď v aplikaci, a aplikace se restartuje. Současná data zůstanou jako soubor life-os-before-restore-….db ve složce s daty.`,
     confirmButton: "Obnovit a restartovat",
@@ -540,9 +540,9 @@ export const cs = (currency: string): Texts => ({
     restoreFailed:
       "Obnova ze zálohy se nepovedla, máš původní data. Zkus to znovu v Nastavení → Systém.",
     refusal: {
-      not_backup: "Tenhle soubor není záloha Life OS. Nic se nezměnilo.",
+      not_backup: "Tenhle soubor není záloha Daypane. Nic se nezměnilo.",
       newer:
-        "Záloha je z novější verze Life OS. Nejdřív aktualizuj aplikaci. Nic se nezměnilo.",
+        "Záloha je z novější verze Daypane. Nejdřív aktualizuj aplikaci. Nic se nezměnilo.",
       damaged: "Záloha je poškozená, obnovit nejde. Nic se nezměnilo.",
       current: "Tohle je databáze, kterou aplikace právě používá.",
       failed: "Soubor se nepodařilo přečíst nebo zkopírovat. Nic se nezměnilo.",
@@ -565,7 +565,7 @@ export const cs = (currency: string): Texts => ({
       mismatch: "PINy se neshodují.",
       wrong: "Tenhle PIN nesedí.",
     },
-    lockedTitle: "Life OS je zamčený",
+    lockedTitle: "Daypane je zamčený",
     enter: "PIN",
     unlock: "Odemknout",
   },
@@ -646,7 +646,7 @@ export const cs = (currency: string): Texts => ({
     confirmRemove: "Opravdu odebrat",
     cancel: "Zrušit",
     nameMissing: "Pojmenuj kalendář.",
-    hint: "Jen čtení: Life OS ukazuje kalendář, který už používáš, a nikdy ho nezmění. Adresa zůstává jen v tomhle počítači, mimo databázi a zálohy.",
+    hint: "Jen čtení: Daypane ukazuje kalendář, který už používáš, a nikdy ho nezmění. Adresa zůstává jen v tomhle počítači, mimo databázi a zálohy.",
     warning:
       "Kdo adresu má, kalendář si přečte, tak ji nikomu nedávej. Google ji umí vyměnit za novou (Resetovat).",
     where: "Kde adresu najdu",

@@ -35,3 +35,15 @@ it("the version is the same everywhere (release.yml checks it against the tag)",
   // By lines: Git on Windows checks the file out with CRLF.
   expect(cargo.split(/\r?\n/)).toContain(`version = "${version}"`);
 });
+
+it("PUB-06: the new name keeps the data and replaces the Life OS installation", () => {
+  expect(releaseConfig.productName).toBe("Daypane");
+  expect(releaseConfig.identifier).toBe("io.github.vladc3.lifeos"); // the data folder
+  const { windows, linux } = releaseConfig.bundle;
+  expect(windows.nsis.installerHooks).toBe("installer/rename.nsh");
+  expect(linux.deb).toEqual({
+    conflicts: ["life-os"],
+    replaces: ["life-os"],
+    provides: ["life-os"],
+  });
+});

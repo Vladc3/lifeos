@@ -1,4 +1,4 @@
-# Life OS
+# Daypane
 
 A local-first desktop app for habits and personal finance, built with Tauri 2, React, TypeScript and SQLite. One user, offline, Windows and Linux (including Hyprland). No server, no accounts, no telemetry. Your data stays on your disk. It goes online for two things only: a new version, once a day, which you can turn off, and the calendar you connect yourself, if you do.
 
@@ -6,7 +6,7 @@ Built in public as a learning project: getting better at building software with 
 
 ## Why
 
-I've tried habit apps before and quit for three reasons: I forgot to open them, logging felt like work, and one bad day wiped my streak. Life OS answers each one:
+I've tried habit apps before and quit for three reasons: I forgot to open them, logging felt like work, and one bad day wiped my streak. Daypane answers each one:
 
 - It lives in the tray, starts on login and checks in twice a day (morning plan, evening wrap-up).
 - Logging an expense or a habit takes under 5 seconds, keyboard first.
@@ -54,7 +54,7 @@ npm run demo            # English, `npm run demo -- cs` for Czech; replaces all 
 npm run lint && npm test
 ```
 
-Development and real data never mix: the default config uses the identifier `io.github.vladc3.lifeos.dev` ("Life OS Dev"), and only `npm run build:release` builds `io.github.vladc3.lifeos` ("Life OS"). The database lives in the app config folder (`~/.config/<identifier>` on Linux, `%APPDATA%\<identifier>` on Windows).
+Development and real data never mix: the default config uses the identifier `io.github.vladc3.lifeos.dev` ("Daypane Dev"), and only `npm run build:release` builds `io.github.vladc3.lifeos` ("Daypane"). The database lives in the app config folder (`~/.config/<identifier>` on Linux, `%APPDATA%\<identifier>` on Windows).
 
 ### Install
 
@@ -81,7 +81,7 @@ From 1.1.0 the app checks GitHub once a day and offers a new version. It install
 - Blank window: run with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 - Tray icon needs a StatusNotifierItem host in your bar (Waybar `tray` module, Omarchy's shell has one).
 - "Start after login" writes `~/.config/autostart/<name>.desktop`. Hyprland only runs it when the session supports XDG autostart (for example via uwsm). Otherwise add `exec-once` with the binary path to your Hyprland config.
-- Closing the window hides Life OS to the tray; quit from the tray menu.
+- Closing the window hides Daypane to the tray; quit from the tray menu.
 - On Linux the tray menu opens on right click (two-finger tap on a touchpad). Left click does nothing, Tauri's tray can't receive it there.
 - Check-in notifications need a running notification daemon (Omarchy's shell or mako). With "Do not disturb" on, Omarchy closes them at once and a click can't open the app.
 - Date fields show dates in your system's format (WebKitGTK follows the OS locale, e.g. `10/26/2026` with `LANG=en_US`). The app stores and lists dates the same way either way.

@@ -5,7 +5,7 @@ const plural = (count: number, one: string) => (count === 1 ? one : `${one}s`);
 // NFR-09: all UI text lives in these files, one per language. English is the
 // base: its shape is the type the other languages must match.
 export const en = (currency: string) => ({
-  appName: "Life OS",
+  appName: "Daypane",
   nav: "Modules",
   modules: {
     today: "Today",
@@ -432,7 +432,7 @@ export const en = (currency: string) => ({
   checkin: {
     morning: "Good morning",
     evening: "How was your day?",
-    locked: "Unlock Life OS and look at your day.",
+    locked: "Unlock Daypane and look at your day.",
     noHabits: "No habits planned for today.",
     habits: (count: number) =>
       `You have ${count} ${plural(count, "habit")} today.`,
@@ -538,7 +538,7 @@ export const en = (currency: string) => ({
     exportError: "The backup could not be saved. Try another folder.",
     restore: "Restore from backup",
     restoreTitle: "Pick a backup file",
-    fileType: "Life OS backup",
+    fileType: "Daypane backup",
     confirm: (file: string) =>
       `Restore data from ${file}? It replaces everything in the app and the app restarts. Your current data stays in the data folder as life-os-before-restore-….db.`,
     confirmButton: "Restore and restart",
@@ -546,9 +546,9 @@ export const en = (currency: string) => ({
     restoreFailed:
       "The restore failed and you still have your original data. Try again in Settings → System.",
     refusal: {
-      not_backup: "This file is not a Life OS backup. Nothing changed.",
+      not_backup: "This file is not a Daypane backup. Nothing changed.",
       newer:
-        "The backup comes from a newer version of Life OS. Update the app first. Nothing changed.",
+        "The backup comes from a newer version of Daypane. Update the app first. Nothing changed.",
       damaged: "The backup is damaged and can't be restored. Nothing changed.",
       current: "This is the database the app is using right now.",
       failed: "The file could not be read or copied. Nothing changed.",
@@ -571,7 +571,7 @@ export const en = (currency: string) => ({
       mismatch: "The PINs don't match.",
       wrong: "This PIN is wrong.",
     },
-    lockedTitle: "Life OS is locked",
+    lockedTitle: "Daypane is locked",
     enter: "PIN",
     unlock: "Unlock",
   },
@@ -653,7 +653,7 @@ export const en = (currency: string) => ({
     confirmRemove: "Really remove",
     cancel: "Cancel",
     nameMissing: "Give the calendar a name.",
-    hint: "Read only: Life OS shows the calendar you already use and never changes it. The address is kept only on this computer, outside the database and backups.",
+    hint: "Read only: Daypane shows the calendar you already use and never changes it. The address is kept only on this computer, outside the database and backups.",
     warning:
       "Anyone who has the address can read the calendar, so share it with nobody. Google can replace it with a new one (Reset).",
     where: "Where to find the address",

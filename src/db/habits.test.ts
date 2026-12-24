@@ -3,6 +3,7 @@ import { addDays } from "../lib/dates";
 import {
   archiveHabit,
   createNoSpendHabit,
+  buildingFull,
   createHabit,
   listHabits,
   listLogs,
@@ -151,7 +152,9 @@ describe("habits repository: lifecycle (HAB-02, CALC-06)", () => {
     await pauseHabit(db, a, "2026-10-20");
     await archiveHabit(db, b, "2026-10-21");
     await createHabit(db, named("D"), TODAY);
+    expect(await buildingFull(db)).toBe(false);
     await createHabit(db, named("E"), TODAY); // C, D, E building
+    expect(await buildingFull(db)).toBe(true);
     expect(await resumeHabit(db, a, TODAY)).toBe("limit");
     expect(await restoreHabit(db, b, TODAY)).toBe("limit");
     expect((await listPauses(db))[0].end_date).toBeNull();

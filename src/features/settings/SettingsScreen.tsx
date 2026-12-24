@@ -1,6 +1,6 @@
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useEffect, useState } from "react";
-import { getSetting, setSetting } from "../../db/settings";
+import { deleteSetting, getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
@@ -20,10 +20,14 @@ export function SettingsScreen({
   db,
   today,
   updates,
+  moneyHidden,
+  onMoneyHidden,
 }: {
   db: Db;
   today: string;
   updates: Updates;
+  moneyHidden: boolean;
+  onMoneyHidden: (hidden: boolean) => void;
 }) {
   const [tab, setTab] = useState<"finance" | "recurring" | "system">("finance");
   const tabs = ["finance", "recurring", "system"] as const;
@@ -66,6 +70,11 @@ export function SettingsScreen({
         ) : (
           <>
             <LanguageSetting db={db} />
+            <FinanceSwitch
+              db={db}
+              hidden={moneyHidden}
+              onChange={onMoneyHidden}
+            />
             <SystemSettings />
             <IntroSettings db={db} />
             <CheckinSettings db={db} />
@@ -77,6 +86,44 @@ export function SettingsScreen({
         )}
       </div>
     </div>
+  );
+}
+
+/** FIN-16: without money tracking its screen, card and reminders go away; the data stay. */
+export function FinanceSwitch(props: {
+  db: Db;
+  hidden: boolean;
+  onChange: (hidden: boolean) => void;
+}) {
+  const [failed, setFailed] = useState(false);
+  async function toggle(hidden: boolean) {
+    setFailed(false);
+    try {
+      await (hidden
+        ? setSetting(props.db, "finance_hidden", "1")
+        : deleteSetting(props.db, "finance_hidden"));
+      props.onChange(hidden);
+    } catch {
+      setFailed(true);
+    }
+  }
+  return (
+    <section className="panel space-y-2">
+      <label className="flex items-center gap-3">
+        <input
+          type="checkbox"
+          checked={!props.hidden}
+          onChange={(event) => void toggle(!event.target.checked)}
+        />
+        {ui.settings.trackMoney}
+      </label>
+      <p className="text-sm text-text-muted">{ui.settings.trackMoneyHint}</p>
+      {failed && (
+        <p role="alert" className="text-danger">
+          {ui.saveError}
+        </p>
+      )}
+    </section>
   );
 }
 

@@ -53,6 +53,14 @@ export function listHabits(db: Db): Promise<Habit[]> {
   );
 }
 
+/** CALC-06, for a word before the form is filled in. createHabit decides. */
+export async function buildingFull(db: Db): Promise<boolean> {
+  const [row] = await db.select<{ n: number }[]>(
+    `SELECT ${BUILDING_COUNT} AS n`,
+  );
+  return (row?.n ?? 0) >= 3;
+}
+
 /**
  * HAB-01. One conditional INSERT, so the limit of 3 building habits (CALC-06)
  * holds even with plugin-sql's pool, where BEGIN/COMMIT is not safe (PRD Q6).

@@ -18,14 +18,14 @@ It also answers one question every morning: how much can I spend today?
 
 1.4.1, everything from the original spec plus accounts, updates from the app, four languages, a diary and events from your calendar:
 
-- **Today**: three main tasks, one-click habit logging, how much you can spend today, your top goal. A first-run wizard sets it up.
+- **Today**: three main tasks, one-click habit logging, the money you have for today, counted from your balances to your next payday, your top goal. A first-run wizard sets it up.
 - **Habits**: monthly matrix, streaks with "never miss twice", at most three habits being built at once, monthly consistency, trend, top habits and identity votes. A "no-spend day" habit fills itself in from your expenses.
-- **Finance**: accounts with running balances, transfers and net worth, quick entry (Ctrl+N or the tray), category budgets, recurring payments, search, monthly charts.
+- **Finance**: accounts with running balances, transfers and net worth, quick entry (Ctrl+N or the tray), category limits, recurring payments, a switch to turn money tracking off, search, monthly charts.
 - **Goals**: saving, limit and no-spend goals with priorities, investment accounts.
-- **Review**: a short weekly review next to the week's habits and spending, offered every Sunday.
+- **Week**: a short look back next to the week's habits and spending, offered every Sunday.
 - **Diary**: a few words, mood and energy for each day, next to that day's tasks, habits and spending. Search finds words without accents.
 - **Calendar**: today's events from the Google, iCloud or other calendar you already use, read only, through its iCal address.
-- **System**: morning and evening check-ins, start on login, backup and restore, optional PIN lock.
+- **System**: morning and evening reminders, start on login, backup and restore, optional PIN lock.
 
 The UI speaks English, Czech, Slovak and Polish, with amounts in euros, Czech crowns or Polish złoty. The first run follows your system language; you can change both in **Settings → System**. Changing the currency does not convert amounts.
 

@@ -23,7 +23,7 @@ import { reviewDue } from "../../lib/stats";
 
 /** CALC-12 input from the DB: today's loggable habits, limit and spending. */
 async function checkinInput(db: Db, kind: CheckinKind, today: string) {
-  const [habits, logs, pauses, money, spentToday, reviews, noEntry] =
+  const [habits, logs, pauses, money, spentToday, reviews, noEntry, hidden] =
     await Promise.all([
       listHabits(db),
       listLogs(db, today),
@@ -32,6 +32,7 @@ async function checkinInput(db: Db, kind: CheckinKind, today: string) {
       spentOn(db, today),
       listReviews(db),
       journalDue(db, today),
+      getSetting(db, "finance_hidden"),
     ]);
   return {
     kind,
@@ -56,7 +57,8 @@ async function checkinInput(db: Db, kind: CheckinKind, today: string) {
           today,
         ),
       })),
-    money,
+    money: hidden ? null : money,
+    moneyHidden: !!hidden,
     spentToday,
     journalDue: noEntry,
     reviewDue: reviewDue(

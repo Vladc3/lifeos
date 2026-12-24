@@ -8,7 +8,7 @@ import {
 } from "./accounts";
 import { addDeposit, archiveGoal, createGoal } from "./goals";
 import { createInvestment } from "./investments";
-import { loadMoneyToday } from "./moneyToday";
+import { categoriesOver, loadMoneyToday } from "./moneyToday";
 import { createRecurring } from "./recurring";
 import { deleteAccount } from "./remove";
 import { setSetting } from "./settings";
@@ -261,5 +261,20 @@ describe("SYS-05 an account with goal money", () => {
     await trip(1400);
     await addDeposit(db, 1, { date: TODAY, amount: 100 }, TODAY, CASH);
     expect(await deleteAccount(db, CASH)).toBe("in_use");
+  });
+});
+
+describe("UX-01 categories over their limit", () => {
+  it("only the ones over, with how much, this month only", async () => {
+    await db.execute(
+      "UPDATE categories SET monthly_budget = $1 WHERE id IN (1, 2)",
+      [kc(1000)],
+    );
+    await spend(1200);
+    await spend(1000, TODAY, CHECKING, 2);
+    await spend(5000, "2027-01-31", CHECKING, 2);
+    expect(await categoriesOver(db, TODAY)).toEqual([
+      { name: "Jídlo", over: kc(200) },
+    ]);
   });
 });

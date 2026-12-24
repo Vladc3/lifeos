@@ -2,6 +2,14 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Peníze do výplaty (1.5.0)
+
+1. **Číslo musí odpovědět na otázku, kterou si člověk klade.** „Rozpočet děleno dny“ se počítal správně, ale sliboval víc, než bylo na účtu. Nový výpočet jde od zůstatků k výplatě: `src/lib/untilPayday.ts` počítá, `src/db/moneyToday.ts` sbírá vstupy.
+2. **Test nesmí být hodnější než skutečnost.** Úkoly nešly odškrtnout ve všech vydaných verzích, a testy to neviděly: testovací databáze převáděla `true` na 1, ta skutečná uloží text. Opravené je obojí (`src/db/testDb.ts`).
+3. **Funkce, kterou nikdo nenajde, neexistuje.** Zápis přesného čísla u návyku v appce byl, jen za pravým klikem. Teď je to normální klik (`src/features/habits/ValueDialog.tsx`).
+
+**Co se zadrhlo:** simulovaní uživatelé měli přijít před verzí 1.0, ne po 1.4. Příště projde nová věc naslepo aspoň jedním člověkem, než se vydá.
+
 ## Mazání a úvod (1.4.0)
 
 1. **Úklid podřízených řádků patří do databáze.** Trigger smaže s návykem i jeho dny v jednom příkazu, takže pád uprostřed nenechá půlku (`src-tauri/migrations/0012_delete.sql`). Appka má pak jen jeden `DELETE` (`src/db/remove.ts`).

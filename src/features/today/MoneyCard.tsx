@@ -1,5 +1,9 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { loadMoneyToday, type MoneyToday } from "../../db/moneyToday";
+import {
+  categoriesOver,
+  loadMoneyToday,
+  type MoneyToday,
+} from "../../db/moneyToday";
 import { generateRecurring } from "../../db/recurring";
 import { spentByDay } from "../../db/transactions";
 import type { Db } from "../../db/types";
@@ -25,6 +29,7 @@ export function MoneyCard(props: {
   // null = no balance and no ceiling; undefined = still loading
   const [money, setMoney] = useState<MoneyToday | null | undefined>();
   const [week, setWeek] = useState<{ date: string; spent: number }[]>([]);
+  const [over, setOver] = useState<{ name: string; over: number }[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,12 +48,14 @@ export function MoneyCard(props: {
         return;
       }
       const dates = [6, 5, 4, 3, 2, 1, 0].map((back) => addDays(today, -back));
-      const [value, spent] = await Promise.all([
+      const [value, spent, overLimit] = await Promise.all([
         loadMoneyToday(db, today),
         spentByDay(db, addDays(today, -6), today),
+        categoriesOver(db, today),
       ]);
       if (!current) return;
       setMoney(value);
+      setOver(overLimit);
       setWeek(dates.map((date) => ({ date, spent: spent[date] ?? 0 })));
       setError(null);
     }
@@ -73,6 +80,13 @@ export function MoneyCard(props: {
         </p>
       )}
       {money && <Today money={money} week={week} />}
+      {over.length > 0 && (
+        <p className="mt-3 text-sm text-warning">
+          {t.categoriesOver(
+            over.map((c) => `${c.name} ${formatMoney(c.over)}`).join(", "),
+          )}
+        </p>
+      )}
       {money === null && (
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <p className="text-text-muted">{t.empty}</p>

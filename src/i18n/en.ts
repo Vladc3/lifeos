@@ -38,6 +38,9 @@ export const en = (currency: string) => ({
       recurring: "Recurring payments",
       system: "System",
     },
+    trackMoney: "Track money",
+    trackMoneyHint:
+      "Turned off, the Finance screen, the money on Today and the amounts in reminders go away. Nothing is deleted.",
     autostart: "Start after login",
     autostartError: "Start after login can't be read or changed right now.",
     checkins: "Reminders",
@@ -49,7 +52,7 @@ export const en = (currency: string) => ({
     budgetHint: "Optional. Leave it empty if you do not want a ceiling.",
     budgetSaved: "Saved.",
     budgetError:
-      "The budget must be a positive amount with at most 2 decimal places.",
+      "The ceiling must be a positive amount with at most 2 decimal places.",
     categories: "Categories",
     expenseCategories: "Expenses",
     incomeCategories: "Income",
@@ -106,6 +109,7 @@ export const en = (currency: string) => ({
       over: "Over for today",
       short: "Missing until payday",
       shortMonth: "Missing until the end of the month",
+      categoriesOver: (list: string) => `Over the limit: ${list}`,
       ceilingOver: "Over your monthly ceiling",
       untilPayday: (date: string, days: number) =>
         `Payday ${date}, ${days} ${plural(days, "day")} to go`,
@@ -139,10 +143,10 @@ export const en = (currency: string) => ({
     paidTodayNote: (amount: string) => `Regular payments today: ${amount}`,
     previousMonth: "Previous month",
     nextMonth: "Next month",
-    budget: "Budget for the month",
+    budget: "Spending this month",
     budgetTotal: "Total",
-    budgetNotSet: "The total budget is not set.",
-    budgetOpenSettings: "Set it in Settings",
+    budgetNotSet: "No monthly ceiling is set.",
+    budgetOpenSettings: "Set one in Settings",
     spentOf: (spent: string, limit: string) => `${spent} of ${limit}`,
     noCategoryLimits:
       "No category has a limit. Set limits in Settings → Categories.",
@@ -585,6 +589,7 @@ export const en = (currency: string) => ({
     noSpending: "No expenses this week.",
     history: "History",
     noHistory: "No weeks yet.",
+    thisWeekPlan: "This week I want to change:",
     dueTitle: "It's Sunday: look back at your week",
     dueText:
       "Three short answers: what went well, what didn't, what to change.",
@@ -668,6 +673,7 @@ export const en = (currency: string) => ({
     goal: "All its deposits go with it. To hide it but keep them, archive it instead.",
     investment:
       "All its deposits go with it, and money you moved there from an account returns to that account’s balance. To keep the history, archive it instead.",
+    task: "The task disappears. To keep it for later, leave it unfinished.",
     recurring: "No more payments will be added.",
     account: "The account disappears from the app.",
     entry: "The text, mood and energy of this day will be gone.",
@@ -686,7 +692,7 @@ export const en = (currency: string) => ({
     againDone: "Every screen will introduce itself once more.",
     modules: {
       today: {
-        what: "Your day on one screen: what you can still spend, today’s habits, three main tasks and your main goal.",
+        what: "Your day on one screen: how much money you have for today, today’s habits, three main tasks and your main goal.",
         how: "Start here every morning. Tick a habit with one click, log an expense with Ctrl+N.",
       },
       habits: {
@@ -710,7 +716,7 @@ export const en = (currency: string) => ({
         how: "Next to them you see that day’s habits, tasks and spending. Everything saves itself and stays on this computer, but it is not encrypted.",
       },
       settings: {
-        what: "Budget, accounts, categories, recurring payments, calendar and backups.",
+        what: "Accounts, regular payments, categories, monthly ceiling, calendar and backups.",
         how: "Keep accounts and recurring payments up to date, the money for each day comes from them. Make a backup now and then, your data has no other copy.",
       },
     },

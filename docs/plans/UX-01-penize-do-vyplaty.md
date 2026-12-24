@@ -1,6 +1,6 @@
 # UX-01: Peníze do výplaty, srozumitelná slova
 
-Stav: návrh. Zadání (24. 12. 2026): projít logiku appky očima různých lidí a předělat ji i názvy.
+Stav: hotovo, čeká na sloučení. Zadání (24. 12. 2026): projít logiku appky očima různých lidí a předělat ji i názvy.
 Implementace je předem povolená, sloučení a vydání dělá uživatel.
 
 ## Z čeho plán vychází
@@ -83,6 +83,13 @@ Stejný význam v en, sk a pl, ne doslovný překlad.
 
 1. A a její slova. 2. B. 3. C. 4. Zbytek D. Každá část test-first a ověřená v okně.
 Potom druhé kolo se simulovanými uživateli na nové verzi.
+
+## Co se změnilo proti návrhu
+
+- Přidáno: dotaz před smazáním úkolu, kategorie přes limit a týdenní předsevzetí na Dnes, limit 3 návyků se hlásí hned při otevření formuláře, kategorie Bydlení a Zdraví.
+- Nezměněno: vrácené peníze zůstávají příjmem. PRD to tak výslovně rozhodlo (Q8), změna je na uživateli.
+- Nezměněno: „zaplaceno z cíle“ a strop minulých měsíců. Peníze uvolní archivace cíle.
+- Druhé kolo se simulovanými uživateli zatím neproběhlo.
 
 ## Mimo rozsah
 

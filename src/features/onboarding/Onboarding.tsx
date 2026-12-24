@@ -19,7 +19,7 @@ import { BudgetSetting } from "../settings/BudgetSetting";
 import { CategorySettings } from "../settings/CategorySettings";
 import { LanguageSetting } from "../settings/LanguageSetting";
 import { RecurringSettings } from "../settings/RecurringSettings";
-import { CheckinSettings } from "../settings/SettingsScreen";
+import { CheckinSettings, FinanceSwitch } from "../settings/SettingsScreen";
 import { GoalLabel, HabitLabel } from "../CategoryIcon";
 import { ScreenList } from "../ScreenIntro";
 
@@ -46,6 +46,7 @@ export function Onboarding(props: {
   const { db, today } = props;
   const [step, setStep] = useState(0);
   const [autostart, setAutostart] = useState(true); // ONB-05: on by default
+  const [moneyHidden, setMoneyHidden] = useState(false); // FIN-16
   const [error, setError] = useState<string | null>(null);
   const current = steps[step] ?? "end";
 
@@ -75,10 +76,19 @@ export function Onboarding(props: {
       {current === "overview" && <ScreenList />}
       {current === "budget" && (
         <div className="space-y-4">
-          <AccountSettings db={db} today={today} />
-          <RecurringSettings db={db} today={today} />
-          <BudgetSetting db={db} />
-          <CategorySettings db={db} today={today} />
+          <FinanceSwitch
+            db={db}
+            hidden={moneyHidden}
+            onChange={setMoneyHidden}
+          />
+          {!moneyHidden && (
+            <>
+              <AccountSettings db={db} today={today} />
+              <RecurringSettings db={db} today={today} />
+              <BudgetSetting db={db} />
+              <CategorySettings db={db} today={today} />
+            </>
+          )}
         </div>
       )}
       {current === "habits" && <HabitsStep db={db} />}
@@ -103,9 +113,6 @@ export function Onboarding(props: {
         </p>
       )}
       <footer className="glass sticky bottom-4 flex flex-wrap gap-2 p-3">
-        <button type="button" className="btn" onClick={() => void finish(true)}>
-          {t.skipAll}
-        </button>
         {step > 0 && (
           <button
             type="button"
@@ -123,6 +130,14 @@ export function Onboarding(props: {
           }
         >
           {current === "end" ? t.finish : t.next}
+        </button>
+        {/* Last in Tab order: skipping must not be the first thing Enter hits. */}
+        <button
+          type="button"
+          className="btn order-first"
+          onClick={() => void finish(true)}
+        >
+          {t.skipAll}
         </button>
       </footer>
     </div>

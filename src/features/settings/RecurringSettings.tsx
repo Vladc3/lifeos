@@ -77,6 +77,10 @@ export function RecurringSettings({ db, today }: { db: Db; today: string }) {
             {t.everyMonth(payment.day_of_month)}
           </span>
           <span className="order-2 min-w-20 text-right">
+            {categories.find((c) => c.id === payment.category_id)?.kind ===
+            "income"
+              ? "+"
+              : "−"}
             {formatMoney(payment.amount)}
           </span>
           <span className="quiet flex gap-1">

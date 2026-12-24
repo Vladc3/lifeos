@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
+  buildingFull,
   createHabit,
   createNoSpendHabit,
   listHabits,
@@ -81,6 +82,16 @@ export function HabitDialog(props: {
   const isAuto = habit ? habit.auto_rule !== null : autoPicked;
   // P5: a frequency change recalculates the past, so it is confirmed once.
   const [confirmFrequency, setConfirmFrequency] = useState(false);
+
+  // UX-01: the limit is said before the form is filled in, not after.
+  useEffect(() => {
+    if (habit) return;
+    const today = todayLocal(new Date());
+    buildingFull(props.db).then(
+      async (full) => full && setError(await limitMessage(props.db, today)),
+      () => undefined, // saving checks it again
+    );
+  }, [props.db, habit]);
 
   const set = (change: Partial<HabitFormValues>) =>
     setValues((v) => ({ ...v, ...change }));

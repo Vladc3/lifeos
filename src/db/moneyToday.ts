@@ -151,3 +151,18 @@ export async function loadMoneyToday(
     budget,
   };
 }
+
+/** UX-01: categories over their monthly limit, for a word on Dnes. */
+export function categoriesOver(
+  db: Db,
+  today: string,
+): Promise<{ name: string; over: number }[]> {
+  return db.select(
+    `SELECT c.name, sum(t.amount) - c.monthly_budget AS over
+     FROM transactions t JOIN categories c ON c.id = t.category_id
+     WHERE c.kind = 'expense' AND c.monthly_budget > 0 AND c.archived_at IS NULL
+       AND substr(t.date, 1, 7) = $1
+     GROUP BY c.id HAVING sum(t.amount) > c.monthly_budget ORDER BY over DESC`,
+    [monthOf(today)],
+  );
+}

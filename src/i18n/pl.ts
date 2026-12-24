@@ -40,6 +40,9 @@ export const pl = (currency: string): Texts => ({
       recurring: "Płatności cykliczne",
       system: "System",
     },
+    trackMoney: "Śledź pieniądze",
+    trackMoneyHint:
+      "Po wyłączeniu znikną ekran Finanse, pieniądze na ekranie Dziś i kwoty w przypomnieniach. Nic nie zostanie usunięte.",
     autostart: "Uruchamiaj po zalogowaniu",
     autostartError:
       "Nie można teraz sprawdzić ani zmienić uruchamiania po zalogowaniu.",
@@ -55,7 +58,7 @@ export const pl = (currency: string): Texts => ({
     budgetHint: "Nieobowiązkowe. Jeśli nie chcesz pułapu, zostaw puste.",
     budgetSaved: "Zapisano.",
     budgetError:
-      "Budżet musi być kwotą dodatnią, najwyżej 2 miejsca po przecinku.",
+      "Pułap musi być kwotą dodatnią, najwyżej 2 miejsca po przecinku.",
     categories: "Kategorie",
     expenseCategories: "Wydatki",
     incomeCategories: "Przychody",
@@ -111,6 +114,7 @@ export const pl = (currency: string): Texts => ({
       over: "Dziś ponad",
       short: "Do wypłaty brakuje",
       shortMonth: "Do końca miesiąca brakuje",
+      categoriesOver: (list: string) => `Ponad limit: ${list}`,
       ceilingOver: "Ponad miesięczny pułap",
       untilPayday: (date: string, days: number) =>
         `Wypłata ${date}, ${plural(days, ["został", "zostały", "zostało"])} ${days} ${plural(days, ["dzień", "dni", "dni"])}`,
@@ -142,9 +146,9 @@ export const pl = (currency: string): Texts => ({
     paidTodayNote: (amount: string) => `Dzisiejsze stałe płatności ${amount}`,
     previousMonth: "Poprzedni miesiąc",
     nextMonth: "Następny miesiąc",
-    budget: "Budżet miesiąca",
+    budget: "Wydatki w tym miesiącu",
     budgetTotal: "Razem",
-    budgetNotSet: "Łączny budżet nie jest ustawiony.",
+    budgetNotSet: "Miesięczny pułap nie jest ustawiony.",
     budgetOpenSettings: "Ustaw w Ustawieniach",
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
     noCategoryLimits:
@@ -596,6 +600,7 @@ export const pl = (currency: string): Texts => ({
     noSpending: "W tym tygodniu nie ma wydatków.",
     history: "Historia",
     noHistory: "Nie ma tu jeszcze żadnego tygodnia.",
+    thisWeekPlan: "W tym tygodniu chcę zmienić:",
     dueTitle: "Jest niedziela: spójrz na miniony tydzień",
     dueText: "Trzy krótkie odpowiedzi: co się udało, co nie i co zmienisz.",
     open: "Spójrz wstecz",
@@ -677,6 +682,7 @@ export const pl = (currency: string): Texts => ({
     goal: "Znikną też wszystkie jego wpłaty. Jeśli chcesz go tylko ukryć, lepiej go zarchiwizuj.",
     investment:
       "Znikną też wszystkie jej wpłaty, a pieniądze przelane na nią z konta wrócą do jego salda. Jeśli chcesz zachować historię, lepiej ją zarchiwizuj.",
+    task: "Zadanie zniknie. Jeśli chcesz zostawić je na później, po prostu go nie odhaczaj.",
     recurring: "Kolejne płatności nie będą już dodawane.",
     account: "Konto zniknie z aplikacji.",
     entry: "Tekst, nastrój i energia z tego dnia znikną.",
@@ -695,7 +701,7 @@ export const pl = (currency: string): Texts => ({
     againDone: "Każdy ekran przedstawi się jeszcze raz.",
     modules: {
       today: {
-        what: "Twój dzień na jednym ekranie: ile możesz jeszcze wydać, dzisiejsze nawyki, trzy główne zadania i główny cel.",
+        what: "Twój dzień na jednym ekranie: ile masz pieniędzy na dziś, dzisiejsze nawyki, trzy główne zadania i główny cel.",
         how: "Zaczynaj tu każdego ranka. Nawyk odhaczysz jednym kliknięciem, wydatek zapiszesz przez Ctrl+N.",
       },
       habits: {
@@ -719,7 +725,7 @@ export const pl = (currency: string): Texts => ({
         how: "Obok widać nawyki, zadania i wydatki z tego dnia. Wszystko zapisuje się samo i zostaje na tym komputerze, ale nie jest zaszyfrowane.",
       },
       settings: {
-        what: "Budżet, konta, kategorie, płatności cykliczne, kalendarz i kopie zapasowe.",
+        what: "Konta, stałe płatności, kategorie, miesięczny pułap, kalendarz i kopie zapasowe.",
         how: "Aktualizuj konta i płatności cykliczne, z nich liczą się pieniądze na dzień. Od czasu do czasu zrób kopię, danych nie ma nigdzie indziej.",
       },
     },

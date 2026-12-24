@@ -38,6 +38,9 @@ export const cs = (currency: string): Texts => ({
       recurring: "Opakované platby",
       system: "Systém",
     },
+    trackMoney: "Sledovat peníze",
+    trackMoneyHint:
+      "Po vypnutí zmizí obrazovka Finance, peníze na Dnes i částky v připomenutích. Nic se nesmaže.",
     autostart: "Spouštět po přihlášení",
     autostartError: "Spouštění po přihlášení teď nejde zjistit ani změnit.",
     checkins: "Připomenutí",
@@ -48,7 +51,7 @@ export const cs = (currency: string): Texts => ({
     budget: `Kolik chci za měsíc utratit nejvýš (${currency})`,
     budgetHint: "Nepovinné. Když strop nechceš, nech pole prázdné.",
     budgetSaved: "Uloženo.",
-    budgetError: "Rozpočet musí být kladná částka, nejvýš 2 desetinná místa.",
+    budgetError: "Strop musí být kladná částka, nejvýš 2 desetinná místa.",
     categories: "Kategorie",
     expenseCategories: "Výdaje",
     incomeCategories: "Příjmy",
@@ -104,6 +107,7 @@ export const cs = (currency: string): Texts => ({
       over: "Dnes přes",
       short: "Do výplaty chybí",
       shortMonth: "Do konce měsíce chybí",
+      categoriesOver: (list: string) => `Přes limit: ${list}`,
       ceilingOver: "Přes měsíční strop",
       untilPayday: (date: string, days: number) =>
         `Výplata ${date}, zbývá ${days} ${plural(days, ["den", "dny", "dní"])}`,
@@ -135,9 +139,9 @@ export const cs = (currency: string): Texts => ({
     paidTodayNote: (amount: string) => `Dnešní pravidelné platby ${amount}`,
     previousMonth: "Předchozí měsíc",
     nextMonth: "Další měsíc",
-    budget: "Rozpočet měsíce",
+    budget: "Výdaje tohoto měsíce",
     budgetTotal: "Celkem",
-    budgetNotSet: "Celkový rozpočet není nastavený.",
+    budgetNotSet: "Měsíční strop není nastavený.",
     budgetOpenSettings: "Nastavit v Nastavení",
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
     noCategoryLimits:
@@ -579,6 +583,7 @@ export const cs = (currency: string): Texts => ({
     noSpending: "V tomhle týdnu nejsou žádné výdaje.",
     history: "Historie",
     noHistory: "Zatím tu není žádný týden.",
+    thisWeekPlan: "Tento týden chci změnit:",
     dueTitle: "Je neděle: ohlédni se za týdnem",
     dueText: "Tři krátké odpovědi: co šlo, co nešlo a co změníš.",
     open: "Ohlédnout se",
@@ -660,6 +665,7 @@ export const cs = (currency: string): Texts => ({
     goal: "Zmizí i všechny jeho vklady. Když ho chceš jen schovat, radši ho archivuj.",
     investment:
       "Zmizí i všechny její vklady a peníze, které na ni šly z účtu, se vrátí do jeho zůstatku. Když chceš historii nechat, radši ji archivuj.",
+    task: "Úkol zmizí. Když ho chceš nechat na jindy, stačí ho neodškrtnout.",
     recurring: "Další platby už nepřibudou.",
     account: "Účet z appky zmizí.",
     entry: "Text, nálada i energie tohohle dne budou pryč.",
@@ -678,7 +684,7 @@ export const cs = (currency: string): Texts => ({
     againDone: "Každá obrazovka se ti znovu představí.",
     modules: {
       today: {
-        what: "Tvůj den na jedné obrazovce: kolik ještě můžeš utratit, dnešní návyky, tři hlavní úkoly a hlavní cíl.",
+        what: "Tvůj den na jedné obrazovce: kolik máš na dnešek peněz, dnešní návyky, tři hlavní úkoly a hlavní cíl.",
         how: "Začni tady každé ráno. Návyk odškrtneš jedním klikem, výdaj zapíšeš přes Ctrl+N.",
       },
       habits: {
@@ -702,7 +708,7 @@ export const cs = (currency: string): Texts => ({
         how: "Vedle uvidíš návyky, úkoly a útratu toho dne. Všechno se ukládá samo a zůstává v tomhle počítači, šifrované to ale není.",
       },
       settings: {
-        what: "Rozpočet, účty, kategorie, opakované platby, kalendář a zálohy.",
+        what: "Účty, pravidelné platby, kategorie, měsíční strop, kalendář a zálohy.",
         how: "Udržuj účty a opakované platby aktuální, počítají se z nich peníze na den. Občas si udělej zálohu, data nikde jinde nejsou.",
       },
     },

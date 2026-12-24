@@ -10,6 +10,7 @@ import {
 } from "../../db/dailyTasks";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
+import { DeleteButton } from "../DeleteButton";
 
 const t = ui.today;
 
@@ -94,14 +95,13 @@ export function TasksCard(props: {
                 {task.title}
               </span>
             </label>
-            <button
-              type="button"
+            <DeleteButton
+              name={task.title}
+              icon="✕"
               className="btn btn-ghost btn-icon quiet"
-              aria-label={t.deleteTask(task.title)}
-              onClick={() => void run(() => deleteTask(db, task.id))}
-            >
-              ✕
-            </button>
+              warning={ui.remove.task}
+              onDelete={() => run(() => deleteTask(db, task.id))}
+            />
           </li>
         ))}
       </ul>

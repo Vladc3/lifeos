@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { listReviews } from "../../db/reviews";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
-import { reviewDue } from "../../lib/stats";
+import { planForWeek, reviewDue } from "../../lib/stats";
 
 const t = ui.review;
 
-/** REV-01: on Sunday Dnes offers the review, until it is written. */
+/** REV-01: on Sunday Dnes offers the look back; other days show what it decided. */
 export function ReviewCard(props: {
   db: Db;
   today: string;
@@ -15,18 +15,21 @@ export function ReviewCard(props: {
 }) {
   const { db, today, dataVersion } = props;
   const [due, setDue] = useState(false);
+  const [plan, setPlan] = useState<string | null>(null);
 
   useEffect(() => {
     let current = true;
     listReviews(db).then(
-      (reviews) =>
-        current &&
+      (reviews) => {
+        if (!current) return;
+        setPlan(planForWeek(today, reviews));
         setDue(
           reviewDue(
             today,
             reviews.map((r) => r.week_start),
           ),
-        ),
+        );
+      },
       () => undefined, // only an invitation; the Review module reports errors
     );
     return () => {
@@ -34,7 +37,14 @@ export function ReviewCard(props: {
     };
   }, [db, today, dataVersion]);
 
-  if (!due) return null;
+  if (!due)
+    return (
+      plan && (
+        <p className="text-text-muted">
+          {t.thisWeekPlan} <span className="text-text">{plan}</span>
+        </p>
+      )
+    );
   return (
     <section
       aria-labelledby="review-due"

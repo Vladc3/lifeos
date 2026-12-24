@@ -50,6 +50,7 @@ export interface CheckinInput {
   /** CALC-14; null = no balance and no budget yet. */
   money: { plan: UntilPayday; source: "money" | "budget" } | null;
   spentToday: number; // haléře
+  moneyHidden?: boolean; // FIN-16
   reviewDue: boolean; // REV-01, see stats.ts
   journalDue?: boolean; // DEN-01; never what the entry says
   locked?: boolean; // NFR-06: a locked app shows no data, not even here
@@ -81,8 +82,8 @@ export function checkinContent(input: CheckinInput): {
   const missing = habits.filter((h) => !h.logged).map((h) => h.name);
   const parts = [
     missing.length > 0 ? t.missing(missing.join(", ")) : t.allDone,
-    t.spent(formatMoney(input.spentToday)),
   ];
+  if (!input.moneyHidden) parts.push(t.spent(formatMoney(input.spentToday)));
   if (input.journalDue) parts.push(t.journal);
   if (input.reviewDue) parts.push(t.review);
   return { title, body: parts.join(" ") };

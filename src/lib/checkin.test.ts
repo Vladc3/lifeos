@@ -204,3 +204,16 @@ describe("DEN-01 in the evening check-in (CALC-12)", () => {
     ).not.toContain("deník");
   });
 });
+
+it("FIN-16: with money hidden no reminder mentions it", () => {
+  const input = {
+    habits: [],
+    money: null,
+    spentToday: 12300,
+    reviewDue: false,
+    moneyHidden: true,
+  };
+  expect(checkinContent({ ...input, kind: "evening" }).body).not.toContain(
+    "123",
+  );
+});

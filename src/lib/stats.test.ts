@@ -117,6 +117,19 @@ describe("weekResult (REV-02)", () => {
   });
 });
 
+describe("weekResult agrees with Návyky (UX-01)", () => {
+  const pause = [{ start_date: "2026-11-05", end_date: "2026-11-08" }];
+
+  it("a past week cut by a pause is left out unless it was met", () => {
+    const habit = weekly("2026-10-26", 3);
+    expect(weekResult(habit, pause, [], "2026-11-02", TODAY)).toBeNull();
+    const own = logs("done", "2026-11-02", "2026-11-03", "2026-11-04");
+    expect(weekResult(habit, pause, own, "2026-11-02", TODAY)).toMatchObject({
+      percent: 100,
+    });
+  });
+});
+
 describe("monthStats (HAB-08)", () => {
   const row = (
     name: string,

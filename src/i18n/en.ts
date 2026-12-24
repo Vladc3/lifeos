@@ -386,7 +386,7 @@ export const en = (currency: string) => ({
     status: {
       done: "done",
       minimum: "minimum",
-      missed: "missed",
+      missed: "no entry",
       rest: "rest day",
       pending: "waiting",
       unscheduled: "not scheduled",
@@ -438,8 +438,7 @@ export const en = (currency: string) => ({
     taskError: "A task must have 1–80 characters.",
     noTasks: "No tasks for today yet.",
     deleteTask: (title: string) => `Delete task ${title}`,
-    carryOver: (count: number) =>
-      `${count} unfinished ${plural(count, "task")} from yesterday.`,
+    carryOver: (titles: string) => `Unfinished: ${titles}`,
     carryOverButton: "Move to today",
     habits: "Today's habits",
     topGoal: "Main goal",
@@ -453,8 +452,8 @@ export const en = (currency: string) => ({
       `${done}/${target} this week`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks
-        ? `Never miss twice: ${name} didn't work out last week. Finish it this week.`
-        : `Never miss twice: you missed ${name} last time. Don't skip it today.`,
+        ? `${name}: last week has fewer entries than planned. Add what is missing in Habits, or get back to it this week.`
+        : `${name}: no entry last time. Add it in Habits, or get back to it today.`,
   },
   onboarding: {
     step: (step: number, of: number) => `Step ${step} of ${of}`,

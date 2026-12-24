@@ -381,7 +381,7 @@ export const sk = (currency: string): Texts => ({
     status: {
       done: "splnené",
       minimum: "minimum",
-      missed: "vynechané",
+      missed: "bez záznamu",
       rest: "voľno",
       pending: "čaká",
       unscheduled: "nenaplánované",
@@ -432,8 +432,7 @@ export const sk = (currency: string): Texts => ({
     taskError: "Úloha musí mať 1–80 znakov.",
     noTasks: "Na dnešok zatiaľ nemáš žiadnu úlohu.",
     deleteTask: (title: string) => `Zmazať úlohu ${title}`,
-    carryOver: (count: number) =>
-      `Zo včerajška: ${count} ${plural(count, ["nedokončená úloha", "nedokončené úlohy", "nedokončených úloh"])}.`,
+    carryOver: (titles: string) => `Nedokončené: ${titles}`,
     carryOverButton: "Presunúť na dnes",
     habits: "Dnešné návyky",
     topGoal: "Hlavný cieľ",
@@ -447,8 +446,8 @@ export const sk = (currency: string): Texts => ({
       `${done}/${target} tento týždeň`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks
-        ? `Nikdy dvakrát: ${name} minulý týždeň nevyšlo. Tento týždeň to dotiahni.`
-        : `Nikdy dvakrát: ${name} minule nevyšlo. Dnes to nevynechaj.`,
+        ? `${name}: minulý týždeň je zapísané menej, než bolo v pláne. Doplň to v Návykoch, alebo sa k tomu tento týždeň vráť.`
+        : `${name}: naposledy chýba záznam. Doplň ho v Návykoch, alebo sa k tomu dnes vráť.`,
   },
   onboarding: {
     step: (step: number, of: number) => `Krok ${step} z ${of}`,

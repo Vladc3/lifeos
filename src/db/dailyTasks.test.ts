@@ -4,8 +4,8 @@ import {
   carryOver,
   deleteTask,
   listTasks,
+  listUndone,
   setTaskDone,
-  undoneCount,
 } from "./dailyTasks";
 import { createTestDb } from "./testDb";
 import type { Db } from "./types";
@@ -71,11 +71,11 @@ describe("carryOver (DNE-01, F12)", () => {
     await put(YESTERDAY, "Y2", 2);
     await put(YESTERDAY, "Y3", 3);
     await put(TODAY, "T", 1);
-    expect(await undoneCount(db, TODAY)).toBe(3);
+    expect(await listUndone(db, TODAY)).toHaveLength(3);
     expect(await carryOver(db, TODAY)).toBe(2);
     expect(await titles(TODAY)).toEqual(["1:T", "2:Y1", "3:Y2"]);
     expect(await titles(YESTERDAY)).toEqual(["3:Y3"]);
-    expect(await undoneCount(db, TODAY)).toBe(1);
+    expect(await listUndone(db, TODAY)).toHaveLength(1);
   });
 
   it("P14b: gaps on both days, done tasks stay", async () => {
@@ -88,10 +88,17 @@ describe("carryOver (DNE-01, F12)", () => {
     expect(await titles(YESTERDAY)).toEqual(["2:Hotový"]);
   });
 
-  it("only yesterday, not older days", async () => {
-    await put("2026-11-10", "Starý", 1);
-    expect(await undoneCount(db, TODAY)).toBe(0);
-    expect(await carryOver(db, TODAY)).toBe(0);
+  it("UX-01: an unfinished task does not vanish after a day, for two weeks", async () => {
+    await put("2026-10-28", "Too old", 1);
+    await put("2026-10-29", "Two weeks", 1);
+    await put(YESTERDAY, "Yesterday", 1);
+    await put("2026-11-13", "Tomorrow", 1);
+    expect((await listUndone(db, TODAY)).map((t) => t.title)).toEqual([
+      "Two weeks",
+      "Yesterday",
+    ]);
+    expect(await carryOver(db, TODAY)).toBe(2);
+    expect(await titles(TODAY)).toEqual(["1:Two weeks", "2:Yesterday"]);
   });
 
   it("works across a month boundary", async () => {

@@ -17,6 +17,7 @@ import {
   dayStatuses,
   habitStreak,
   isLoggable,
+  needsToday,
   weekSuccesses,
   type DayStatus,
 } from "../../lib/habits";
@@ -43,7 +44,7 @@ const dot: Partial<Record<DayStatus, string>> = {
 
 /**
  * DNE-02: today's habits, one click = done, the next = minimum (cellClick).
- * DNE-04: "Nikdy dvakrát" for each habit at risk (CALC-03), automatic included.
+ * DNE-04: a hint for each habit at risk (CALC-03) that can be done today.
  */
 export function HabitsCard(props: {
   db: Db;
@@ -88,9 +89,10 @@ export function HabitsCard(props: {
       !row.habit.auto_rule && isLoggable(row.habit, row.pauses, today, today),
   );
 
-  const done = loggable.filter(
-    (row) => row.status === "done" || row.status === "minimum",
-  ).length;
+  const needs = (row: Row) =>
+    !row.habit.auto_rule && needsToday(row.habit, row.pauses, row.logs, today);
+  const planned = loggable.filter((row) => row.status !== "rest");
+  const done = planned.filter((row) => !needs(row)).length;
 
   async function click(row: Row) {
     // "Today" at the moment of the click (council F3): after midnight, reload.
@@ -113,11 +115,11 @@ export function HabitsCard(props: {
         <h2 id="habits-heading" className="label">
           {t.habits}
         </h2>
-        {loggable.length > 0 && (
+        {planned.length > 0 && (
           <span className="flex items-center gap-2 text-sm">
-            {t.habitsDone(done, loggable.length)}
+            {t.habitsDone(done, planned.length)}
             <ProgressRing
-              percent={Math.round((done / loggable.length) * 100)}
+              percent={Math.round((done / planned.length) * 100)}
               over={false}
               className="size-6"
             />
@@ -187,12 +189,12 @@ export function HabitsCard(props: {
         })}
       </ul>
       {rows
-        .filter((row) => row.atRisk)
+        .filter((row) => row.atRisk && needs(row))
         .map((row) => (
           <p
             key={row.habit.id}
             role="status"
-            className="mt-3 text-sm text-warning"
+            className="mt-3 text-sm text-text-muted"
           >
             {t.neverTwice(
               row.habit.name,

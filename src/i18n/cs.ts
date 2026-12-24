@@ -379,9 +379,9 @@ export const cs = (currency: string): Texts => ({
     atRisk: "v ohrožení",
     established: "zaběhnutý",
     status: {
-      done: "splnil",
+      done: "splněno",
       minimum: "minimum",
-      missed: "vynechal",
+      missed: "bez záznamu",
       rest: "volno",
       pending: "čeká",
       unscheduled: "nenaplánováno",
@@ -432,8 +432,7 @@ export const cs = (currency: string): Texts => ({
     taskError: "Úkol musí mít 1–80 znaků.",
     noTasks: "Na dnešek zatím nemáš žádný úkol.",
     deleteTask: (title: string) => `Smazat úkol ${title}`,
-    carryOver: (count: number) =>
-      `Ze včerejška ${count === 1 ? "zbyl" : "zbyly"} ${count} ${plural(count, ["nehotový úkol", "nehotové úkoly", "nehotových úkolů"])}.`,
+    carryOver: (titles: string) => `Nedodělané: ${titles}`,
     carryOverButton: "Přesunout na dnes",
     habits: "Dnešní návyky",
     topGoal: "Hlavní cíl",
@@ -447,8 +446,8 @@ export const cs = (currency: string): Texts => ({
       `${done}/${target} tento týden`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks
-        ? `Nikdy dvakrát: ${name} minulý týden nevyšel. Tenhle týden ho dotáhni.`
-        : `Nikdy dvakrát: ${name} minule nevyšel. Dnes ho nevynechej.`,
+        ? `${name}: minulý týden je zapsáno míň, než bylo v plánu. Doplň to v Návycích, nebo se k tomu tento týden vrať.`
+        : `${name}: naposledy chybí záznam. Doplň ho v Návycích, nebo se k tomu dnes vrať.`,
   },
   onboarding: {
     step: (step: number, of: number) => `Krok ${step} z ${of}`,

@@ -59,7 +59,9 @@ export function weekResult(
     const week = weekResults(habit, pauses, logs, today).find(
       (w) => w.monday === monday,
     );
-    if (!active || !week) return null;
+    // A past week cut by a pause or the start is left out, as on Návyky.
+    const partial = week?.judged === "skip" && monday < weekStart(today);
+    if (!active || !week || partial) return null;
     units = { done: week.successes, planned: habit.weekly_target ?? 1 };
   } else units = dayUnits(habit, pauses, logs, monday, sunday, today);
   const percent = percentOf(units);

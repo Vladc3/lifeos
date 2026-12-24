@@ -389,7 +389,7 @@ export const pl = (currency: string): Texts => ({
     status: {
       done: "zrobione",
       minimum: "minimum",
-      missed: "pominięte",
+      missed: "brak wpisu",
       rest: "wolne",
       pending: "czeka",
       unscheduled: "niezaplanowane",
@@ -442,8 +442,7 @@ export const pl = (currency: string): Texts => ({
     taskError: "Zadanie musi mieć 1–80 znaków.",
     noTasks: "Na dziś nie masz jeszcze żadnych zadań.",
     deleteTask: (title: string) => `Usuń zadanie ${title}`,
-    carryOver: (count: number) =>
-      `Z wczoraj: ${count} ${plural(count, ["niedokończone zadanie", "niedokończone zadania", "niedokończonych zadań"])}.`,
+    carryOver: (titles: string) => `Niedokończone: ${titles}`,
     carryOverButton: "Przenieś na dziś",
     habits: "Dzisiejsze nawyki",
     topGoal: "Główny cel",
@@ -457,8 +456,8 @@ export const pl = (currency: string): Texts => ({
       `${done}/${target} w tym tygodniu`,
     neverTwice: (name: string, weeks: boolean) =>
       weeks
-        ? `Nigdy dwa razy z rzędu: ${name}, w zeszłym tygodniu się nie udało. Dokończ w tym.`
-        : `Nigdy dwa razy z rzędu: ${name}, ostatnio się nie udało. Dziś nie odpuszczaj.`,
+        ? `${name}: w zeszłym tygodniu wpisów jest mniej, niż było w planie. Uzupełnij je w Nawykach albo wróć do tego w tym tygodniu.`
+        : `${name}: ostatnio brakuje wpisu. Uzupełnij go w Nawykach albo wróć do tego dziś.`,
   },
   onboarding: {
     step: (step: number, of: number) => `Krok ${step} z ${of}`,

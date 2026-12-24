@@ -4,8 +4,8 @@ import {
   carryOver,
   deleteTask,
   listTasks,
+  listUndone,
   setTaskDone,
-  undoneCount,
   type DailyTask,
 } from "../../db/dailyTasks";
 import type { Db } from "../../db/types";
@@ -13,7 +13,7 @@ import { ui } from "../../i18n";
 
 const t = ui.today;
 
-/** DNE-01: up to 3 tasks today, yesterday's undone ones move with one click. */
+/** DNE-01: up to 3 tasks today, undone ones of the last two weeks move with one click. */
 export function TasksCard(props: {
   db: Db;
   today: string;
@@ -21,18 +21,18 @@ export function TasksCard(props: {
 }) {
   const { db, today, dataVersion } = props;
   const [tasks, setTasks] = useState<DailyTask[] | null>(null);
-  const [leftover, setLeftover] = useState(0);
+  const [leftover, setLeftover] = useState<DailyTask[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let current = true;
-    Promise.all([listTasks(db, today), undoneCount(db, today)]).then(
-      ([list, count]) => {
+    Promise.all([listTasks(db, today), listUndone(db, today)]).then(
+      ([list, undone]) => {
         if (!current) return;
         setTasks(list);
-        setLeftover(count);
+        setLeftover(undone);
       },
       () => current && setError(ui.loadError),
     );
@@ -105,9 +105,11 @@ export function TasksCard(props: {
           </li>
         ))}
       </ul>
-      {leftover > 0 && !full && (
+      {leftover.length > 0 && !full && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-text-muted">{t.carryOver(leftover)}</span>
+          <span className="text-text-muted">
+            {t.carryOver(leftover.map((task) => task.title).join(", "))}
+          </span>
           <button
             type="button"
             className="btn"

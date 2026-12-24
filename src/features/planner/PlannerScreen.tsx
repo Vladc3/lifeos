@@ -1,12 +1,19 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import { setTaskDone, updateTask } from "../../db/dailyTasks";
 import { changeOneDay, updateEvent } from "../../db/events";
 import { loadPlan } from "../../db/planner";
-import { getSetting } from "../../db/settings";
+import { getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import {
   addDays,
+  daysBetween,
   formatDay,
   formatMonth,
   formatWeek,
@@ -42,12 +49,18 @@ export function PlannerScreen(props: {
 }) {
   const { db, today, dataVersion, moneyHidden } = props;
   const [view, setView] = useState<View>("month");
-  const [selected, setSelected] = useState(today);
+  const [selected, setDay] = useState(today);
   const [first, setFirst] = useState<FirstDay>(1);
   const [plan, setPlan] = useState<Omit<PlanData, "external"> | null>(null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /** Another day: what was said about the last change is over. */
+  function setSelected(date: string) {
+    setDay(date);
+    setNotice(null);
+    setError(null);
+  }
   const [dialog, setDialog] = useState<{
     item: DialogItem;
     date: string;
@@ -56,6 +69,10 @@ export function PlannerScreen(props: {
   useEffect(() => {
     getSetting(db, "week_first_day").then(
       (saved) => setFirst(saved === "7" ? 7 : 1),
+      () => undefined,
+    );
+    getSetting(db, "planner_view").then(
+      (saved) => saved === "week" && setView("week"),
       () => undefined,
     );
   }, [db]);
@@ -95,27 +112,36 @@ export function PlannerScreen(props: {
     setVersion((v) => v + 1);
   }
 
-  const move = (item: DayItem, date: string, target: string) =>
-    run(async () => {
+  const move = (item: DayItem, date: string, target: string) => {
+    const movable = item.kind === "task" || item.kind === "event";
+    if (movable) setDay(target);
+    return run(async () => {
+      if (!movable) return item.kind === "external" ? t.fixedAdded : t.fixed;
       if (item.kind === "task") {
         const { id, title } = item.task;
         if ((await updateTask(db, id, { title, date: target })) === "full")
           throw new Full();
       } else if (item.kind === "event") {
-        const change = { ...item.event, date: target };
-        if (!item.event.repeat) await updateEvent(db, item.event, date, change);
-        else {
-          await changeOneDay(db, item.event, date, change);
+        // By its end after midnight it can be held on the day after it starts.
+        const to = addDays(item.on, daysBetween(date, target));
+        const change = { ...item.event, date: to };
+        if (item.event.repeat) {
+          await changeOneDay(db, item.event, item.on, change);
           return t.movedOne;
         }
+        await updateEvent(db, item.event, item.on, change);
       }
     });
+  };
   const drag = useDrag((item, date, target) => void move(item, date, target));
 
   const open = (item: DayItem, date: string) => {
-    if (item.kind === "event") setDialog({ item, date });
+    if (item.kind === "event") setDialog({ item, date: item.on });
     else if (item.kind === "task") setDialog({ item, date });
-    else setSelected(date);
+    else {
+      setSelected(date);
+      setNotice(item.kind === "external" ? t.fixedAdded : t.fixed);
+    }
   };
   const add = (date: string) => {
     setSelected(date);
@@ -193,7 +219,10 @@ export function PlannerScreen(props: {
               ["month", t.month],
               ["week", t.week],
             ]}
-            onChange={setView}
+            onChange={(next) => {
+              setView(next);
+              setSetting(db, "planner_view", next).catch(() => undefined);
+            }}
           />
           <button
             type="button"
@@ -323,7 +352,8 @@ export function PlannerScreen(props: {
               <DayRow
                 key={item.key}
                 item={item}
-                onOpen={() => open(item, selected)}
+                onOpen={() => !drag.justMoved() && open(item, selected)}
+                onDrag={(e) => drag.start(e, item, selected)}
                 onDone={(id, done) => void run(() => setTaskDone(db, id, done))}
               />
             ))}
@@ -379,6 +409,7 @@ function Mark({ item }: { item: DayItem }) {
 function DayRow(props: {
   item: DayItem;
   onOpen: () => void;
+  onDrag: (event: PointerEvent) => void;
   onDone: (id: number, done: boolean) => void;
 }) {
   const { item } = props;
@@ -387,7 +418,7 @@ function DayRow(props: {
     item.kind === "goal"
       ? t.goal
       : item.kind === "payment"
-        ? `${item.payment.kind === "income" ? "+" : "−"}${formatMoney(item.payment.amount)}`
+        ? `${t.payment} · ${item.payment.kind === "income" ? "+" : "−"}${formatMoney(item.payment.amount)}`
         : item.kind === "task"
           ? null
           : `${timeText(item)}${item.kind === "external" ? ` · ${t.added}` : item.event.repeat ? ` · ${t.repeats[item.event.repeat]}` : ""}`;
@@ -402,7 +433,10 @@ function DayRow(props: {
     </>
   );
   return (
-    <li className="row -mx-2 flex items-center gap-3 rounded-md px-2 py-1.5">
+    <li
+      className="row -mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 select-none"
+      onPointerDown={props.onDrag}
+    >
       {item.kind === "task" && (
         <input
           type="checkbox"
@@ -443,15 +477,14 @@ function useDrag(
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
 
-  function start(down: React.PointerEvent, item: DayItem, date: string) {
+  function start(down: PointerEvent, item: DayItem, date: string) {
     moved.current = false;
     if (down.button !== 0 || down.pointerType === "touch") return;
-    if (item.kind !== "event" && item.kind !== "task") return;
-    const dayAt = (e: PointerEvent) =>
+    const dayAt = (e: globalThis.PointerEvent) =>
       document
         .elementFromPoint(e.clientX, e.clientY)
         ?.closest<HTMLElement>("[data-date]")?.dataset.date ?? null;
-    const onMove = (e: PointerEvent) => {
+    const onMove = (e: globalThis.PointerEvent) => {
       const far = Math.hypot(
         e.clientX - down.clientX,
         e.clientY - down.clientY,
@@ -475,7 +508,7 @@ function useDrag(
       // The click that ends a drag comes right after this, any later one is real.
       setTimeout(() => (moved.current = false));
     };
-    const onUp = (e: PointerEvent) => {
+    const onUp = (e: globalThis.PointerEvent) => {
       const target = moved.current ? dayAt(e) : null;
       end();
       if (target && target !== date) onDrop(item, date, target);

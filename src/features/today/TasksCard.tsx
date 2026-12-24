@@ -187,6 +187,9 @@ export function TasksCard(props: {
           </button>
         </form>
       )}
+      {full && !error && (
+        <p className="mt-3 text-sm text-text-muted">{t.tasksFull}</p>
+      )}
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger">
           {error}

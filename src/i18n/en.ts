@@ -478,7 +478,7 @@ export const en = (currency: string) => ({
     tasks: "Main tasks of the day",
     taskTitle: "New task",
     addTask: "Add",
-    tasksFull: "A day has 3 main tasks at most.",
+    tasksFull: "That day already has its 3 main tasks.",
     taskError: "A task must have 1–80 characters.",
     noTasks: "No tasks for today yet.",
     deleteTask: (title: string) => `Delete task ${title}`,
@@ -517,7 +517,7 @@ export const en = (currency: string) => ({
       language:
         "Pick your language and currency. You can change both later in Settings → General.",
       overview:
-        "Seven screens. Each one introduces itself again when you first open it.",
+        "Eight screens. Each one introduces itself again when you first open it.",
       budget:
         "How much is in your accounts, when your pay comes and what you pay regularly. From that the app counts how much you have for each day. The ceiling and category limits are optional.",
       habits:
@@ -677,7 +677,7 @@ export const en = (currency: string) => ({
     movedOne: "Only this one day was moved. The others stay.",
     goal: "Goal deadline",
     added: "added calendar",
-    new: "New in the calendar",
+    new: "Add to calendar",
     kind: "What to add",
     event: "Event",
     task: "Task",
@@ -685,6 +685,11 @@ export const en = (currency: string) => ({
     editTask: "Edit task",
     scope: "What to change",
     onlyThisDay: "Only this day",
+    following: "From this day on",
+    nextDay: "Ends on the next day.",
+    fixed: "Payments are changed in Settings → Money, goals in Goals.",
+    fixedAdded: "This is from a calendar you added, so change it there.",
+    payment: "Regular payment",
     allDays: "All days",
     name: "Name",
     date: "Day",
@@ -696,20 +701,24 @@ export const en = (currency: string) => ({
       daily: "Every day",
       weekly: "Every week",
       monthly: "Every month",
+      yearly: "Every year",
     },
-    until: "Last day (optional)",
+    until: "Repeat until (optional)",
     taskHint:
       "At most 3 main tasks a day. On its day the task shows up on Today.",
     save: "Save",
     deleteEvent: "The event disappears for good.",
-    deleteOne: "Only this day disappears, the other days stay.",
-    deleteAll: "All days of this event disappear, past ones too.",
+    deleteSeries: {
+      one: "Only this day disappears, the other days stay.",
+      following: "This day and all later ones disappear. The days before stay.",
+      all: "All days of this event disappear, past ones too. Days you moved or changed on their own stay.",
+    },
     errors: {
       title: "The name must have 1–80 characters.",
       date: "Enter a valid day.",
       start: "Enter the start, or tick All day.",
-      end: "The end must be later than the start.",
-      until: "The last day can't be before the event.",
+      end: "The end can't be the same as the start.",
+      until: "The last day can't be before the first one.",
     },
   },
   calendar: {

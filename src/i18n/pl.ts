@@ -482,7 +482,7 @@ export const pl = (currency: string): Texts => ({
     tasks: "Główne zadania dnia",
     taskTitle: "Nowe zadanie",
     addTask: "Dodaj",
-    tasksFull: "Na dzień są najwyżej 3 główne zadania.",
+    tasksFull: "Ten dzień ma już 3 główne zadania.",
     taskError: "Zadanie musi mieć 1–80 znaków.",
     noTasks: "Na dziś nie masz jeszcze żadnych zadań.",
     deleteTask: (title: string) => `Usuń zadanie ${title}`,
@@ -521,7 +521,7 @@ export const pl = (currency: string): Texts => ({
       language:
         "Wybierz język i walutę. Oba ustawienia zmienisz później w Ustawienia → Ogólne.",
       overview:
-        "Siedem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
+        "Osiem ekranów. Każdy przedstawi się jeszcze raz, gdy otworzysz go po raz pierwszy.",
       budget:
         "Ile masz na kontach, kiedy przychodzą pieniądze i co płacisz regularnie. Z tego aplikacja policzy, ile masz na każdy dzień. Pułap i limity kategorii są nieobowiązkowe.",
       habits:
@@ -683,7 +683,7 @@ export const pl = (currency: string): Texts => ({
     movedOne: "Przeniesiono tylko ten dzień. Pozostałe zostają.",
     goal: "Termin celu",
     added: "dodany kalendarz",
-    new: "Nowe w kalendarzu",
+    new: "Dodaj do kalendarza",
     kind: "Co dodać",
     event: "Wydarzenie",
     task: "Zadanie",
@@ -691,6 +691,11 @@ export const pl = (currency: string): Texts => ({
     editTask: "Edytuj zadanie",
     scope: "Co zmienić",
     onlyThisDay: "Tylko ten dzień",
+    following: "Od tego dnia",
+    nextDay: "Kończy się następnego dnia.",
+    fixed: "Płatności zmienisz w Ustawienia → Pieniądze, cele w Celach.",
+    fixedAdded: "To pochodzi z dodanego kalendarza, zmień to tam.",
+    payment: "Stała płatność",
     allDays: "Wszystkie dni",
     name: "Nazwa",
     date: "Dzień",
@@ -702,20 +707,25 @@ export const pl = (currency: string): Texts => ({
       daily: "Codziennie",
       weekly: "Co tydzień",
       monthly: "Co miesiąc",
+      yearly: "Co rok",
     },
-    until: "Ostatni dzień (opcjonalnie)",
+    until: "Powtarzaj do (opcjonalnie)",
     taskHint:
       "Na dzień są najwyżej 3 główne zadania. W swoim dniu zadanie pojawi się na ekranie Dziś.",
     save: "Zapisz",
     deleteEvent: "Wydarzenie zniknie na dobre.",
-    deleteOne: "Zniknie tylko ten dzień, pozostałe zostaną.",
-    deleteAll: "Znikną wszystkie dni tego wydarzenia, także minione.",
+    deleteSeries: {
+      one: "Zniknie tylko ten dzień, pozostałe zostaną.",
+      following:
+        "Zniknie ten dzień i wszystkie późniejsze. Wcześniejsze zostaną.",
+      all: "Znikną wszystkie dni tego wydarzenia, także minione. Zostaną tylko dni przeniesione lub zmienione osobno.",
+    },
     errors: {
       title: "Nazwa musi mieć 1–80 znaków.",
       date: "Podaj prawidłowy dzień.",
       start: "Podaj początek albo zaznacz Cały dzień.",
-      end: "Koniec musi być później niż początek.",
-      until: "Ostatni dzień nie może być przed wydarzeniem.",
+      end: "Koniec nie może być taki sam jak początek.",
+      until: "Ostatni dzień nie może być przed pierwszym.",
     },
   },
   calendar: {

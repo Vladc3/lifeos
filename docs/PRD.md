@@ -113,7 +113,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | KAL-01 | Události dneška z připojených kalendářů na Dnes, události vybraného dne v Deníku | Celodenní první, pak podle času v místním čase. Opakované, přesunuté a zrušené výskyty se počítají. Bez kalendáře karta není. Check-in události neukazuje |
 | KAL-02 | Připojení kalendáře, který uživatel už má (Google, Apple iCloud, jiný), přes iCal adresu v Nastavení → Kalendář | Jen čtení a jen https (webcal se převede). Adresa je tajná: soubor vedle databáze, mimo zálohy, po uložení se neukazuje. Nejvýš 5 MB a 20 s, dotaz nejvýš jednou za 30 minut nebo tlačítkem. Bez sítě platí poslední obsah s časem |
 | KAL-03 | Obrazovka Kalendář: měsíc nebo týden a vedle vybraný den | V jednom dni vlastní události, události z připojených kalendářů, úkoly, opakované platby (minulé podle zápisů, budoucí podle plánu) a termíny cílů. Bez sledování peněz (FIN-16) platby a cíle chybí. První den týdne jde změnit na neděli, platí to jen tady: série a uložené týdny začínají pondělím |
-| KAL-04 | Vlastní události: název, den, od–do nebo celý den, opakování denně, týdně nebo měsíčně, nepovinný poslední den | Ukládají se jen do appky. Přesun tažením nebo změnou data. U opakované jde změnit, přesunout i smazat jen jeden den, nebo všechny. Tažení mění jen jeden den. 31. v kratším měsíci je jeho poslední den. Dnešní události jsou i na Dnes a v Deníku |
+| KAL-04 | Vlastní události: název, den, od–do nebo celý den, opakování denně, týdně, měsíčně nebo ročně, nepovinný poslední den | Ukládají se jen do appky. Přesun tažením nebo změnou data. U opakované jde změnit, přesunout i smazat jen jeden den, ten den a všechny další, nebo všechny. Konec dřív než začátek znamená další den (noční směna) a ukáže se i v něm. Tažení mění jen jeden den. 31. v kratším měsíci je jeho poslední den. Dnešní události jsou i na Dnes a v Deníku |
 | KAL-05 | Úkoly na libovolný den | Stejná tabulka i limit 3 na den jako DNE-01. Ve svůj den je úkol na Dnes. Na plný den přesunout nejde a appka řekne proč |
 
 ## 5. Finance a finanční cíle
@@ -189,8 +189,8 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | accounts | name, icon, everyday (CALC-14), opening\_balance, archived\_at | opening\_balance null = zůstatek ještě nedoplněný. Název je mezi aktivními jedinečný |
 | transfers | date, amount, from\_account\_id, to\_account\_id, note | amount > 0, účty různé |
 | journal\_entries | date, text, mood, energy | PRIMARY KEY(date), mood a energy 1–5 nebo NULL |
-| events | title, date, start\_time, end\_time, repeat, until, skips | start\_time null = celý den, konec po začátku, until jen s opakováním. Opakovaná událost je jeden řádek, dny počítá `src/lib/planner.ts`. skips = vyjmuté dny |
-| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání), checkin\_journal (chybí = vypnuto) a checkin\_sent\_journal, today\_cards (JSON: karta, sloupec, zobrazená), start\_screen (modul), week\_first\_day (1 nebo 7, jen kalendář) a další |
+| events | title, date, start\_time, end\_time, repeat, until, skips | start\_time null = celý den, konec před začátkem = další den, until jen s opakováním. Opakovaná událost je jeden řádek, dny počítá `src/lib/planner.ts`. skips = vyjmuté dny |
+| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání), checkin\_journal (chybí = vypnuto) a checkin\_sent\_journal, today\_cards (JSON: karta, sloupec, zobrazená), start\_screen (modul), week\_first\_day (1 nebo 7, jen kalendář), planner\_view (month nebo week) a další |
 
 ## 8. UI a design
 
@@ -359,7 +359,7 @@ Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02),
 
 Podle plánu `docs/plans/V2-prehled-zivota.md`:
 
-- KAL-03, KAL-04, KAL-05: vlastní kalendář s úpravami, migrace 0018 (`events`).
+- KAL-03, KAL-04, KAL-05: vlastní kalendář s úpravami, migrace 0018 a 0019 (`events`). Noční směny, roční opakování a „od tohohle dál“ jsou z nálezů simulovaných uživatelů.
 - DNE-01: nedodělaný úkol už po 14 dnech nezmizí a jde odškrtnout nebo smazat jednotlivě. Našel simulovaný uživatel.
 - NAS-02: první den týdne, jen pro kalendář.
 

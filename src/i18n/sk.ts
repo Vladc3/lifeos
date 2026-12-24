@@ -472,7 +472,7 @@ export const sk = (currency: string): Texts => ({
     tasks: "Hlavné úlohy dňa",
     taskTitle: "Nová úloha",
     addTask: "Pridať",
-    tasksFull: "Na deň sú najviac 3 hlavné úlohy.",
+    tasksFull: "Tento deň už má 3 hlavné úlohy.",
     taskError: "Úloha musí mať 1–80 znakov.",
     noTasks: "Na dnešok zatiaľ nemáš žiadnu úlohu.",
     deleteTask: (title: string) => `Zmazať úlohu ${title}`,
@@ -511,7 +511,7 @@ export const sk = (currency: string): Texts => ({
       language:
         "Vyber jazyk a menu. Oboje sa dá neskôr zmeniť v Nastavenia → Všeobecné.",
       overview:
-        "Sedem obrazoviek. Každá sa ti ešte predstaví, keď ju prvýkrát otvoríš.",
+        "Osem obrazoviek. Každá sa ti ešte predstaví, keď ju prvýkrát otvoríš.",
       budget:
         "Koľko máš na účtoch, kedy ti chodia peniaze a čo pravidelne platíš. Z toho appka spočíta, koľko máš na každý deň. Strop a limity kategórií sú nepovinné.",
       habits:
@@ -671,7 +671,7 @@ export const sk = (currency: string): Texts => ({
     movedOne: "Presunul sa len tento deň. Ostatné zostávajú.",
     goal: "Termín cieľa",
     added: "pripojený kalendár",
-    new: "Nové v kalendári",
+    new: "Pridať do kalendára",
     kind: "Čo pridať",
     event: "Udalosť",
     task: "Úloha",
@@ -679,6 +679,11 @@ export const sk = (currency: string): Texts => ({
     editTask: "Upraviť úlohu",
     scope: "Čo zmeniť",
     onlyThisDay: "Len tento deň",
+    following: "Odteraz ďalej",
+    nextDay: "Skončí až na ďalší deň.",
+    fixed: "Platby sa menia v Nastavenia → Peniaze, ciele v Cieľoch.",
+    fixedAdded: "Toto je z pripojeného kalendára, zmeň to tam.",
+    payment: "Pravidelná platba",
     allDays: "Všetky dni",
     name: "Názov",
     date: "Deň",
@@ -690,20 +695,24 @@ export const sk = (currency: string): Texts => ({
       daily: "Každý deň",
       weekly: "Každý týždeň",
       monthly: "Každý mesiac",
+      yearly: "Každý rok",
     },
-    until: "Posledný deň (nepovinné)",
+    until: "Opakovať do (nepovinné)",
     taskHint:
       "Na deň sú najviac 3 hlavné úlohy. Vo svoj deň sa úloha ukáže na Dnes.",
     save: "Uložiť",
     deleteEvent: "Udalosť nadobro zmizne.",
-    deleteOne: "Zmizne len tento deň, ostatné zostanú.",
-    deleteAll: "Zmiznú všetky dni tejto udalosti, aj tie minulé.",
+    deleteSeries: {
+      one: "Zmizne len tento deň, ostatné zostanú.",
+      following: "Zmizne tento deň a všetky neskoršie. Dni pred ním zostanú.",
+      all: "Zmiznú všetky dni tejto udalosti, aj tie minulé. Zostanú len dni presunuté alebo zmenené osobitne.",
+    },
     errors: {
       title: "Názov musí mať 1–80 znakov.",
       date: "Zadaj platný deň.",
       start: "Zadaj začiatok, alebo zaškrtni Celý deň.",
-      end: "Koniec musí byť neskôr ako začiatok.",
-      until: "Posledný deň nemôže byť pred udalosťou.",
+      end: "Koniec nemôže byť rovnaký ako začiatok.",
+      until: "Posledný deň nemôže byť pred prvým.",
     },
   },
   calendar: {

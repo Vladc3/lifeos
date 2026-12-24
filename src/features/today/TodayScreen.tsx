@@ -28,6 +28,7 @@ interface Props {
   onEdit: (transaction: Transaction) => void; // FIN-17
   onOpenGoals: () => void;
   onOpenReview: () => void;
+  onOpenCalendar: () => void;
 }
 
 /** Dnes (PRD kap. 3, DNE-01 až DNE-06): the start screen, a grid of cards. */
@@ -53,7 +54,14 @@ export function TodayScreen(props: Props) {
         <JournalEditor key={today} db={db} date={today} rows={3} />
       </section>
     ),
-    calendar: <CalendarCard today={today} dataVersion={dataVersion} />,
+    calendar: (
+      <CalendarCard
+        db={db}
+        today={today}
+        dataVersion={dataVersion}
+        onOpen={props.onOpenCalendar}
+      />
+    ),
     tasks: <TasksCard db={db} today={today} dataVersion={dataVersion} />,
     money: (
       <MoneyCard

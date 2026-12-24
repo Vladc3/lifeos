@@ -1,4 +1,3 @@
-import { addDays } from "../lib/dates";
 import type { Db } from "./types";
 
 export interface DailyTask {
@@ -20,6 +19,19 @@ export function listTasks(db: Db, date: string): Promise<DailyTask[]> {
   );
 }
 
+/** KAL-05: the tasks of the days in the calendar. */
+export function listTasksBetween(
+  db: Db,
+  from: string,
+  to: string,
+): Promise<DailyTask[]> {
+  return db.select<DailyTask[]>(
+    `SELECT id, date, title, done, position FROM daily_tasks
+     WHERE date BETWEEN $1 AND $2 ORDER BY date, position`,
+    [from, to],
+  );
+}
+
 /** DNE-01: one statement takes the free position, so a 4th task inserts nothing. */
 export async function addTask(
   db: Db,
@@ -30,6 +42,21 @@ export async function addTask(
     `INSERT INTO daily_tasks (date, title, position)
      SELECT $1, $2, ${FREE_POSITION} WHERE ${FREE_POSITION} IS NOT NULL`,
     [date, title],
+  );
+  return result.rowsAffected === 1 ? "ok" : "full";
+}
+
+/** KAL-05: another title or day. A full day refuses it and nothing changes. */
+export async function updateTask(
+  db: Db,
+  id: number,
+  task: { title: string; date: string },
+): Promise<"ok" | "full"> {
+  const result = await db.execute(
+    `UPDATE daily_tasks SET title = $3, date = $1,
+       position = CASE WHEN date = $1 THEN position ELSE ${FREE_POSITION} END
+     WHERE id = $2 AND (date = $1 OR ${FREE_POSITION} IS NOT NULL)`,
+    [task.date, id, task.title],
   );
   return result.rowsAffected === 1 ? "ok" : "full";
 }
@@ -49,14 +76,12 @@ export async function deleteTask(db: Db, id: number): Promise<void> {
   await db.execute("DELETE FROM daily_tasks WHERE id = $1", [id]);
 }
 
-const KEEP_DAYS = 14; // UX-01: how long an unfinished task is offered again
-
-/** DNE-01: undone tasks of the last two weeks, offered for moving to today. */
+/** DNE-01: undone tasks of the days before, until they are done, moved or deleted. */
 export function listUndone(db: Db, today: string): Promise<DailyTask[]> {
   return db.select<DailyTask[]>(
     `SELECT id, date, title, done, position FROM daily_tasks
-     WHERE date >= $1 AND date < $2 AND done = 0 ORDER BY date, position`,
-    [addDays(today, -KEEP_DAYS), today],
+     WHERE date < $1 AND done = 0 ORDER BY date, position`,
+    [today],
   );
 }
 

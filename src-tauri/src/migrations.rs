@@ -106,6 +106,12 @@ pub fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/0017_refund.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 18,
+            description: "events",
+            sql: include_str!("../migrations/0018_events.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

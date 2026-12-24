@@ -3,6 +3,7 @@ import type { ModuleId } from "../lib/shortcuts";
 const paths: Record<ModuleId, string> = {
   today:
     "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1",
+  calendar: "M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4M8 14.5h3",
   habits: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17l2.3 2.3L20.5 15",
   finance: "M4 20V11M9.3 20V5M14.7 20v-7M20 20V8",
   goals:

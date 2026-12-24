@@ -16,6 +16,7 @@ import { GoalsScreen } from "./features/goals/GoalsScreen";
 import { HabitDialog } from "./features/habits/HabitDialog";
 import { HabitsScreen } from "./features/habits/HabitsScreen";
 import { JournalScreen } from "./features/journal/JournalScreen";
+import { PlannerScreen } from "./features/planner/PlannerScreen";
 import { ReviewScreen } from "./features/review/ReviewScreen";
 import { BackupSettings } from "./features/settings/BackupSettings";
 import {
@@ -36,6 +37,7 @@ import {
   isNewHabitShortcut,
   isNewTransactionShortcut,
   moduleForShortcut,
+  shortcutOf,
   type ModuleId,
 } from "./lib/shortcuts";
 import { ScreenIntro } from "./features/ScreenIntro";
@@ -264,7 +266,7 @@ function Shell({ db }: { db: Db }) {
               <ModuleIcon module={module} />
               <span className="flex-1">{ui.modules[module]}</span>
               <kbd className="font-sans text-xs text-text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
-                Ctrl+{MODULES.indexOf(module) + 1}
+                {shortcutOf(module)}
               </kbd>
             </button>
           ))}
@@ -300,6 +302,14 @@ function Shell({ db }: { db: Db }) {
               onEdit={(transaction) => setDialog({ mode: "edit", transaction })}
               onOpenGoals={() => setActive("goals")}
               onOpenReview={() => setActive("review")}
+              onOpenCalendar={() => setActive("calendar")}
+            />
+          ) : active === "calendar" ? (
+            <PlannerScreen
+              db={db}
+              today={today}
+              dataVersion={dataVersion}
+              moneyHidden={moneyHidden}
             />
           ) : active === "finance" ? (
             <FinanceScreen

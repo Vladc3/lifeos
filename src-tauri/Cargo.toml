@@ -1,6 +1,6 @@
 [package]
 name = "life-os"
-version = "1.7.0"
+version = "1.8.0"
 description = "Daypane: lokální app pro návyky a osobní finance"
 authors = ["Vladc3"]
 license = "MIT"

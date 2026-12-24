@@ -18,7 +18,7 @@ const press = (
   ...mods,
 });
 
-describe("moduleForShortcut (PRD kap. 8: Ctrl+1 až Ctrl+7)", () => {
+describe("moduleForShortcut (PRD kap. 8: Ctrl+1 až Ctrl+8)", () => {
   it.each([
     ["Digit1", "today"],
     ["Digit2", "habits"],
@@ -27,6 +27,7 @@ describe("moduleForShortcut (PRD kap. 8: Ctrl+1 až Ctrl+7)", () => {
     ["Digit5", "review"],
     ["Digit6", "journal"],
     ["Digit7", "settings"],
+    ["Digit8", "calendar"],
   ] as const)("Ctrl+%s přepne na %s", (code, module) => {
     expect(moduleForShortcut(press(code))).toBe(module);
   });
@@ -37,7 +38,7 @@ describe("moduleForShortcut (PRD kap. 8: Ctrl+1 až Ctrl+7)", () => {
   });
 
   it.each([
-    ["Ctrl+8", press("Digit8")],
+    ["Ctrl+9", press("Digit9")],
     ["1 bez Ctrl", press("Digit1", { ctrlKey: false })],
     ["Ctrl+Shift+1", press("Digit1", { shiftKey: true })],
     ["Ctrl+Alt+1 (AltGr)", press("Digit1", { altKey: true })],

@@ -2,6 +2,14 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Kalendář (1.8.0)
+
+1. **Pravidlo ulož, dny dopočítej.** Událost „každé úterý“ je jeden řádek v databázi. Jestli na nějaký den připadá, odpoví `occursOn` v `src/lib/planner.ts`. Vyjmuté dny jsou ve stejném řádku, takže přesun celé řady je jeden zápis a nemůže se povést napůl.
+2. **Jedna funkce pro všechny pohledy.** Měsíc, týden, panel dne, Dnes i Deník se ptají `dayItems` (`src/lib/planner.ts`), a proto nemohou ukázat každý něco jiného.
+3. **Tažení bez knihovny.** Tauri si na Windows bere obyčejné přetahování pro soubory. `useDrag` v `src/features/planner/PlannerScreen.tsx` proto sleduje ukazatel samo a den pod ním najde přes `elementFromPoint`.
+
+**Co se zadrhlo:** PR #15 a #16 mířily do větví jiných PR, takže se po sloučení nedostaly do `main`. Příště každý PR rovnou proti `main`.
+
 ## Nové jméno, nastavení a vratky (1.7.0)
 
 1. **Jméno je na Windows i totožnost.** Instalátor pozná starou appku podle jména, takže po přejmenování by vedle sebe běžely dvě nad stejnými daty. `src-tauri/installer/rename.nsh` starou nejdřív odinstaluje a převezme zástupce i spouštění po přihlášení. Složka dat se řídí identifikátorem, a ten zůstal.

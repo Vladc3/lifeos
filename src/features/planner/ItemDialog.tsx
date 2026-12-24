@@ -1,0 +1,311 @@
+import { useState, type FormEvent } from "react";
+import {
+  addTask,
+  deleteTask,
+  updateTask,
+  type DailyTask,
+} from "../../db/dailyTasks";
+import {
+  changeOneDay,
+  createEvent,
+  deleteEvent,
+  skipDay,
+  updateEvent,
+} from "../../db/events";
+import type { Db } from "../../db/types";
+import { ui } from "../../i18n";
+import { isValidDate } from "../../lib/dates";
+import {
+  REPEATS,
+  validateEventForm,
+  type EventForm,
+  type PlannedEvent,
+} from "../../lib/planner";
+import { DeleteButton } from "../DeleteButton";
+import { dialogClass, useModalDialog } from "../useModalDialog";
+
+const t = ui.planner;
+
+export type DialogItem =
+  | { kind: "new" }
+  | { kind: "event"; event: PlannedEvent }
+  | { kind: "task"; task: DailyTask };
+
+const formOf = (item: DialogItem, date: string): EventForm => {
+  const e = item.kind === "event" ? item.event : null;
+  return {
+    title: e?.title ?? (item.kind === "task" ? item.task.title : ""),
+    date,
+    allDay: e !== null && e.start === null,
+    start: e?.start ?? "09:00",
+    end: e ? (e.end ?? "") : "10:00",
+    repeat: e?.repeat ?? "",
+    until: e?.until ?? "",
+  };
+};
+
+/** One hour later, at most the end of the day. */
+const hourAfter = (time: string) =>
+  time < "23:00"
+    ? `${String(Number(time.slice(0, 2)) + 1).padStart(2, "0")}${time.slice(2)}`
+    : "23:59";
+
+/** KAL-04, KAL-05: a new event or task, or a change of one. */
+export function ItemDialog(props: {
+  db: Db;
+  item: DialogItem;
+  date: string; // the day it was opened from
+  onClose: () => void;
+  onSaved: (date: string) => void; // where it is now
+}) {
+  const { db, item, date } = props;
+  const { ref, onCancel } = useModalDialog(props.onClose);
+  const [form, setForm] = useState(() => formOf(item, date));
+  const [kind, setKind] = useState(item.kind === "task" ? "task" : "event");
+  const series = item.kind === "event" && item.event.repeat !== null;
+  const [all, setAll] = useState(false); // of a repeating event
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const set = (change: Partial<EventForm>) =>
+    setForm((old) => ({ ...old, ...change }));
+
+  async function saveTask(): Promise<string | null> {
+    const title = form.title.trim();
+    if (title.length < 1 || title.length > 80) return t.errors.title;
+    if (!isValidDate(form.date)) return t.errors.date;
+    const result =
+      item.kind === "task"
+        ? await updateTask(db, item.task.id, { title, date: form.date })
+        : await addTask(db, form.date, title);
+    return result === "full" ? ui.today.tasksFull : null;
+  }
+
+  async function saveEvent(): Promise<string | null> {
+    const result = validateEventForm(
+      series && !all ? { ...form, repeat: "", until: "" } : form,
+    );
+    if (!result.ok) return t.errors[result.error];
+    if (item.kind !== "event") await createEvent(db, result.value);
+    else if (series && !all)
+      await changeOneDay(db, item.event, date, result.value);
+    else await updateEvent(db, item.event, date, result.value);
+    return null;
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    try {
+      const problem = await (kind === "task" ? saveTask() : saveEvent());
+      setError(problem);
+      if (!problem) return props.onSaved(form.date);
+    } catch {
+      setError(ui.saveError);
+    }
+    setSaving(false);
+  }
+
+  async function remove() {
+    if (item.kind === "task") await deleteTask(db, item.task.id);
+    if (item.kind === "event")
+      await (series && !all
+        ? skipDay(db, item.event.id, date)
+        : deleteEvent(db, item.event.id));
+    props.onSaved(date);
+  }
+
+  const heading =
+    item.kind === "new" ? t.new : kind === "task" ? t.editTask : t.editEvent;
+
+  return (
+    <dialog
+      ref={ref}
+      onCancel={onCancel}
+      aria-labelledby="item-title"
+      className={dialogClass}
+    >
+      <form onSubmit={(e) => void submit(e)} className="space-y-4">
+        <h2 id="item-title" className="text-xl font-semibold">
+          {heading}
+        </h2>
+        {item.kind === "new" && (
+          <Choice
+            label={t.kind}
+            value={kind}
+            options={[
+              ["event", t.event],
+              ["task", t.task],
+            ]}
+            onChange={setKind}
+          />
+        )}
+        {series && (
+          <Choice
+            label={t.scope}
+            value={all ? "all" : "one"}
+            options={[
+              ["one", t.onlyThisDay],
+              ["all", t.allDays],
+            ]}
+            onChange={(value) => setAll(value === "all")}
+          />
+        )}
+        <label className="block">
+          <span className="label">{t.name}</span>
+          <input
+            data-autofocus
+            value={form.title}
+            maxLength={80}
+            onChange={(e) => set({ title: e.target.value })}
+            className="field"
+          />
+        </label>
+        <label className="block">
+          <span className="label">{t.date}</span>
+          <input
+            type="date"
+            value={form.date}
+            onChange={(e) => set({ date: e.target.value })}
+            className="field"
+          />
+        </label>
+        {kind === "task" ? (
+          <p className="text-sm text-text-muted">{t.taskHint}</p>
+        ) : (
+          <>
+            <label className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={form.allDay}
+                onChange={(e) => set({ allDay: e.target.checked })}
+              />
+              {ui.calendar.allDay}
+            </label>
+            {!form.allDay && (
+              <div className="grid grid-cols-2 gap-3">
+                <label>
+                  <span className="label">{t.from}</span>
+                  <input
+                    type="time"
+                    value={form.start}
+                    onChange={(e) => {
+                      const start = e.target.value;
+                      const late = start && form.end && form.end <= start;
+                      set({ start, ...(late && { end: hourAfter(start) }) });
+                    }}
+                    className="field"
+                  />
+                </label>
+                <label>
+                  <span className="label">{t.to}</span>
+                  <input
+                    type="time"
+                    value={form.end}
+                    onChange={(e) => set({ end: e.target.value })}
+                    className="field"
+                  />
+                </label>
+              </div>
+            )}
+            {(!series || all) && (
+              <div className="grid grid-cols-2 gap-3">
+                <label>
+                  <span className="label">{t.repeat}</span>
+                  <select
+                    value={form.repeat}
+                    onChange={(e) =>
+                      set({ repeat: e.target.value as EventForm["repeat"] })
+                    }
+                    className="field"
+                  >
+                    <option value="">{t.repeats.never}</option>
+                    {REPEATS.map((id) => (
+                      <option key={id} value={id}>
+                        {t.repeats[id]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {form.repeat && (
+                  <label>
+                    <span className="label">{t.until}</span>
+                    <input
+                      type="date"
+                      value={form.until}
+                      onChange={(e) => set({ until: e.target.value })}
+                      className="field"
+                    />
+                  </label>
+                )}
+              </div>
+            )}
+          </>
+        )}
+        {error && (
+          <p role="alert" className="text-danger">
+            {error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          {item.kind !== "new" && (
+            <span className="mr-auto">
+              <DeleteButton
+                name={form.title}
+                warning={
+                  item.kind === "task"
+                    ? ui.remove.task
+                    : !series
+                      ? t.deleteEvent
+                      : all
+                        ? t.deleteAll
+                        : t.deleteOne
+                }
+                onDelete={remove}
+              />
+            </span>
+          )}
+          <button type="button" onClick={props.onClose} className="btn">
+            {ui.remove.cancel}
+          </button>
+          <button type="submit" disabled={saving} className="btn btn-primary">
+            {t.save}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+/** Two options side by side; native radios, so arrows work. */
+export function Choice<T extends string>(props: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={props.label}
+      className="inline-flex gap-1 rounded-[0.875rem] border border-border p-1"
+    >
+      {props.options.map(([id, text]) => (
+        <label
+          key={id}
+          className="cursor-pointer rounded-md px-4 py-1.5 text-text-muted transition-colors duration-150 hover:text-text has-checked:bg-text/12 has-checked:text-text has-focus-visible:outline-2"
+        >
+          <input
+            type="radio"
+            name={props.label}
+            className="sr-only"
+            checked={props.value === id}
+            onChange={() => props.onChange(id)}
+          />
+          {text}
+        </label>
+      ))}
+    </div>
+  );
+}

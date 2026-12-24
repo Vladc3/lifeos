@@ -42,29 +42,45 @@ export function parseCalendar(text: string): Calendar {
 }
 
 /** Events of all calendars on a day (YYYY-MM-DD): all-day ones, then by time. */
-export function dayEvents(
+export const dayEvents = (calendars: Calendar[], date: string) =>
+  rangeEvents(calendars, [date])[date];
+
+/** The same for days in a row; the calendars are gone through only once. */
+export function rangeEvents(
   calendars: Calendar[],
-  date: string,
-): CalendarEvent[] {
-  const [year, month, day] = date.split("-").map(Number);
-  const from = new Date(year, month - 1, day);
-  const to = new Date(year, month - 1, day + 1); // not +24 h: the clock changes
-  return calendars
-    .flatMap((calendar) => occurrences(calendar, from, to))
-    .sort(
-      (a, b) =>
-        Number(b.allDay) - Number(a.allDay) ||
-        (a.start ?? "").localeCompare(b.start ?? "") ||
-        a.title.localeCompare(b.title),
-    );
+  dates: string[],
+): Record<string, CalendarEvent[]> {
+  const midnight = (date: string, plus = 0) => {
+    const [year, month, day] = date.split("-").map(Number);
+    return new Date(year, month - 1, day + plus); // not +24 h: the clock changes
+  };
+  const from = midnight(dates[0]);
+  const to = midnight(dates[dates.length - 1], 1);
+  const found = calendars.flatMap((c) => occurrences(c, from, to));
+  return Object.fromEntries(
+    dates.map((date) => [
+      date,
+      found
+        .flatMap(
+          ([title, start, end]) =>
+            onDay(title, start, end, midnight(date), midnight(date, 1)) ?? [],
+        )
+        .sort(
+          (a, b) =>
+            Number(b.allDay) - Number(a.allDay) ||
+            (a.start ?? "").localeCompare(b.start ?? "") ||
+            a.title.localeCompare(b.title),
+        ),
+    ]),
+  );
 }
 
 function occurrences(calendar: Calendar, from: Date, to: Date) {
-  const found: CalendarEvent[] = [];
+  const found: [string | null, ICAL.Time, ICAL.Time][] = [];
   const add = (event: ICAL.Event, start: ICAL.Time, end: ICAL.Time) => {
     if (event.component.getFirstPropertyValue("status") === "CANCELLED") return;
-    const shown = onDay(event.summary, start, end, from, to);
-    if (shown) found.push(shown);
+    if (onDay(event.summary, start, end, from, to))
+      found.push([event.summary, start, end]);
   };
 
   // An occurrence changed on its own is a separate VEVENT with the same UID.

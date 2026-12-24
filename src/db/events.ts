@@ -1,5 +1,7 @@
+import { addDays } from "../lib/dates";
 import {
   shiftSeries,
+  splitSeries,
   type EventInput,
   type PlannedEvent,
 } from "../lib/planner";
@@ -7,7 +9,10 @@ import type { Db } from "./types";
 
 // KAL-04: the user's own events, only in this database.
 
-/** Events that can be on a day of the range (occursOn decides which days). */
+/**
+ * Events that can be on a day of the range (occursOn decides which days). One
+ * from the day before may end in it, after midnight.
+ */
 export function listEvents(
   db: Db,
   from: string,
@@ -16,18 +21,21 @@ export function listEvents(
   return db.select<PlannedEvent[]>(
     `SELECT id, title, date, start_time AS "start", end_time AS "end", repeat, until, skips
      FROM events
-     WHERE date <= $2 AND CASE WHEN repeat IS NULL THEN date >= $1
-       ELSE until IS NULL OR until >= $1 END
+     WHERE date <= $2 AND CASE WHEN repeat IS NULL THEN date >= date($1, '-1 day')
+       ELSE until IS NULL OR until >= date($1, '-1 day') END
      ORDER BY id`,
     [from, to],
   );
 }
 
-export async function createEvent(db: Db, e: EventInput): Promise<void> {
+export async function createEvent(
+  db: Db,
+  e: EventInput & { skips?: string },
+): Promise<void> {
   await db.execute(
-    `INSERT INTO events (title, date, start_time, end_time, repeat, until)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [e.title, e.date, e.start, e.end, e.repeat, e.until],
+    `INSERT INTO events (title, date, start_time, end_time, repeat, until, skips)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [e.title, e.date, e.start, e.end, e.repeat, e.until, e.skips ?? ""],
   );
 }
 
@@ -66,6 +74,31 @@ export async function changeOneDay(
 ): Promise<void> {
   await createEvent(db, { ...input, repeat: null, until: null });
   await skipDay(db, event.id, occurrence);
+}
+
+/** This day of a series and all later ones; the days before stay as they were. */
+export async function changeFollowing(
+  db: Db,
+  event: PlannedEvent,
+  occurrence: string,
+  input: EventInput,
+): Promise<void> {
+  if (occurrence === event.date)
+    return updateEvent(db, event, occurrence, input);
+  await createEvent(db, splitSeries(event, occurrence, input)); // first, as above
+  await deleteFollowing(db, event, occurrence);
+}
+
+export async function deleteFollowing(
+  db: Db,
+  event: PlannedEvent,
+  occurrence: string,
+): Promise<void> {
+  if (occurrence === event.date) return deleteEvent(db, event.id);
+  await db.execute("UPDATE events SET until = $2 WHERE id = $1", [
+    event.id,
+    addDays(occurrence, -1),
+  ]);
 }
 
 export async function deleteEvent(db: Db, id: number): Promise<void> {

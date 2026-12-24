@@ -8,6 +8,8 @@ Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 2. **Jedna funkce pro všechny pohledy.** Měsíc, týden, panel dne, Dnes i Deník se ptají `dayItems` (`src/lib/planner.ts`), a proto nemohou ukázat každý něco jiného.
 3. **Tažení bez knihovny.** Tauri si na Windows bere obyčejné přetahování pro soubory. `useDrag` v `src/features/planner/PlannerScreen.tsx` proto sleduje ukazatel samo a den pod ním najde přes `elementFromPoint`.
 
+**Co našlo zkoušení a testy ne:** oba simulovaní uživatelé narazili na noční směnu a na to, že úprava celé řady přepsala minulost. Testy hlídaly pravidla, která jsem si vymyslel, ne otázku, jestli stačí. `splitSeries` v `src/lib/planner.ts` teď řadu od vybraného dne rozdělí na dvě.
+
 **Co se zadrhlo:** PR #15 a #16 mířily do větví jiných PR, takže se po sloučení nedostaly do `main`. Příště každý PR rovnou proti `main`.
 
 ## Nové jméno, nastavení a vratky (1.7.0)

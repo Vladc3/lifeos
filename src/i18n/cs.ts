@@ -472,7 +472,7 @@ export const cs = (currency: string): Texts => ({
     tasks: "Hlavní úkoly dne",
     taskTitle: "Nový úkol",
     addTask: "Přidat",
-    tasksFull: "Na den jsou nejvýš 3 hlavní úkoly.",
+    tasksFull: "Tenhle den už má 3 hlavní úkoly.",
     taskError: "Úkol musí mít 1–80 znaků.",
     noTasks: "Na dnešek zatím nemáš žádný úkol.",
     deleteTask: (title: string) => `Smazat úkol ${title}`,
@@ -511,7 +511,7 @@ export const cs = (currency: string): Texts => ({
       language:
         "Vyber jazyk a měnu. Obojí jde později změnit v Nastavení → Obecné.",
       overview:
-        "Sedm obrazovek. Každá se ti ještě představí, až ji poprvé otevřeš.",
+        "Osm obrazovek. Každá se ti ještě představí, až ji poprvé otevřeš.",
       budget:
         "Kolik máš na účtech, kdy ti chodí peníze a co pravidelně platíš. Z toho appka spočítá, kolik máš na každý den. Strop a limity kategorií jsou nepovinné.",
       habits:
@@ -670,7 +670,7 @@ export const cs = (currency: string): Texts => ({
     movedOne: "Přesunul se jen tenhle den. Ostatní zůstávají.",
     goal: "Termín cíle",
     added: "připojený kalendář",
-    new: "Nové v kalendáři",
+    new: "Přidat do kalendáře",
     kind: "Co přidat",
     event: "Událost",
     task: "Úkol",
@@ -678,6 +678,11 @@ export const cs = (currency: string): Texts => ({
     editTask: "Upravit úkol",
     scope: "Co změnit",
     onlyThisDay: "Jen tenhle den",
+    following: "Od tohohle dál",
+    nextDay: "Skončí až další den.",
+    fixed: "Platby se mění v Nastavení → Peníze, cíle v Cílech.",
+    fixedAdded: "Tohle je z připojeného kalendáře, změň to tam.",
+    payment: "Pravidelná platba",
     allDays: "Všechny dny",
     name: "Název",
     date: "Den",
@@ -689,20 +694,24 @@ export const cs = (currency: string): Texts => ({
       daily: "Každý den",
       weekly: "Každý týden",
       monthly: "Každý měsíc",
+      yearly: "Každý rok",
     },
-    until: "Poslední den (nepovinné)",
+    until: "Opakovat do (nepovinné)",
     taskHint:
       "Na den jsou nejvýš 3 hlavní úkoly. Ve svůj den se úkol ukáže na Dnes.",
     save: "Uložit",
     deleteEvent: "Událost nadobro zmizí.",
-    deleteOne: "Zmizí jen tenhle den, ostatní zůstanou.",
-    deleteAll: "Zmizí všechny dny téhle události, i ty minulé.",
+    deleteSeries: {
+      one: "Zmizí jen tenhle den, ostatní zůstanou.",
+      following: "Zmizí tenhle den a všechny pozdější. Dny před ním zůstanou.",
+      all: "Zmizí všechny dny téhle události, i ty minulé. Zůstanou jen dny přesunuté nebo změněné zvlášť.",
+    },
     errors: {
       title: "Název musí mít 1–80 znaků.",
       date: "Zadej platný den.",
       start: "Zadej začátek, nebo zaškrtni Celý den.",
-      end: "Konec musí být později než začátek.",
-      until: "Poslední den nemůže být před událostí.",
+      end: "Konec nemůže být stejný jako začátek.",
+      until: "Poslední den nemůže být před prvním.",
     },
   },
   calendar: {

@@ -5,6 +5,7 @@ import {
   occursOn,
   plannedPayments,
   shiftSeries,
+  splitSeries,
   validateEventForm,
   weekDays,
   type EventForm,
@@ -47,6 +48,18 @@ describe("occursOn (KAL-04)", () => {
     expect(
       days(e, ["2026-02-27", "2026-02-28", "2026-03-28", "2026-03-31"]),
     ).toEqual(["2026-02-28", "2026-03-31"]);
+  });
+  it("yearly on the same day, 29 February on the last one", () => {
+    const e = event({ date: "2024-02-29", repeat: "yearly" });
+    expect(
+      days(e, [
+        "2024-03-29",
+        "2026-02-28",
+        "2027-03-01",
+        "2028-02-28",
+        "2028-02-29",
+      ]),
+    ).toEqual(["2026-02-28", "2028-02-29"]);
   });
   it("a day taken out is left out", () => {
     const e = event({ repeat: "weekly", skips: "2026-01-12,2026-01-26," });
@@ -159,10 +172,103 @@ describe("validateEventForm (KAL-04)", () => {
     ["date", { date: "" }],
     ["start", { start: "" }],
     ["end", { end: "09:00" }],
-    ["end", { end: "08:00" }],
     ["until", { repeat: "weekly", until: "2026-12-27" }],
   ] as const)("refuses a wrong %s", (error, change) => {
     expect(validateEventForm(form(change))).toEqual({ ok: false, error });
+  });
+});
+
+it("all days: a series opened late can end before that day, not before its first", () => {
+  const form: EventForm = {
+    title: "Football",
+    date: "2027-02-03",
+    allDay: true,
+    start: "",
+    end: "",
+    repeat: "weekly",
+    until: "2027-01-27",
+  };
+  expect(validateEventForm(form).ok).toBe(false);
+  expect(validateEventForm(form, "2027-01-06").ok).toBe(true);
+  expect(
+    validateEventForm({ ...form, until: "2027-01-05" }, "2027-01-06").ok,
+  ).toBe(false);
+});
+
+describe("an event over midnight (KAL-04)", () => {
+  const shift = event({ title: "Shift", start: "22:00", end: "06:00" });
+  const on = (date: string, e = shift) =>
+    dayItems(date, {
+      tasks: [],
+      events: [e],
+      external: {},
+      payments: [],
+      goals: [],
+    }).map((i) => i.kind === "event" && [i.on, i.start, i.end]);
+  it("is allowed and shows its end on the next day", () => {
+    const form = { title: "Shift", date: "2026-01-05", allDay: false };
+    expect(
+      validateEventForm({
+        ...form,
+        start: "22:00",
+        end: "06:00",
+        repeat: "",
+        until: "",
+      }).ok,
+    ).toBe(true);
+    expect(on("2026-01-05")).toEqual([["2026-01-05", "22:00", "06:00"]]);
+    expect(on("2026-01-06")).toEqual([["2026-01-05", null, "06:00"]]);
+    expect(on("2026-01-07")).toEqual([]);
+  });
+  it("to midnight sharp does not reach the next day", () => {
+    expect(on("2026-01-06", { ...shift, end: "00:00" })).toEqual([]);
+  });
+  it("every night: the end of the last one and the start of the next", () => {
+    expect(on("2026-01-06", { ...shift, repeat: "daily" })).toEqual([
+      ["2026-01-05", null, "06:00"],
+      ["2026-01-06", "22:00", "06:00"],
+    ]);
+  });
+});
+
+describe("splitSeries (KAL-04, this day and later)", () => {
+  const e = event({
+    repeat: "weekly",
+    skips: "2026-01-12,2026-01-26,",
+    until: "2026-06-29",
+  });
+  const input = (change: Partial<EventInput>): EventInput => ({
+    title: e.title,
+    date: "2026-01-19",
+    start: e.start,
+    end: e.end,
+    repeat: e.repeat,
+    until: e.until,
+    ...change,
+  });
+  it("the new series starts on the day, later days taken out stay out", () => {
+    expect(
+      splitSeries(e, "2026-01-19", input({ date: "2026-01-20" })),
+    ).toMatchObject({ date: "2026-01-20", skips: "2026-01-27," });
+  });
+  it("one that no longer repeats is a single event", () => {
+    expect(
+      splitSeries(e, "2026-01-19", input({ repeat: null, until: null })),
+    ).toMatchObject({ date: "2026-01-19", repeat: null, skips: "" });
+  });
+  it("monthly on the 31st, split in February, is on the 31st in March", () => {
+    const monthly = event({ date: "2026-01-31", repeat: "monthly" });
+    const next = {
+      id: 2,
+      ...splitSeries(
+        monthly,
+        "2026-02-28",
+        input({ date: "2026-02-28", repeat: "monthly", until: null }),
+      ),
+    };
+    expect(
+      days(next, ["2026-01-31", "2026-02-28", "2026-03-28", "2026-03-31"]),
+    ).toEqual(["2026-02-28", "2026-03-31"]);
   });
 });
 
@@ -210,7 +316,7 @@ describe("plannedPayments (KAL-03)", () => {
 });
 
 describe("dayItems (KAL-03)", () => {
-  it("all day first, then tasks, then by time; own and added events together", () => {
+  it("events first, all day ones before those with a time; own and added together", () => {
     const items = dayItems("2026-01-05", {
       tasks: [
         { id: 9, date: "2026-01-05", title: "Essay", done: 0, position: 1 },
@@ -241,12 +347,12 @@ describe("dayItems (KAL-03)", () => {
     expect(items.map((i) => i.title)).toEqual([
       "Holiday",
       "Fair",
-      "Holiday fund",
-      "Rent",
-      "Essay",
       "Until six",
       "Standup",
       "Lunch",
+      "Holiday fund",
+      "Essay",
+      "Rent",
     ]);
   });
 });

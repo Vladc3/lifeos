@@ -6,15 +6,17 @@ import {
   type DailyTask,
 } from "../../db/dailyTasks";
 import {
+  changeFollowing,
   changeOneDay,
   createEvent,
   deleteEvent,
+  deleteFollowing,
   skipDay,
   updateEvent,
 } from "../../db/events";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
-import { isValidDate } from "../../lib/dates";
+import { addDays, daysBetween, isValidDate } from "../../lib/dates";
 import {
   REPEATS,
   validateEventForm,
@@ -44,11 +46,19 @@ const formOf = (item: DialogItem, date: string): EventForm => {
   };
 };
 
-/** One hour later, at most the end of the day. */
-const hourAfter = (time: string) =>
-  time < "23:00"
-    ? `${String(Number(time.slice(0, 2)) + 1).padStart(2, "0")}${time.slice(2)}`
-    : "23:59";
+type Scope = "one" | "following" | "all";
+
+const DAY = 24 * 60;
+const minutes = (time: string) =>
+  Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+
+/** The end moves with the start, so the event stays as long as it was. */
+function endAfter(oldStart: string, end: string, start: string): string {
+  if (!oldStart || !end || !start) return end;
+  const at = (minutes(end) - minutes(oldStart) + minutes(start) + DAY) % DAY;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${two(Math.floor(at / 60))}:${two(at % 60)}`;
+}
 
 /** KAL-04, KAL-05: a new event or task, or a change of one. */
 export function ItemDialog(props: {
@@ -63,12 +73,23 @@ export function ItemDialog(props: {
   const [form, setForm] = useState(() => formOf(item, date));
   const [kind, setKind] = useState(item.kind === "task" ? "task" : "event");
   const series = item.kind === "event" && item.event.repeat !== null;
-  const [all, setAll] = useState(false); // of a repeating event
+  const [scope, setScope] = useState<Scope>("one"); // of a repeating event
+  const [untilTouched, setUntilTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const set = (change: Partial<EventForm>) =>
     setForm((old) => ({ ...old, ...change }));
+
+  /** The last day moves along too, so nothing falls off the end of the series. */
+  function setDate(next: string) {
+    const until = item.kind === "event" && item.event.until;
+    const along = until && form.until && isValidDate(next) && !untilTouched;
+    set({
+      date: next,
+      ...(along && { until: addDays(until, daysBetween(date, next)) }),
+    });
+  }
 
   async function saveTask(): Promise<string | null> {
     const title = form.title.trim();
@@ -82,13 +103,18 @@ export function ItemDialog(props: {
   }
 
   async function saveEvent(): Promise<string | null> {
+    const one = series && scope === "one";
     const result = validateEventForm(
-      series && !all ? { ...form, repeat: "", until: "" } : form,
+      one ? { ...form, repeat: "", until: "" } : form,
+      series && scope === "all" && isValidDate(form.date)
+        ? addDays(item.event.date, daysBetween(date, form.date))
+        : undefined,
     );
     if (!result.ok) return t.errors[result.error];
     if (item.kind !== "event") await createEvent(db, result.value);
-    else if (series && !all)
-      await changeOneDay(db, item.event, date, result.value);
+    else if (one) await changeOneDay(db, item.event, date, result.value);
+    else if (series && scope === "following")
+      await changeFollowing(db, item.event, date, result.value);
     else await updateEvent(db, item.event, date, result.value);
     return null;
   }
@@ -110,9 +136,11 @@ export function ItemDialog(props: {
   async function remove() {
     if (item.kind === "task") await deleteTask(db, item.task.id);
     if (item.kind === "event")
-      await (series && !all
-        ? skipDay(db, item.event.id, date)
-        : deleteEvent(db, item.event.id));
+      await (!series || scope === "all"
+        ? deleteEvent(db, item.event.id)
+        : scope === "one"
+          ? skipDay(db, item.event.id, date)
+          : deleteFollowing(db, item.event, date));
     props.onSaved(date);
   }
 
@@ -144,12 +172,13 @@ export function ItemDialog(props: {
         {series && (
           <Choice
             label={t.scope}
-            value={all ? "all" : "one"}
+            value={scope}
             options={[
               ["one", t.onlyThisDay],
+              ["following", t.following],
               ["all", t.allDays],
             ]}
-            onChange={(value) => setAll(value === "all")}
+            onChange={setScope}
           />
         )}
         <label className="block">
@@ -167,12 +196,12 @@ export function ItemDialog(props: {
           <input
             type="date"
             value={form.date}
-            onChange={(e) => set({ date: e.target.value })}
+            onChange={(e) => setDate(e.target.value)}
             className="field"
           />
         </label>
         {kind === "task" ? (
-          <p className="text-sm text-text-muted">{t.taskHint}</p>
+          !error && <p className="text-sm text-text-muted">{t.taskHint}</p>
         ) : (
           <>
             <label className="flex items-center gap-3">
@@ -192,8 +221,10 @@ export function ItemDialog(props: {
                     value={form.start}
                     onChange={(e) => {
                       const start = e.target.value;
-                      const late = start && form.end && form.end <= start;
-                      set({ start, ...(late && { end: hourAfter(start) }) });
+                      set({
+                        start,
+                        end: endAfter(form.start, form.end, start),
+                      });
                     }}
                     className="field"
                   />
@@ -209,7 +240,10 @@ export function ItemDialog(props: {
                 </label>
               </div>
             )}
-            {(!series || all) && (
+            {!form.allDay && form.end && form.end < form.start && (
+              <p className="text-sm text-text-muted">{t.nextDay}</p>
+            )}
+            {(!series || scope !== "one") && (
               <div className="grid grid-cols-2 gap-3">
                 <label>
                   <span className="label">{t.repeat}</span>
@@ -220,7 +254,10 @@ export function ItemDialog(props: {
                     }
                     className="field"
                   >
-                    <option value="">{t.repeats.never}</option>
+                    {/* All days of a series cannot turn into one without a word. */}
+                    {(!series || scope !== "all") && (
+                      <option value="">{t.repeats.never}</option>
+                    )}
                     {REPEATS.map((id) => (
                       <option key={id} value={id}>
                         {t.repeats[id]}
@@ -234,7 +271,10 @@ export function ItemDialog(props: {
                     <input
                       type="date"
                       value={form.until}
-                      onChange={(e) => set({ until: e.target.value })}
+                      onChange={(e) => {
+                        setUntilTouched(true);
+                        set({ until: e.target.value });
+                      }}
                       className="field"
                     />
                   </label>
@@ -258,9 +298,7 @@ export function ItemDialog(props: {
                     ? ui.remove.task
                     : !series
                       ? t.deleteEvent
-                      : all
-                        ? t.deleteAll
-                        : t.deleteOne
+                      : t.deleteSeries[scope]
                 }
                 onDelete={remove}
               />
@@ -294,7 +332,7 @@ export function Choice<T extends string>(props: {
       {props.options.map(([id, text]) => (
         <label
           key={id}
-          className="cursor-pointer rounded-md px-4 py-1.5 text-text-muted transition-colors duration-150 hover:text-text has-checked:bg-text/12 has-checked:text-text has-focus-visible:outline-2"
+          className="cursor-pointer rounded-md px-3 py-1.5 text-text-muted transition-colors duration-150 hover:text-text has-checked:bg-text/12 has-checked:text-text has-focus-visible:outline-2"
         >
           <input
             type="radio"

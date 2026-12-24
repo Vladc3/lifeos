@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { occursOn, type EventInput } from "../lib/planner";
 import {
+  changeFollowing,
   changeOneDay,
   createEvent,
   deleteEvent,
+  deleteFollowing,
   listEvents,
   skipDay,
   updateEvent,
@@ -87,6 +89,65 @@ describe("events (KAL-04)", () => {
     ]);
   });
 
+  const shown = async (dates: string[]) => {
+    const events = await all();
+    return dates.map((d) =>
+      events.filter((e) => occursOn(e, d)).map((e) => e.start),
+    );
+  };
+
+  it("this day and later change, the days before stay as they were", async () => {
+    await createEvent(db, lecture);
+    await changeFollowing(db, await only(), "2026-01-12", {
+      ...lecture,
+      date: "2026-01-12",
+      start: "08:00",
+    });
+    expect(await shown(mondays)).toEqual([["09:00"], ["08:00"], ["08:00"]]);
+  });
+
+  it("from the first day it is the whole series, nothing is left behind", async () => {
+    await createEvent(db, lecture);
+    await changeFollowing(db, await only(), lecture.date, {
+      ...lecture,
+      start: "08:00",
+    });
+    expect(await all()).toHaveLength(1);
+    expect(await shown(mondays)).toEqual([["08:00"], ["08:00"], ["08:00"]]);
+  });
+
+  it("deletes this day and later, or everything from the first one", async () => {
+    await createEvent(db, lecture);
+    await deleteFollowing(db, await only(), "2026-01-12");
+    expect(await shown(mondays)).toEqual([["09:00"], [], []]);
+    await deleteFollowing(db, await only(), lecture.date);
+    expect(await all()).toEqual([]);
+  });
+
+  it("a night shift before the range is listed, its end is in it", async () => {
+    await createEvent(db, {
+      ...lecture,
+      repeat: null,
+      date: "2026-02-28",
+      start: "22:00",
+      end: "06:00",
+    });
+    expect(await listEvents(db, "2026-03-01", "2026-03-31")).toHaveLength(1);
+  });
+
+  it("migration 0019 keeps the events", async () => {
+    const old = createTestDb(18);
+    await createEvent(old, lecture);
+    await skipDay(old, 1, "2026-01-12");
+    const before = await listEvents(old, "2026-01-01", "2026-12-31");
+    old.migrate();
+    expect(await listEvents(old, "2026-01-01", "2026-12-31")).toEqual(before);
+    await deleteEvent(old, 1);
+    await createEvent(old, lecture);
+    const [next] = await listEvents(old, "2026-01-01", "2026-12-31");
+    expect(next.id).toBe(2); // an id is never used again
+  });
+
   it("all days of a series move together", async () => {
     await createEvent(db, lecture);
     await skipDay(db, 1, "2026-01-12");
@@ -105,7 +166,7 @@ describe("events (KAL-04)", () => {
     ["a day that does not exist", { date: "2026-02-30" }],
     ["a time that does not exist", { start: "25:00", end: null }],
     ["an end without a start", { start: null }],
-    ["an end before the start", { end: "08:00" }],
+    ["an end at the start", { end: "09:00" }],
     ["an end of nothing repeating", { repeat: null, until: "2026-02-01" }],
   ])("the database refuses %s", async (_, change) => {
     await expect(createEvent(db, { ...lecture, ...change })).rejects.toThrow();

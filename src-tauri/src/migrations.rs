@@ -112,6 +112,12 @@ pub fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/0018_events.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 19,
+            description: "overnight",
+            sql: include_str!("../migrations/0019_overnight.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

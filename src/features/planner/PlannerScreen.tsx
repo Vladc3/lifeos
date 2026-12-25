@@ -10,6 +10,7 @@ import { changeOneDay, updateEvent } from "../../db/events";
 import { loadPlan } from "../../db/planner";
 import { getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
+import { undoableEvent, undoableTask } from "../../db/undo";
 import { ui } from "../../i18n";
 import {
   addDays,
@@ -31,9 +32,10 @@ import {
   type PlanData,
 } from "../../lib/planner";
 import { paymentDate } from "../../lib/recurring";
+import { isUndoShortcut } from "../../lib/shortcuts";
 import { timeText, useCalendarRange } from "../calendar";
 import { ModuleIcon } from "../ModuleIcon";
-import { Choice, ItemDialog, type DialogItem } from "./ItemDialog";
+import { Choice, ItemDialog, type DialogItem, type Undo } from "./ItemDialog";
 
 const t = ui.planner;
 const IN_CELL = 3; // items a day of the month shows, the rest is in the panel
@@ -55,6 +57,7 @@ export function PlannerScreen(props: {
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [undo, setUndo] = useState<Undo | null>(null);
   /** Another day: what was said about the last change is over. */
   function setSelected(date: string) {
     setDay(date);
@@ -112,6 +115,14 @@ export function PlannerScreen(props: {
     setVersion((v) => v + 1);
   }
 
+  function takeBack({ back }: Undo) {
+    setUndo(null);
+    void run(async () => {
+      if ((await back()) === "full") throw new Full();
+      return t.undone;
+    });
+  }
+
   const move = (item: DayItem, date: string, target: string) => {
     const movable = item.kind === "task" || item.kind === "event";
     if (movable) setDay(target);
@@ -119,17 +130,22 @@ export function PlannerScreen(props: {
       if (!movable) return item.kind === "external" ? t.fixedAdded : t.fixed;
       if (item.kind === "task") {
         const { id, title } = item.task;
-        if ((await updateTask(db, id, { title, date: target })) === "full")
-          throw new Full();
+        const back = await undoableTask(db, item.task, async () => {
+          if ((await updateTask(db, id, { title, date: target })) === "full")
+            throw new Full();
+        });
+        setUndo({ text: t.moved, back });
       } else if (item.kind === "event") {
         // By its end after midnight it can be held on the day after it starts.
         const to = addDays(item.on, daysBetween(date, target));
-        const change = { ...item.event, date: to };
-        if (item.event.repeat) {
-          await changeOneDay(db, item.event, item.on, change);
-          return t.movedOne;
-        }
-        await updateEvent(db, item.event, item.on, change);
+        const { event, on } = item;
+        const change = { ...event, date: to };
+        const back = await undoableEvent(db, event, () =>
+          event.repeat
+            ? changeOneDay(db, event, on, change)
+            : updateEvent(db, event, on, change),
+        );
+        setUndo({ text: event.repeat ? t.movedOne : t.moved, back });
       }
     });
   };
@@ -362,19 +378,65 @@ export function PlannerScreen(props: {
         </section>
       </div>
       {drag.ghost}
+      {undo && (
+        <UndoToast
+          undo={undo}
+          onUndo={() => takeBack(undo)}
+          onEnd={() => setUndo(null)}
+        />
+      )}
       {dialog && (
         <ItemDialog
           db={db}
           item={dialog.item}
           date={dialog.date}
           onClose={() => setDialog(null)}
-          onSaved={(date) => {
+          onSaved={(date, undo) => {
             setDialog(null);
             setSelected(date);
+            setUndo(undo);
             void run(async () => undefined);
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** SYS-07: ten seconds to change one's mind, also with Ctrl+Z. */
+function UndoToast(props: {
+  undo: Undo;
+  onUndo: () => void;
+  onEnd: () => void;
+}) {
+  const { undo } = props;
+  const latest = useRef(props);
+  useEffect(() => {
+    latest.current = props;
+  });
+  useEffect(() => {
+    const end = setTimeout(() => latest.current.onEnd(), 10_000);
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (!isUndoShortcut(event)) return;
+      if (document.querySelector("dialog[open]")) return; // a text field there
+      event.preventDefault();
+      latest.current.onUndo();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(end);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [undo]);
+  return (
+    <div
+      role="status"
+      className="panel fixed top-auto bottom-5 left-1/2 z-20 flex max-w-[calc(100vw-2.5rem)] -translate-x-1/2 items-center gap-4 py-3 [--pane:#0c0f13]"
+    >
+      <span>{undo.text}</span>
+      <button type="button" className="btn" onClick={props.onUndo}>
+        {t.undo}
+      </button>
     </div>
   );
 }

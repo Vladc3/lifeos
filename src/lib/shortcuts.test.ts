@@ -4,6 +4,7 @@ import {
   isNewTransactionShortcut,
   moduleForShortcut,
   type ShortcutEvent,
+  isUndoShortcut,
 } from "./shortcuts";
 
 const press = (
@@ -77,4 +78,16 @@ describe("isNewHabitShortcut (PRD kap. 8: Ctrl+Shift+N, HAB-01)", () => {
   ])("%s není nový návyk", (_label, event) => {
     expect(isNewHabitShortcut(event)).toBe(false);
   });
+});
+
+it("Ctrl+Z goes by the letter, so it works on a Czech keyboard (SYS-07)", () => {
+  const press = {
+    ctrlKey: true,
+    shiftKey: false,
+    altKey: false,
+    metaKey: false,
+  };
+  expect(isUndoShortcut({ ...press, key: "z" })).toBe(true);
+  expect(isUndoShortcut({ ...press, key: "y" })).toBe(false);
+  expect(isUndoShortcut({ ...press, key: "z", shiftKey: true })).toBe(false);
 });

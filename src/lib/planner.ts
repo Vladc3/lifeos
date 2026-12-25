@@ -16,6 +16,9 @@ import { paymentDate, type RecurringSchedule } from "./recurring";
 export const REPEATS = ["daily", "weekly", "monthly", "yearly"] as const;
 export type Repeat = (typeof REPEATS)[number];
 
+export const REMINDS = [0, 10, 60, 1440] as const;
+export type Remind = (typeof REMINDS)[number];
+
 export interface EventInput {
   title: string;
   date: string; // the first day of a repeating one
@@ -23,6 +26,7 @@ export interface EventInput {
   end: string | null; // before the start = on the next day
   repeat: Repeat | null;
   until: string | null; // the last day it can be on
+  remind: Remind | null; // KAL-06: minutes before the start, null = never
 }
 
 export interface PlannedEvent extends EventInput {
@@ -124,6 +128,7 @@ export interface EventForm {
   end: string;
   repeat: Repeat | "";
   until: string;
+  remind: `${Remind}` | "";
 }
 
 export type EventError = "title" | "date" | "start" | "end" | "until";
@@ -142,6 +147,7 @@ export function validateEventForm(
   if (start && end === start) return fail("end");
   const until = (form.repeat && form.until) || null;
   if (until && (!isValidDate(until) || until < first)) return fail("until");
+  const before = form.remind === "" ? null : (Number(form.remind) as Remind);
   return {
     ok: true,
     value: {
@@ -151,6 +157,8 @@ export function validateEventForm(
       end,
       repeat: form.repeat || null,
       until,
+      // All day: that day or the day before, minutes make no sense there.
+      remind: before && !start && before < 1440 ? 0 : before,
     },
   };
 }

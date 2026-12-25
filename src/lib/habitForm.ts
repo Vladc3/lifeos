@@ -19,6 +19,7 @@ export interface HabitFormValues {
   minValue: string;
   atMost: boolean; // HAB-11
   perWeek: boolean; // HAB-12, with weekly_count
+  remindAt: string; // HAB-13, "" = no reminder
 }
 
 export type HabitFormResult =
@@ -43,6 +44,7 @@ export const emptyHabitForm: HabitFormValues = {
   minValue: "",
   atMost: false,
   perWeek: false,
+  remindAt: "",
 };
 
 const words = ui.habits.templates;
@@ -166,6 +168,9 @@ export function validateHabitForm(values: HabitFormValues): HabitFormResult {
       min_value: minValue,
       at_most: atMost ? 1 : 0,
       per_week: perWeek ? 1 : 0,
+      remind_at: /^([01]\d|2[0-3]):[0-5]\d$/.test(values.remindAt)
+        ? values.remindAt
+        : null,
     },
   };
 }

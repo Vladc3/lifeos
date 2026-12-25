@@ -1,6 +1,6 @@
 # Daypane – PRD
 
-Verze 1.8 · 2026-12-24 · vlastník: Vova
+Verze 1.8.1 · 2026-12-25 · vlastník: Vova
 
 ## 1. Přehled
 
@@ -48,7 +48,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 - zápis do cizího kalendáře a přihlašování účtem Google nebo Apple
 - cloud sync, více uživatelů, mobilní verze
 - AI funkce
-- připomínka v samostatném čase pro každý návyk (MVP má jen 2 denní check-iny, HAB-07)
+- připomínka v samostatném čase pro každý návyk (od 1.8.1 je, HAB-13)
 - přepočet měn a účty v různých měnách (jazyky a volba měny jsou od 1.2, NFR-09)
 - šifrování databáze (SQLCipher): tauri-plugin-sql ho nepodporuje, ochranu dat na disku zajišťuje šifrování disku v OS
 - modul Škola (deadliny, maturita) a měsíční report návyky × finance (plánováno po MVP)
@@ -94,6 +94,7 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 | HAB-10 | Automatický návyk „Den bez utrácení“ | Stav se počítá z transakcí podle CALC-10 a ručně nejde změnit |
 | HAB-11 | Návyk, kde je cíl strop („nejvýš 5 cigaret“) | Zaškrtávátko u typu počet/čas. Splněno = zapsaná hodnota ≤ cíl, i 0. Minimum nemá. Klik na Dnes i v matici se vždy zeptá na číslo |
 | HAB-12 | Cíl jako součet za týden („25 km týdně“) | Frekvence „Součet za týden“ u typu počet/čas. Každé zapsané číslo se přičte bez ohledu na dny a rozdělení. Týden je splněný, když součet ≥ cíl. Nemá minimum ani strop. Změna cíle přepočítá i minulé týdny (s varováním). Klik na Dnes se zeptá na číslo |
+| HAB-13 | Připomenutí návyku ve vlastní čas | Nepovinné. Přijde jen v den, kdy jde návyk zapsat, a jen když zapsaný není. Jako HAB-07 se později neposílá |
 | REV-01 | Týdenní review | V neděli se na Dnes nabídne review aktuálního týdne. 3 textová pole: co šlo, co nešlo, co změním. V modulu Review jde vyplnit nebo upravit review kteréhokoli minulého týdne (jedno na týden) |
 | REV-02 | Přehled týdne v review | Konzistence každého návyku za týden + celkové výdaje týdne podle kategorií |
 | REV-03 | Historie review | Seznam minulých review, řazeno od nejnovějšího |
@@ -110,11 +111,12 @@ App se používá ráno (plán dne, kolik můžu utratit) a večer (dopsat návy
 
 | ID | Požadavek | Pravidla |
 |---|---|---|
-| KAL-01 | Události dneška z připojených kalendářů na Dnes, události vybraného dne v Deníku | Celodenní první, pak podle času v místním čase. Opakované, přesunuté a zrušené výskyty se počítají. Bez kalendáře karta není. Check-in události neukazuje |
+| KAL-01 | Události dneška z připojených kalendářů na Dnes, události vybraného dne v Deníku | Celodenní první, pak podle času v místním čase. Opakované, přesunuté a zrušené výskyty se počítají. Bez kalendáře karta není. Pod dneškem jsou i zítřejší události. Check-in události neukazuje |
 | KAL-02 | Připojení kalendáře, který uživatel už má (Google, Apple iCloud, jiný), přes iCal adresu v Nastavení → Kalendář | Jen čtení a jen https (webcal se převede). Adresa je tajná: soubor vedle databáze, mimo zálohy, po uložení se neukazuje. Nejvýš 5 MB a 20 s, dotaz nejvýš jednou za 30 minut nebo tlačítkem. Bez sítě platí poslední obsah s časem |
 | KAL-03 | Obrazovka Kalendář: měsíc nebo týden a vedle vybraný den | V jednom dni vlastní události, události z připojených kalendářů, úkoly, opakované platby (minulé podle zápisů, budoucí podle plánu) a termíny cílů. Bez sledování peněz (FIN-16) platby a cíle chybí. První den týdne jde změnit na neděli, platí to jen tady: série a uložené týdny začínají pondělím |
 | KAL-04 | Vlastní události: název, den, od–do nebo celý den, opakování denně, týdně, měsíčně nebo ročně, nepovinný poslední den | Ukládají se jen do appky. Přesun tažením nebo změnou data. U opakované jde změnit, přesunout i smazat jen jeden den, ten den a všechny další, nebo všechny. Konec dřív než začátek znamená další den (noční směna) a ukáže se i v něm. Tažení mění jen jeden den. 31. v kratším měsíci je jeho poslední den. Dnešní události jsou i na Dnes a v Deníku |
 | KAL-05 | Úkoly na libovolný den | Stejná tabulka i limit 3 na den jako DNE-01. Ve svůj den je úkol na Dnes. Na plný den přesunout nejde a appka řekne proč |
+| KAL-06 | Připomenutí vlastní události | Nikdy, na začátku, 10 minut, hodinu nebo den předem, celodenní v 9:00 ten den nebo den předem. Nová událost má 10 minut. Zmeškané po uspání nebo startu přijde, dokud událost nezačala. Zamčená app (NFR-06) neukáže název ani čas. Události z připojených kalendářů připomíná jejich vlastní appka |
 
 ## 5. Finance a finanční cíle
 
@@ -190,7 +192,7 @@ SQLite, jeden soubor `life-os.db` v Tauri app config dir (NFR-03). Vývojová a 
 | transfers | date, amount, from\_account\_id, to\_account\_id, note | amount > 0, účty různé |
 | journal\_entries | date, text, mood, energy | PRIMARY KEY(date), mood a energy 1–5 nebo NULL |
 | events | title, date, start\_time, end\_time, repeat, until, skips | start\_time null = celý den, konec před začátkem = další den, until jen s opakováním. Opakovaná událost je jeden řádek, dny počítá `src/lib/planner.ts`. skips = vyjmuté dny |
-| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání), checkin\_journal (chybí = vypnuto) a checkin\_sent\_journal, today\_cards (JSON: karta, sloupec, zobrazená), start\_screen (modul), week\_first\_day (1 nebo 7, jen kalendář), planner\_view (month nebo week) a další |
+| settings | key, value | onboarding\_started, onboarding\_done, monthly\_budget (haléře), pin\_hash, checkin\_morning a checkin\_evening (`HH:MM`, chybí = 07:30 / 21:00, prázdné = vypnuto), checkin\_sent\_morning a checkin\_sent\_evening (datum odeslání), checkin\_journal (chybí = vypnuto) a checkin\_sent\_journal, today\_cards (JSON: karta, sloupec, zobrazená), start\_screen (modul), week\_first\_day (1 nebo 7, jen kalendář), planner\_view (month nebo week), reminded\_until, update\_waiting, update\_notified, news\_seen a další |
 
 ## 8. UI a design
 
@@ -256,7 +258,7 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | NFR-02 | Offline. Žádná síťová volání, žádná telemetrie. Dvě výjimky: kontrola a stažení nové verze z GitHubu (SYS-04), jde vypnout, a stažení kalendáře z adresy, kterou uživatel sám přidal (KAL-02). Bez přidaného kalendáře se nic nestahuje |
 | NFR-03 | Data jen v Tauri app config dir, kam DB ukládá tauri-plugin-sql (Linux `~/.config/<identifier>`, Windows `%APPDATA%\<identifier>`), žádné cesty natvrdo |
 | NFR-04 | Start aplikace do 2 s, zápis transakce nebo návyku do 5 s od otevření formuláře |
-| NFR-05 | Záloha: Nastavení → Exportovat zálohu (`VACUUM INTO` do zvolené složky, ne kopie otevřeného souboru) a Obnovit ze zálohy. Obnova soubor nejdřív zkontroluje, data vymění až při restartu, původní DB nechá vedle a zachová současný PIN |
+| NFR-05 | Záloha: Nastavení → Exportovat zálohu (`VACUUM INTO` do zvolené složky, ne kopie otevřeného souboru) a Obnovit ze zálohy. Obnova soubor nejdřív zkontroluje, data vymění až při restartu, původní DB nechá vedle a zachová současný PIN. Navíc si appka jednou denně sama udělá zálohu do složky `auto-backup` vedle databáze a nechá posledních 7 |
 | NFR-06 | Volitelný PIN zámek při spuštění. Ukládá se jen hash PINu (Argon2 nebo bcrypt) v settings, nikdy plain text. 4–12 číslic, změna a vypnutí chtějí současný PIN. PIN je zámek obrazovky, ne šifrování. DB se nešifruje (kap. 2) |
 | NFR-07 | Veškeré SQL parametrizované, vstupy validované na hranici UI → DB |
 | NFR-08 | Ovládatelné klávesnicí, viditelný fokus |
@@ -266,6 +268,8 @@ Hlavní číslo na Dnes má 60 px, ostatní velká čísla 32–48 px.
 | SYS-03 | Běží jen jedna instance. Druhé spuštění ukáže okno první instance a skončí (tauri-plugin-sql nemá busy_timeout, dva procesy nad jednou DB by dostaly `SQLITE_BUSY`) |
 | SYS-04 | Aktualizace: appka se nejvýš jednou denně zeptá GitHubu na novou verzi (jde vypnout v Nastavení → Systém, tam je i ruční kontrola). Nainstaluje ji až po kliknutí, předtím uloží zálohu do složky s daty. Bez zálohy nebo s neplatným podpisem se nic nezmění. Nepovedená automatická kontrola mlčí. Na Linuxu se sám vymění jen AppImage, jinak appka pošle na GitHub |
 | SYS-05 | Smazat jde všechno, co uživatel založí. Appka se vždy zeptá a řekne, co zmizí spolu s tím: návyk se zapsanými dny, cíl a investice s vklady. Opakovaná platba jde smazat, dokud z ní nevznikla transakce, účet, dokud ho nic nepoužívá (poslední aktivní nikdy), kategorie podle FIN-03. Jinak appka řekne proč a zůstává archiv |
+| SYS-06 | Okno s novou verzí a „co je nového“ | Nová verze se ukáže v rohu každé obrazovky. Kontroluje se i ze skryté appky, a když okno není aktivní, přijde jednou za verzi systémové upozornění. Čekající verze se po restartu nabídne znovu. Po aktualizaci se jednou ukáže, co je nového, novému uživateli ne |
+| SYS-07 | Vrátit změnu v kalendáři | Přesun, úprava a smazání události nebo úkolu jdou 10 sekund vrátit tlačítkem nebo Ctrl+Z. Úkol se nevrátí na den, který se mezitím zaplnil, a appka to řekne |
 | NAS-01 | Nastavení po částech: Obecné, Dnes, Peníze, Kalendář, Data a zabezpečení | Bez sledování peněz (FIN-16) zůstane v Penězích jen vypínač |
 | NAS-02 | Karty na Dnes, obrazovka po spuštění, připomínka deníku | Každou kartu jde skrýt a posunout i do druhého sloupce, z klávesnice i myší. Obrazovka po spuštění je výchozí Dnes; klik na připomínku otevře vždy Dnes. Připomínka deníku má vlastní čas, výchozí je vypnutá, nepřijde, když už je dnes zapsáno, a večerní check-in pak na deník neupozorňuje |
 
@@ -310,6 +314,7 @@ Každá fáze končí spustitelnou verzí, zelenými testy a tagem verze.
 | Týdenní součet a výplata | 1.6.0 | HAB-12, FIN-17. Plán: `docs/plans/HAB-12-tydenni-soucet.md` |
 | Daypane | 1.7.0 | PUB-06, FIN-19, NAS-01, NAS-02. Plán: `docs/plans/V2-prehled-zivota.md` |
 | Kalendář | 1.8.0 | KAL-03 až KAL-05. Plán: `docs/plans/V2-prehled-zivota.md` |
+| Drobnosti | 1.8.1 | KAL-06, HAB-13, SYS-06, SYS-07. Plán: `docs/plans/SYS-06-drobnosti.md` |
 | Cíle na účtech | po 2.0.0 | Druhá část plánu `docs/plans/FIN-13-ucty.md` |
 
 **Výchozí kategorie** (limit nastaví uživatel v ONB-02):
@@ -354,6 +359,14 @@ Vyřešené ve v0.8: Q8 vratka se zapisuje jako příjem, výdaje kategorie se n
 Vyřešené ve v0.5: Q4 SQL testy ve Vitest proti `node:sqlite` v paměti se stejnými migracemi (plán fáze 1, D1).
 
 Vyřešené ve v0.4: Q1 `rest` jen dopředu (CALC-02), Q2 `min_value` (CALC-02), Q3 fáze u `weekly_count` (CALC-05), Q5 review kdykoli zpětně (REV-01).
+
+## Změny ve verzi 1.8.1
+
+Podle plánu `docs/plans/SYS-06-drobnosti.md`, zadal vlastník 2026-12-25:
+
+- Nové KAL-06, HAB-13, SYS-06 a SYS-07. Migrace 0020 přidává `events.remind` a `habits.remind_at`.
+- KAL-01: zítřejší události na Dnes. NFR-05: automatická denní záloha. HAB-07: tlačítko na vyzkoušení upozornění. NFR-08: přehled zkratek v Nastavení → Obecné.
+- SYS-04: čekající verze se hledá znovu i po restartu ve stejný den, jinak by do zítřka zmizela.
 
 ## Změny ve verzi 1.8
 

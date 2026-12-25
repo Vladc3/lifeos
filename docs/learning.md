@@ -2,6 +2,16 @@
 
 Zápisky po každé fázi. Krátce: co, proč, kde v kódu.
 
+## Drobnosti (1.8.1)
+
+1. **Připomenutí se ptá „co přibylo od minula“.** `dueEvents` v `src/lib/reminders.ts` porovná poslední kontrolu s teď. Proto po uspání počítače přijde i zmeškané připomenutí a žádné nepřijde dvakrát.
+2. **Vrátit zpátky = zapamatovat si řádek před změnou.** `undoableEvent` v `src/db/undo.ts` nemusí vědět, jestli šlo o přesun, rozdělení řady nebo smazání. Vrátí původní řádek a smaže, co změna vytvořila.
+3. **Záloha dostane jméno, až když je celá.** Píše se do souboru `.part` a přejmenuje se na konci (`finish` v `src-tauri/src/autobackup.rs`). Přerušená kopie se tak nikdy netváří jako záloha.
+
+**Co našel test:** databáze číslo smazaného úkolu použije znovu. První verze vrácení by proto přepsala jiný, nový úkol.
+
+**Co našlo okno a testy ne:** okénko s aktualizací bylo přes celou výšku, protože zdědilo `top: 0`. Vzhled se musí vidět.
+
 ## Kalendář (1.8.0)
 
 1. **Pravidlo ulož, dny dopočítej.** Událost „každé úterý“ je jeden řádek v databázi. Jestli na nějaký den připadá, odpoví `occursOn` v `src/lib/planner.ts`. Vyjmuté dny jsou ve stejném řádku, takže přesun celé řady je jeden zápis a nemůže se povést napůl.

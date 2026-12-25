@@ -36,8 +36,17 @@ describe("validateHabitForm (HAB-01, NFR-07)", () => {
         min_value: 1,
         at_most: 0,
         per_week: 0,
+        remind_at: null,
       },
     });
+  });
+
+  it("keeps its own reminder time, a broken one is none (HAB-13)", () => {
+    const at = (remindAt: string) => {
+      const result = validateHabitForm({ ...reading, remindAt });
+      return result.ok && result.value.remind_at;
+    };
+    expect([at("18:00"), at(""), at("25:00")]).toEqual(["18:00", null, null]);
   });
 
   it("drops target, unit and min value of a yes/no habit", () => {

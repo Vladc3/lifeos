@@ -15,9 +15,11 @@ import {
   updateEvent,
 } from "../../db/events";
 import type { Db } from "../../db/types";
+import { undoableEvent, undoableTask } from "../../db/undo";
 import { ui } from "../../i18n";
 import { addDays, daysBetween, isValidDate } from "../../lib/dates";
 import {
+  REMINDS,
   REPEATS,
   validateEventForm,
   type EventForm,
@@ -43,8 +45,15 @@ const formOf = (item: DialogItem, date: string): EventForm => {
     end: e ? (e.end ?? "") : "10:00",
     repeat: e?.repeat ?? "",
     until: e?.until ?? "",
+    remind: !e ? "10" : e.remind === null ? "" : `${e.remind}`,
   };
 };
+
+/** SYS-07: what was done and the way back. */
+export interface Undo {
+  text: string;
+  back: () => Promise<unknown>; // "full" = the day has no room any more
+}
 
 type Scope = "one" | "following" | "all";
 
@@ -66,7 +75,7 @@ export function ItemDialog(props: {
   item: DialogItem;
   date: string; // the day it was opened from
   onClose: () => void;
-  onSaved: (date: string) => void; // where it is now
+  onSaved: (date: string, undo: Undo | null) => void; // where it is now
 }) {
   const { db, item, date } = props;
   const { ref, onCancel } = useModalDialog(props.onClose);
@@ -119,14 +128,30 @@ export function ItemDialog(props: {
     return null;
   }
 
+  /** Something new has no way back, it can be deleted. */
+  async function undoable(
+    text: string,
+    change: () => Promise<unknown>,
+  ): Promise<Undo | null> {
+    if (item.kind === "task")
+      return { text, back: await undoableTask(db, item.task, change) };
+    if (item.kind === "event")
+      return { text, back: await undoableEvent(db, item.event, change) };
+    await change();
+    return null;
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (saving) return;
     setSaving(true);
     try {
-      const problem = await (kind === "task" ? saveTask() : saveEvent());
-      setError(problem);
-      if (!problem) return props.onSaved(form.date);
+      const result: { problem: string | null } = { problem: null };
+      const undo = await undoable(t.saved, async () => {
+        result.problem = await (kind === "task" ? saveTask() : saveEvent());
+      });
+      setError(result.problem);
+      if (!result.problem) return props.onSaved(form.date, undo);
     } catch {
       setError(ui.saveError);
     }
@@ -134,14 +159,16 @@ export function ItemDialog(props: {
   }
 
   async function remove() {
-    if (item.kind === "task") await deleteTask(db, item.task.id);
-    if (item.kind === "event")
-      await (!series || scope === "all"
-        ? deleteEvent(db, item.event.id)
-        : scope === "one"
-          ? skipDay(db, item.event.id, date)
-          : deleteFollowing(db, item.event, date));
-    props.onSaved(date);
+    const undo = await undoable(t.deleted, async () => {
+      if (item.kind === "task") await deleteTask(db, item.task.id);
+      if (item.kind === "event")
+        await (!series || scope === "all"
+          ? deleteEvent(db, item.event.id)
+          : scope === "one"
+            ? skipDay(db, item.event.id, date)
+            : deleteFollowing(db, item.event, date));
+    });
+    props.onSaved(date, undo);
   }
 
   const heading =
@@ -243,6 +270,29 @@ export function ItemDialog(props: {
             {!form.allDay && form.end && form.end < form.start && (
               <p className="text-sm text-text-muted">{t.nextDay}</p>
             )}
+            <label className="block">
+              <span className="label">{t.remind}</span>
+              <select
+                value={
+                  form.allDay && (form.remind === "10" || form.remind === "60")
+                    ? "0"
+                    : form.remind
+                }
+                onChange={(e) =>
+                  set({ remind: e.target.value as EventForm["remind"] })
+                }
+                className="field"
+              >
+                <option value="">{t.reminds.never}</option>
+                {REMINDS.filter(
+                  (m) => !form.allDay || m === 0 || m === 1440,
+                ).map((m) => (
+                  <option key={m} value={m}>
+                    {(form.allDay ? t.remindsAllDay : t.reminds)[m as 0 | 1440]}
+                  </option>
+                ))}
+              </select>
+            </label>
             {(!series || scope !== "one") && (
               <div className="grid grid-cols-2 gap-3">
                 <label>

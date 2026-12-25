@@ -9,7 +9,7 @@ export interface DailyTask {
 }
 
 // Smallest free position (1–3) on day $1, NULL when the day is full (F2, E4).
-const FREE_POSITION = `(SELECT p FROM (SELECT 1 AS p UNION ALL SELECT 2 UNION ALL SELECT 3)
+export const FREE_POSITION = `(SELECT p FROM (SELECT 1 AS p UNION ALL SELECT 2 UNION ALL SELECT 3)
   WHERE p NOT IN (SELECT position FROM daily_tasks WHERE date = $1) ORDER BY p LIMIT 1)`;
 
 export function listTasks(db: Db, date: string): Promise<DailyTask[]> {

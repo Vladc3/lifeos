@@ -344,3 +344,10 @@ it("HAB-12: the total for the week is stored and can be switched off", async () 
     weekly_target: 3,
   });
 });
+
+it("a habit keeps its own reminder time (HAB-13)", async () => {
+  const id = await createHabit(db, { ...sleep, remind_at: "22:30" }, TODAY);
+  expect((await listHabits(db))[0]?.remind_at).toBe("22:30");
+  await updateHabit(db, id as number, { ...sleep, remind_at: null });
+  expect((await listHabits(db))[0]?.remind_at).toBeNull();
+});

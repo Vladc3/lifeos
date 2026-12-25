@@ -151,7 +151,11 @@ export function CalendarCard(props: {
   onOpen: () => void;
 }) {
   const day = useDayEvents(props.db, props.today, props.dataVersion);
-  if (!day.connected && day.events.length === 0) return null;
+  const next = addDays(props.today, 1);
+  const tomorrow = useDayEvents(props.db, next, props.dataVersion)
+    .events // The end of a night shift is already in today.
+    .filter((e) => e.start !== null || e.end === null);
+  if (!day.connected && day.events.length + tomorrow.length === 0) return null;
   return (
     <section aria-labelledby="calendar-heading" className="panel">
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -166,6 +170,12 @@ export function CalendarCard(props: {
         <p className="text-text-muted">{t.nothing}</p>
       ) : (
         <EventList events={day.events} />
+      )}
+      {tomorrow.length > 0 && (
+        <div className="mt-4 space-y-1.5">
+          <h3 className="label">{t.tomorrow}</h3>
+          <EventList events={tomorrow} />
+        </div>
       )}
       {day.note && (
         <p className="mt-3 text-sm text-text-muted" role="status">

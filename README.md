@@ -16,7 +16,7 @@ It also answers one question every morning: how much can I spend today?
 
 ## Status
 
-1.8.0, everything from the original spec plus accounts, updates from the app, four languages, a diary and events from your calendar:
+1.8.1, everything from the original spec plus accounts, updates from the app, four languages, a diary and events from your calendar:
 
 - **Today**: three main tasks, one-click habit logging, the money you have for today, counted from your balances to your next payday, your top goal. A first-run wizard sets it up.
 - **Habits**: monthly matrix, streaks with "never miss twice", at most three habits being built at once, monthly consistency, trend, top habits and identity votes. A "no-spend day" habit fills itself in from your expenses.
@@ -24,7 +24,7 @@ It also answers one question every morning: how much can I spend today?
 - **Goals**: saving, limit and no-spend goals with priorities, investment accounts.
 - **Week**: a short look back next to the week's habits and spending, offered every Sunday.
 - **Diary**: a few words, mood and energy for each day, next to that day's tasks, habits and spending. Search finds words without accents.
-- **Calendar**: a month or a week with your events, tasks, recurring payments and goal deadlines. Add events, repeat them, drag them to another day. They stay in the app. Events from the Google, iCloud or other calendar you already use show up next to them, read only, through its iCal address.
+- **Calendar**: a month or a week with your events, tasks, recurring payments and goal deadlines. Add events, repeat them, drag them to another day. They stay in the app. Events from the Google, iCloud or other calendar you already use show up next to them, read only, through its iCal address. Events can remind you, and a change can be undone.
 - **System**: morning and evening reminders, start on login, backup and restore, optional PIN lock.
 
 The UI speaks English, Czech, Slovak and Polish, with amounts in euros, Czech crowns or Polish złoty. The first run follows your system language; you can change both in **Settings → General**. Changing the currency does not convert amounts.

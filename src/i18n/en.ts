@@ -34,6 +34,19 @@ export const en = (currency: string) => ({
     error: "The change could not be saved.",
   },
   settings: {
+    shortcuts: {
+      heading: "Keyboard shortcuts",
+      expense: "New expense or income",
+      habit: "New habit",
+      days: "Move between days in the calendar",
+      undo: "Undo a change in the calendar",
+      close: "Close a window",
+    },
+    tryButton: "Try a notification",
+    tryBody: "This is what a reminder looks like.",
+    trySent:
+      "Sent. If you do not see it, allow notifications for Daypane in your system.",
+    tryRefused: "Your system does not allow notifications for Daypane.",
     tabs: {
       general: "General",
       today: "Today",
@@ -369,6 +382,7 @@ export const en = (currency: string) => ({
     },
   },
   habits: {
+    remindAt: "Remind me at (optional)",
     add: "Add habit (Ctrl+Shift+N)",
     empty:
       "No habits yet. Click Add habit to pick a template or make your own.",
@@ -458,6 +472,7 @@ export const en = (currency: string) => ({
     },
   },
   checkin: {
+    habit: "It is time. Tick it off on Today.",
     morning: "Good morning",
     evening: "How was your day?",
     locked: "Unlock Daypane and look at your day.",
@@ -538,7 +553,20 @@ export const en = (currency: string) => ({
       "You are building 3 habits, that is the most at once. You can add another once one of them sticks.",
     addGoal: "Add goal",
   },
+  // SYS-06: written anew for every version, a test holds the number.
+  news: {
+    version: "1.8.1",
+    heading: (version: string) => `Daypane is updated to ${version}`,
+    items: [
+      "A calendar of your own: events, tasks and payments in one place.",
+      "Reminders for events, and a time of its own for a habit.",
+      "Undo in the calendar, also with Ctrl+Z.",
+      "A backup every day by itself, the last 7 are kept.",
+    ],
+  },
   update: {
+    notice: "Open Daypane and install it with one click.",
+    safe: "Your data is backed up first.",
     heading: "Updates",
     version: (version: string) => `You have version ${version}.`,
     auto: "Check for a new version once a day",
@@ -560,6 +588,10 @@ export const en = (currency: string) => ({
     hint: "The check only connects to GitHub and sends none of your data. Before an update, the database is backed up to the data folder.",
   },
   backup: {
+    auto: (day: string, folder: string) =>
+      `Daypane also makes a backup every day by itself and keeps the last 7. Last one: ${day}, in ${folder}.`,
+    autoNone:
+      "Daypane also makes a backup every day by itself and keeps the last 7. There is none yet.",
     heading: "Backup",
     hint: "A backup is one file with all your data. It is not encrypted, so keep it somewhere only you can reach.",
     export: "Export backup",
@@ -665,6 +697,20 @@ export const en = (currency: string) => ({
     noSpending: "No expenses that day.",
   },
   planner: {
+    moved: "Moved.",
+    saved: "Saved.",
+    deleted: "Deleted.",
+    undo: "Undo",
+    undone: "Taken back.",
+    remind: "Remind me",
+    reminds: {
+      never: "Never",
+      0: "At the start",
+      10: "10 minutes before",
+      60: "1 hour before",
+      1440: "1 day before",
+    },
+    remindsAllDay: { 0: "That day at 9:00", 1440: "The day before at 9:00" },
     previous: "Earlier",
     next: "Later",
     view: "View",
@@ -722,6 +768,7 @@ export const en = (currency: string) => ({
     },
   },
   calendar: {
+    tomorrow: "Tomorrow",
     heading: "Calendar",
     open: "Open calendar",
     firstDay: "First day of the week",

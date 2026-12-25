@@ -64,6 +64,7 @@ const formOf = (h: Habit): HabitFormValues => ({
   minValue: h.min_value?.toString() ?? "",
   atMost: h.at_most === 1,
   perWeek: h.per_week === 1,
+  remindAt: h.remind_at ?? "",
 });
 
 /** HAB-01 + HAB-09: new habit (optionally from a template); HAB-02: edit. */
@@ -355,6 +356,15 @@ export function HabitDialog(props: {
               )}
             </fieldset>
 
+            <label className="block w-40">
+              <span className="label">{t.remindAt}</span>
+              <input
+                type="time"
+                value={values.remindAt}
+                onChange={(e) => set({ remindAt: e.target.value })}
+                className="field"
+              />
+            </label>
             <label className="block">
               <span className="label">{t.minVersion}</span>
               <input

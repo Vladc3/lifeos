@@ -19,7 +19,7 @@ export function listEvents(
   to: string,
 ): Promise<PlannedEvent[]> {
   return db.select<PlannedEvent[]>(
-    `SELECT id, title, date, start_time AS "start", end_time AS "end", repeat, until, skips
+    `SELECT id, title, date, start_time AS "start", end_time AS "end", repeat, until, skips, remind
      FROM events
      WHERE date <= $2 AND CASE WHEN repeat IS NULL THEN date >= date($1, '-1 day')
        ELSE until IS NULL OR until >= date($1, '-1 day') END
@@ -33,9 +33,18 @@ export async function createEvent(
   e: EventInput & { skips?: string },
 ): Promise<void> {
   await db.execute(
-    `INSERT INTO events (title, date, start_time, end_time, repeat, until, skips)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [e.title, e.date, e.start, e.end, e.repeat, e.until, e.skips ?? ""],
+    `INSERT INTO events (title, date, start_time, end_time, repeat, until, skips, remind)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [
+      e.title,
+      e.date,
+      e.start,
+      e.end,
+      e.repeat,
+      e.until,
+      e.skips ?? "",
+      e.remind,
+    ],
   );
 }
 
@@ -49,8 +58,18 @@ export async function updateEvent(
   const e = shiftSeries(event, occurrence, input);
   await db.execute(
     `UPDATE events SET title = $1, date = $2, start_time = $3, end_time = $4,
-       repeat = $5, until = $6, skips = $7 WHERE id = $8`,
-    [e.title, e.date, e.start, e.end, e.repeat, e.until, e.skips, event.id],
+       repeat = $5, until = $6, skips = $7, remind = $8 WHERE id = $9`,
+    [
+      e.title,
+      e.date,
+      e.start,
+      e.end,
+      e.repeat,
+      e.until,
+      e.skips,
+      e.remind,
+      event.id,
+    ],
   );
 }
 

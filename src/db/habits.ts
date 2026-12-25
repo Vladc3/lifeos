@@ -27,6 +27,7 @@ export interface HabitInput {
   min_value: number | null;
   at_most?: number; // HAB-11: 1 = the target is a ceiling, 0 = a goal to reach
   per_week?: number; // HAB-12: 1 = the target is a total for the week
+  remind_at?: string | null; // HAB-13: "HH:MM"
 }
 
 export interface Habit extends HabitInput {
@@ -42,7 +43,7 @@ export type StoredLog = HabitLog & { habit_id: number };
 export type StoredPause = Pause & { habit_id: number };
 
 const COLUMNS =
-  "name, icon, identity, type, target_value, unit, frequency, days_mask, weekly_target, anchor, min_version, min_value, at_most, per_week";
+  "name, icon, identity, type, target_value, unit, frequency, days_mask, weekly_target, anchor, min_version, min_value, at_most, per_week, remind_at";
 
 // CALC-06: active (not archived, not paused) manual habits in the building phase.
 const BUILDING_COUNT = `(SELECT count(*) FROM habits h
@@ -75,7 +76,7 @@ export async function createHabit(
 ): Promise<number | "limit"> {
   const result = await db.execute(
     `INSERT INTO habits (${COLUMNS}, start_date)
-     SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
+     SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
      WHERE ${BUILDING_COUNT} < 3`,
     [
       input.name,
@@ -92,6 +93,7 @@ export async function createHabit(
       input.min_value,
       input.at_most ?? 0,
       input.per_week ?? 0,
+      input.remind_at ?? null,
       today,
     ],
   );
@@ -191,7 +193,7 @@ export async function updateHabit(
 ): Promise<void> {
   await db.execute(
     `UPDATE habits SET name = $2, icon = $3, identity = $4, target_value = $5, unit = $6,
-       frequency = $7, days_mask = $8, weekly_target = $9, anchor = $10, min_version = $11, min_value = $12, at_most = $13, per_week = $14
+       frequency = $7, days_mask = $8, weekly_target = $9, anchor = $10, min_version = $11, min_value = $12, at_most = $13, per_week = $14, remind_at = $15
      WHERE id = $1`,
     [
       id,
@@ -208,6 +210,7 @@ export async function updateHabit(
       input.min_value,
       input.at_most ?? 0,
       input.per_week ?? 0,
+      input.remind_at ?? null,
     ],
   );
 }

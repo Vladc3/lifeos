@@ -34,6 +34,19 @@ export const sk = (currency: string): Texts => ({
     error: "Zmenu sa nepodarilo uložiť.",
   },
   settings: {
+    shortcuts: {
+      heading: "Klávesové skratky",
+      expense: "Nový výdavok alebo príjem",
+      habit: "Nový návyk",
+      days: "Pohyb po dňoch v kalendári",
+      undo: "Vrátiť zmenu v kalendári",
+      close: "Zavrieť okno",
+    },
+    tryButton: "Vyskúšať upozornenie",
+    tryBody: "Takto vyzerá pripomenutie.",
+    trySent:
+      "Odoslané. Ak nič nevidíš, povoľ upozornenia pre Daypane v systéme.",
+    tryRefused: "Systém upozornenia pre Daypane nepovoľuje.",
     tabs: {
       general: "Všeobecné",
       today: "Dnes",
@@ -364,6 +377,7 @@ export const sk = (currency: string): Texts => ({
     },
   },
   habits: {
+    remindAt: "Pripomenúť o (nepovinné)",
     add: "Pridať návyk (Ctrl+Shift+N)",
     empty:
       "Zatiaľ tu nemáš žiadny návyk. Tlačidlom Pridať návyk si vyber šablónu alebo založ vlastný.",
@@ -453,6 +467,7 @@ export const sk = (currency: string): Texts => ({
     },
   },
   checkin: {
+    habit: "Je čas. Odškrtni to na Dnes.",
     morning: "Dobré ráno",
     evening: "Aký bol deň?",
     locked: "Odomkni Daypane a pozri sa na dnešok.",
@@ -532,7 +547,20 @@ export const sk = (currency: string): Texts => ({
       "Máš 3 budované návyky, viac naraz sa nedá. Ďalší pridáš, až sa niektorý zabehne.",
     addGoal: "Pridať cieľ",
   },
+  // SYS-06: written anew for every version, a test holds the number.
+  news: {
+    version: "1.8.1",
+    heading: (version: string) => `Daypane je aktualizovaný na ${version}`,
+    items: [
+      "Vlastný kalendár: udalosti, úlohy a platby na jednom mieste.",
+      "Pripomenutia udalostí a vlastný čas pre návyk.",
+      "Vrátenie zmeny v kalendári, aj cez Ctrl+Z.",
+      "Každý deň záloha sama od seba, zostáva posledných 7.",
+    ],
+  },
   update: {
+    notice: "Otvor Daypane a nainštaluj ju jedným kliknutím.",
+    safe: "Najprv sa zazálohujú tvoje dáta.",
     heading: "Aktualizácie",
     version: (version: string) => `Máš verziu ${version}.`,
     auto: "Raz denne skontrolovať novú verziu",
@@ -554,6 +582,10 @@ export const sk = (currency: string): Texts => ({
     hint: "Kontrola sa pripojí len na GitHub a neposiela žiadne tvoje dáta. Pred aktualizáciou sa databáza sama zazálohuje do priečinka s dátami.",
   },
   backup: {
+    auto: (day: string, folder: string) =>
+      `Daypane si navyše každý deň sám urobí zálohu a nechá posledných 7. Posledná: ${day}, v priečinku ${folder}.`,
+    autoNone:
+      "Daypane si navyše každý deň sám urobí zálohu a nechá posledných 7. Zatiaľ žiadna nie je.",
     heading: "Záloha",
     hint: "Záloha je jeden súbor so všetkými dátami. Nie je šifrovaná, ulož ju niekam, kam sa dostaneš len ty.",
     export: "Exportovať zálohu",
@@ -659,6 +691,20 @@ export const sk = (currency: string): Texts => ({
     noSpending: "V ten deň nie sú žiadne výdavky.",
   },
   planner: {
+    moved: "Presunuté.",
+    saved: "Uložené.",
+    deleted: "Zmazané.",
+    undo: "Vrátiť",
+    undone: "Vrátené späť.",
+    remind: "Pripomenúť",
+    reminds: {
+      never: "Nikdy",
+      0: "Na začiatku",
+      10: "10 minút vopred",
+      60: "1 hodinu vopred",
+      1440: "1 deň vopred",
+    },
+    remindsAllDay: { 0: "V ten deň o 9:00", 1440: "Deň vopred o 9:00" },
     previous: "Skôr",
     next: "Neskôr",
     view: "Zobrazenie",
@@ -716,6 +762,7 @@ export const sk = (currency: string): Texts => ({
     },
   },
   calendar: {
+    tomorrow: "Zajtra",
     heading: "Kalendár",
     open: "Otvoriť kalendár",
     firstDay: "Prvý deň týždňa",

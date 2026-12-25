@@ -523,6 +523,7 @@ export function demoEvents(today: string): EventInput[] {
     end,
     repeat: null,
     until: null,
+    remind: null,
     ...more,
   });
   return [

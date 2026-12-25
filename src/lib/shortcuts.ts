@@ -58,3 +58,16 @@ export function isNewHabitShortcut(event: ShortcutEvent): boolean {
     event.code === "KeyN"
   );
 }
+
+/** SYS-07: by the letter, not the key: Z and Y change places on Czech keyboards. */
+export function isUndoShortcut(
+  event: Omit<ShortcutEvent, "code"> & { key: string },
+): boolean {
+  return (
+    event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey &&
+    !event.metaKey &&
+    event.key.toLowerCase() === "z"
+  );
+}

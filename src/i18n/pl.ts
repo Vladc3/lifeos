@@ -36,6 +36,19 @@ export const pl = (currency: string): Texts => ({
     error: "Nie udało się zapisać zmiany.",
   },
   settings: {
+    shortcuts: {
+      heading: "Skróty klawiszowe",
+      expense: "Nowy wydatek lub przychód",
+      habit: "Nowy nawyk",
+      days: "Przechodzenie między dniami w kalendarzu",
+      undo: "Cofnięcie zmiany w kalendarzu",
+      close: "Zamknięcie okna",
+    },
+    tryButton: "Wypróbuj powiadomienie",
+    tryBody: "Tak wygląda przypomnienie.",
+    trySent:
+      "Wysłano. Jeśli nic nie widzisz, zezwól na powiadomienia Daypane w systemie.",
+    tryRefused: "System nie zezwala na powiadomienia Daypane.",
     tabs: {
       general: "Ogólne",
       today: "Dziś",
@@ -371,6 +384,7 @@ export const pl = (currency: string): Texts => ({
     },
   },
   habits: {
+    remindAt: "Przypomnij o (opcjonalnie)",
     add: "Dodaj nawyk (Ctrl+Shift+N)",
     empty:
       "Nie masz jeszcze żadnego nawyku. Przyciskiem Dodaj nawyk wybierz szablon albo stwórz własny.",
@@ -461,6 +475,7 @@ export const pl = (currency: string): Texts => ({
     },
   },
   checkin: {
+    habit: "Już czas. Odhacz to na ekranie Dziś.",
     morning: "Dzień dobry",
     evening: "Jaki był dzień?",
     locked: "Odblokuj Daypane i spójrz na swój dzień.",
@@ -542,7 +557,20 @@ export const pl = (currency: string): Texts => ({
       "Budujesz już 3 nawyki, więcej naraz się nie da. Kolejny dodasz, gdy któryś się utrwali.",
     addGoal: "Dodaj cel",
   },
+  // SYS-06: written anew for every version, a test holds the number.
+  news: {
+    version: "1.8.1",
+    heading: (version: string) => `Daypane zaktualizowano do ${version}`,
+    items: [
+      "Własny kalendarz: wydarzenia, zadania i płatności w jednym miejscu.",
+      "Przypomnienia o wydarzeniach i własna godzina dla nawyku.",
+      "Cofanie zmian w kalendarzu, także przez Ctrl+Z.",
+      "Codzienna kopia zapasowa sama z siebie, zostaje ostatnich 7.",
+    ],
+  },
   update: {
+    notice: "Otwórz Daypane i zainstaluj ją jednym kliknięciem.",
+    safe: "Najpierw powstanie kopia twoich danych.",
     heading: "Aktualizacje",
     version: (version: string) => `Masz wersję ${version}.`,
     auto: "Raz dziennie sprawdzaj nową wersję",
@@ -564,6 +592,10 @@ export const pl = (currency: string): Texts => ({
     hint: "Sprawdzanie łączy się tylko z GitHubem i nie wysyła żadnych twoich danych. Przed aktualizacją baza sama zapisuje kopię w folderze z danymi.",
   },
   backup: {
+    auto: (day: string, folder: string) =>
+      `Daypane codziennie sam robi też kopię i zachowuje ostatnie 7. Ostatnia: ${day}, w folderze ${folder}.`,
+    autoNone:
+      "Daypane codziennie sam robi też kopię i zachowuje ostatnie 7. Jeszcze żadnej nie ma.",
     heading: "Kopia zapasowa",
     hint: "Kopia to jeden plik ze wszystkimi danymi. Nie jest zaszyfrowana, więc trzymaj ją tam, gdzie tylko ty masz dostęp.",
     export: "Eksportuj kopię",
@@ -671,6 +703,20 @@ export const pl = (currency: string): Texts => ({
     noSpending: "Tego dnia nie ma wydatków.",
   },
   planner: {
+    moved: "Przeniesiono.",
+    saved: "Zapisano.",
+    deleted: "Usunięto.",
+    undo: "Cofnij",
+    undone: "Cofnięto.",
+    remind: "Przypomnij",
+    reminds: {
+      never: "Nigdy",
+      0: "Na początku",
+      10: "10 minut wcześniej",
+      60: "1 godzinę wcześniej",
+      1440: "1 dzień wcześniej",
+    },
+    remindsAllDay: { 0: "Tego dnia o 9:00", 1440: "Dzień wcześniej o 9:00" },
     previous: "Wcześniej",
     next: "Później",
     view: "Widok",
@@ -729,6 +775,7 @@ export const pl = (currency: string): Texts => ({
     },
   },
   calendar: {
+    tomorrow: "Jutro",
     heading: "Kalendarz",
     open: "Otwórz kalendarz",
     firstDay: "Pierwszy dzień tygodnia",

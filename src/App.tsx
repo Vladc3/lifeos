@@ -24,7 +24,8 @@ import {
   type SettingsTab,
 } from "./features/settings/SettingsScreen";
 import { TitleBar } from "./features/TitleBar";
-import { UpdateBanner, useUpdates } from "./features/updates";
+import { NewsPopup, UpdatePopup, useUpdates } from "./features/updates";
+import { useAutoBackup } from "./features/useAutoBackup";
 import { ModuleIcon } from "./features/ModuleIcon";
 import { LockScreen } from "./features/lock/LockScreen";
 import { Onboarding } from "./features/onboarding/Onboarding";
@@ -75,6 +76,7 @@ function Gate() {
   }, []);
 
   useCheckins(db, typeof pinHash === "string");
+  useAutoBackup(db);
 
   if (dbError)
     return (
@@ -135,6 +137,7 @@ function Shell({ db }: { db: Db }) {
 
   // ONB-01: the wizard only for an empty DB (R2); null = not known yet.
   const [onboarding, setOnboarding] = useState<boolean | null>(null);
+  const [fresh, setFresh] = useState(false); // the wizard has just ended
   useEffect(() => {
     shouldOnboard(db).then(setOnboarding, () => setOnboarding(false));
   }, [db]);
@@ -198,7 +201,7 @@ function Shell({ db }: { db: Db }) {
     invoke<boolean>("restore_failed").then(setRestoreFailed, () => undefined);
   }, []);
 
-  const updates = useUpdates(db, today);
+  const updates = useUpdates(db);
 
   // HAB-07: a click on a check-in makes Rust show the window and emit this.
   useEffect(() => {
@@ -223,6 +226,7 @@ function Shell({ db }: { db: Db }) {
           onMoneyHidden={setMoneyHidden}
           onDone={() => {
             setOnboarding(false);
+            setFresh(true);
             setActive("today");
             changed();
           }}
@@ -232,6 +236,12 @@ function Shell({ db }: { db: Db }) {
 
   return (
     <div className="screen grid grid-cols-[13.5rem_1fr]">
+      {/* One at a time: a waiting update goes first. */}
+      {updates.update && !updates.hidden ? (
+        <UpdatePopup updates={updates} />
+      ) : (
+        <NewsPopup db={db} fresh={fresh} />
+      )}
       <nav aria-label={ui.nav} className="glass m-3 mr-0 p-3">
         <p className="px-3 pt-2 pb-4 font-semibold tracking-tight in-data-[os=windows]:hidden">
           {ui.appName}
@@ -283,7 +293,6 @@ function Shell({ db }: { db: Db }) {
               {ui.backup.restoreFailed}
             </p>
           )}
-          <UpdateBanner updates={updates} />
           {/* Dnes has its own, with the date */}
           {active !== "today" && (
             <h1 className="mb-5 text-3xl font-semibold tracking-tight">

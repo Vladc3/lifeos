@@ -26,6 +26,7 @@ const lecture: EventInput = {
   end: "10:30",
   repeat: "weekly",
   until: null,
+  remind: null,
 };
 const all = () => listEvents(db, "2026-01-01", "2026-12-31");
 const only = async () => must((await all())[0]);
@@ -137,11 +138,15 @@ describe("events (KAL-04)", () => {
 
   it("migration 0019 keeps the events", async () => {
     const old = createTestDb(18);
-    await createEvent(old, lecture);
-    await skipDay(old, 1, "2026-01-12");
-    const before = await listEvents(old, "2026-01-01", "2026-12-31");
+    // By hand: the code of today knows columns this version does not have.
+    await old.execute(
+      `INSERT INTO events (title, date, start_time, end_time, repeat, skips)
+       VALUES ('Lecture', '2026-01-05', '09:00', '10:30', 'weekly', '2026-01-12,')`,
+    );
     old.migrate();
-    expect(await listEvents(old, "2026-01-01", "2026-12-31")).toEqual(before);
+    expect(await listEvents(old, "2026-01-01", "2026-12-31")).toEqual([
+      { ...lecture, id: 1, skips: "2026-01-12," },
+    ]);
     await deleteEvent(old, 1);
     await createEvent(old, lecture);
     const [next] = await listEvents(old, "2026-01-01", "2026-12-31");

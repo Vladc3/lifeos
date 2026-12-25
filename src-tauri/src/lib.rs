@@ -1,3 +1,4 @@
+mod autobackup;
 mod backup;
 mod calendar;
 mod migrations;
@@ -146,6 +147,9 @@ pub fn run() {
             verify_pin,
             restore_backup,
             restore_failed,
+            autobackup::auto_backup_start,
+            autobackup::auto_backup_finish,
+            autobackup::auto_backup_last,
             calendar::list_calendars,
             calendar::add_calendar,
             calendar::enable_calendar,

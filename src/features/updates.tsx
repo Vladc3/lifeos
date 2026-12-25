@@ -1,5 +1,6 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { appConfigDir, join } from "@tauri-apps/api/path";
 import { useEffect, useState } from "react";
 import { exportBackup } from "../db/backup";
@@ -8,12 +9,18 @@ import type { Db } from "../db/types";
 import {
   checkOnceADay,
   installWithBackup,
+  newsFor,
+  notifyOnce,
+  seenVersion,
   updateCheckOn,
   type AvailableUpdate,
 } from "../db/updates";
 import { ui } from "../i18n";
 import { todayLocal } from "../lib/dates";
 import { updateBackupName } from "../lib/system";
+import { notify } from "./notify";
+
+const AGAIN = 60 * 60 * 1000; // after a failed check (offline)
 
 const t = ui.update;
 
@@ -33,30 +40,49 @@ export interface Updates {
   update: AvailableUpdate | null;
   busy: "checking" | "installing" | null;
   message: string | null; // the result of the last manual check or a failure
-  hidden: boolean; // "Později" hides the banner, not the settings
+  hidden: boolean; // "Později" hides the popup, not the settings
   hide: () => void;
   checkNow: () => Promise<void>;
   install: () => Promise<void>;
 }
 
-/** SYS-04: one state for the banner and for Settings. */
-export function useUpdates(db: Db, today: string): Updates {
+/** SYS-04: one state for the popup and for Settings. */
+export function useUpdates(db: Db): Updates {
   const [update, setUpdate] = useState<AvailableUpdate | null>(null);
   const [busy, setBusy] = useState<Updates["busy"]>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
 
   // The app lives in the tray for days, so a new day checks too, not only a start.
+  // The tick comes from Rust: a hidden window gets no focus and draws nothing.
   useEffect(() => {
-    checkOnceADay(db, today, check).then(
-      (found) => {
-        if (!found) return;
-        setUpdate(found);
-        setHidden(false);
-      },
-      () => undefined, // offline: silent, the next start tries again (plan U3)
-    );
-  }, [db, today]);
+    let done = "";
+    let tried = 0;
+    async function run() {
+      const today = todayLocal(new Date());
+      if (done === today || Date.now() - tried < AGAIN) return;
+      tried = Date.now();
+      const found = await checkOnceADay(db, today, check);
+      done = today;
+      if (!found) return;
+      setUpdate(found);
+      setHidden(false);
+      // SYS-06: who has the app open sees the popup, no need to say it twice.
+      if (!document.hasFocus() && (await notifyOnce(db, found.version)))
+        await notify({
+          title: t.available(found.version),
+          body: found.installable ? t.notice : t.manual,
+        });
+    }
+    const quiet = () => void run().catch(() => undefined); // offline (plan U3)
+    quiet();
+    const stop = listen("checkin-tick", quiet);
+    return () =>
+      void stop.then(
+        (fn) => fn(),
+        () => undefined, // not in Tauri
+      );
+  }, [db]);
 
   return {
     update,
@@ -108,27 +134,70 @@ function Offer({ updates }: { updates: Updates }) {
   );
 }
 
-export function UpdateBanner({ updates }: { updates: Updates }) {
+const popup =
+  "panel fixed top-auto right-5 bottom-5 z-20 w-88 max-w-[calc(100vw-2.5rem)] space-y-3 [--pane:#0c0f13]";
+
+/** SYS-06: a new version waits, in the corner of every screen. */
+export function UpdatePopup({ updates }: { updates: Updates }) {
   if (!updates.update || updates.hidden) return null;
   return (
-    <section
-      aria-label={t.heading}
-      className="panel mb-6 flex flex-wrap items-center gap-x-4 gap-y-2"
-    >
-      <div className="min-w-0 flex-1" role="status">
+    <section aria-label={t.heading} className={popup}>
+      <div role="status" className="space-y-1">
         <p className="font-semibold">{t.available(updates.update.version)}</p>
-        {updates.message && (
+        {updates.message ? (
           <p className="text-sm text-danger">{updates.message}</p>
+        ) : (
+          updates.update.installable && (
+            <p className="text-sm text-text-muted">{t.safe}</p>
+          )
         )}
       </div>
-      <Offer updates={updates} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Offer updates={updates} />
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={updates.busy === "installing"}
+          onClick={updates.hide}
+        >
+          {t.later}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** SYS-06: what is new, once after an update. Not for who has just started. */
+export function NewsPopup({ db, fresh }: { db: Db; fresh: boolean }) {
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    getVersion()
+      .then(async (now) => {
+        if (fresh) await seenVersion(db, now);
+        else if (await newsFor(db, now)) setVersion(now);
+      })
+      .catch(() => undefined); // not in Tauri
+  }, [db, fresh]);
+  if (!version) return null;
+  return (
+    <section aria-labelledby="news-heading" className={popup}>
+      <h2 id="news-heading" className="font-semibold">
+        {ui.news.heading(version)}
+      </h2>
+      <ul className="list-disc space-y-1 pl-5 text-sm">
+        {ui.news.items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
       <button
         type="button"
-        className="btn btn-ghost"
-        disabled={updates.busy === "installing"}
-        onClick={updates.hide}
+        className="btn"
+        onClick={() => {
+          setVersion(null);
+          seenVersion(db, version).catch(() => undefined); // shown again then
+        }}
       >
-        {t.later}
+        {ui.intro.gotIt}
       </button>
     </section>
   );

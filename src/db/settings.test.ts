@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { claimCheckin, getSetting, setSetting } from "./settings";
+import {
+  claimCheckin,
+  claimReminders,
+  getSetting,
+  setSetting,
+} from "./settings";
 import { createTestDb } from "./testDb";
 import type { Db } from "./types";
 
@@ -51,4 +56,11 @@ describe("claimCheckin (HAB-07, plan F5 F5, P20)", () => {
     expect(await claimCheckin(db, "evening", "2026-11-12")).toBe(true);
     expect(await claimCheckin(db, "morning", "2026-11-13")).toBe(true);
   });
+});
+
+it("only one tick may send the reminders of a minute (KAL-06)", async () => {
+  expect(await claimReminders(db, "2026-01-05 08:50")).toBe(true);
+  expect(await claimReminders(db, "2026-01-05 08:50")).toBe(false);
+  expect(await claimReminders(db, "2026-01-05 08:49")).toBe(false);
+  expect(await claimReminders(db, "2026-01-05 08:51")).toBe(true);
 });

@@ -1,11 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import { join } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { exportBackup } from "../../db/backup";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
-import { todayLocal } from "../../lib/dates";
+import { formatDay, todayLocal } from "../../lib/dates";
 import { backupFileName } from "../../lib/system";
 
 const t = ui.backup;
@@ -24,6 +24,14 @@ export function BackupSettings({ db }: { db: Db | null }) {
   } | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The folder and the day of the last copy the app made by itself.
+  const [auto, setAuto] = useState<[string, string] | null>(null);
+  useEffect(() => {
+    invoke<[string, string] | null>("auto_backup_last").then(
+      setAuto,
+      () => undefined, // not in Tauri, or no folder to read
+    );
+  }, []);
 
   async function run(
     action: () => Promise<void>,
@@ -60,6 +68,7 @@ export function BackupSettings({ db }: { db: Db | null }) {
       setChosen(
         await open({
           title: t.restoreTitle,
+          defaultPath: auto?.[0],
           filters: [{ name: t.fileType, extensions: ["db"] }],
         }),
       );
@@ -128,6 +137,9 @@ export function BackupSettings({ db }: { db: Db | null }) {
           {message.text}
         </p>
       )}
+      <p className="text-sm break-words text-text-muted select-text">
+        {auto ? t.auto(formatDay(auto[1]), auto[0]) : t.autoNone}
+      </p>
       <p className="text-sm text-text-muted">{t.hint}</p>
     </section>
   );

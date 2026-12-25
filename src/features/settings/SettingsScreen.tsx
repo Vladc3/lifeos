@@ -4,9 +4,10 @@ import { deleteSetting, getSetting, setSetting } from "../../db/settings";
 import type { Db } from "../../db/types";
 import { ui } from "../../i18n";
 import { DEFAULT_TIMES, type CheckinKind } from "../../lib/checkin";
-import { MODULES, type ModuleId } from "../../lib/shortcuts";
+import { MODULES, shortcutOf, type ModuleId } from "../../lib/shortcuts";
 import { moveCard, parseLayout, type CardPlace } from "../../lib/todayLayout";
 import { CalendarSettings, FirstDaySetting } from "../calendar";
+import { notify } from "../notify";
 import { UpdateSettings, type Updates } from "../updates";
 import { AccountSettings } from "./AccountSettings";
 import { BackupSettings } from "./BackupSettings";
@@ -43,6 +44,7 @@ export function SettingsScreen({
         <LanguageSetting db={db} />
         <StartSettings db={db} moneyHidden={moneyHidden} />
         <IntroSettings db={db} />
+        <ShortcutList moneyHidden={moneyHidden} />
         <UpdateSettings db={db} updates={updates} />
       </>
     ),
@@ -334,6 +336,40 @@ function StartSettings(props: { db: Db; moneyHidden: boolean }) {
   );
 }
 
+/** NFR-08: every shortcut in one place. */
+function ShortcutList({ moneyHidden }: { moneyHidden: boolean }) {
+  const t = ui.settings.shortcuts;
+  const money = (m: ModuleId) => m === "finance" || m === "goals";
+  const rows = [
+    ...MODULES.filter((m) => !(moneyHidden && money(m))).map((m) => [
+      shortcutOf(m),
+      ui.modules[m],
+    ]),
+    ...(moneyHidden ? [] : [["Ctrl+N", t.expense]]),
+    ["Ctrl+Shift+N", t.habit],
+    ["← ↑ ↓ →", t.days],
+    ["Ctrl+Z", t.undo],
+    ["Esc", t.close],
+  ];
+  return (
+    <section aria-labelledby="shortcuts-heading" className="panel space-y-3">
+      <h2 id="shortcuts-heading" className="label">
+        {t.heading}
+      </h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
+        {rows.map(([keys, what]) => (
+          <div key={keys} className="contents">
+            <dt>
+              <kbd className="font-sans text-text-muted">{keys}</kbd>
+            </dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 /**
  * HAB-07: check-in times, each can be turned off. Missing key = default time,
  * "" = off (PRD kap. 7). Turning one back on starts from the default time.
@@ -341,6 +377,7 @@ function StartSettings(props: { db: Db; moneyHidden: boolean }) {
 export function CheckinSettings({ db }: { db: Db }) {
   const t = ui.settings;
   const [times, setTimes] = useState<Record<CheckinKind, string> | null>(null);
+  const [tried, setTried] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -410,6 +447,23 @@ export function CheckinSettings({ db }: { db: Db }) {
         );
       })}
       <p className="text-sm text-text-muted">{t.checkinHint}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            void notify({ title: ui.appName, body: t.tryBody }).then(
+              (allowed) => setTried(allowed ? t.trySent : t.tryRefused),
+              () => setTried(t.tryRefused),
+            )
+          }
+        >
+          {t.tryButton}
+        </button>
+        <p role="status" className="text-sm text-text-muted">
+          {tried}
+        </p>
+      </div>
       {failed && (
         <p role="alert" className="text-danger">
           {ui.saveError}

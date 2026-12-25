@@ -22,6 +22,7 @@ const event = (change: Partial<PlannedEvent> = {}): PlannedEvent => ({
   repeat: null,
   until: null,
   skips: "",
+  remind: null,
   ...change,
 });
 const days = (e: PlannedEvent, dates: string[]) =>
@@ -105,6 +106,7 @@ describe("shiftSeries (KAL-04, all days of a repeating event)", () => {
     end: e.end,
     repeat: e.repeat,
     until: e.until,
+    remind: e.remind,
   };
   it("moves the start and the days taken out by the same step", () => {
     // The Monday of 19 Jan was moved to Wednesday 21 Jan.
@@ -145,6 +147,7 @@ describe("validateEventForm (KAL-04)", () => {
     end: "09:45",
     repeat: "",
     until: "",
+    remind: "",
     ...change,
   });
   it("trims the title and leaves out what does not apply", () => {
@@ -157,6 +160,7 @@ describe("validateEventForm (KAL-04)", () => {
         end: "09:45",
         repeat: null,
         until: null,
+        remind: null,
       },
     });
     expect(validateEventForm(form({ allDay: true }))).toMatchObject({
@@ -165,6 +169,14 @@ describe("validateEventForm (KAL-04)", () => {
     expect(validateEventForm(form({ end: "" }))).toMatchObject({
       value: { start: "09:00", end: null },
     });
+  });
+  it("a reminder of an all-day event is that day or the day before (KAL-06)", () => {
+    const remind = (value: EventForm["remind"], allDay: boolean) => {
+      const result = validateEventForm(form({ remind: value, allDay }));
+      return result.ok && result.value.remind;
+    };
+    expect([remind("10", false), remind("10", true)]).toEqual([10, 0]);
+    expect([remind("1440", true), remind("", true)]).toEqual([1440, null]);
   });
   it.each([
     ["title", { title: "  " }],
@@ -187,6 +199,7 @@ it("all days: a series opened late can end before that day, not before its first
     end: "",
     repeat: "weekly",
     until: "2027-01-27",
+    remind: "",
   };
   expect(validateEventForm(form).ok).toBe(false);
   expect(validateEventForm(form, "2027-01-06").ok).toBe(true);
@@ -214,6 +227,7 @@ describe("an event over midnight (KAL-04)", () => {
         end: "06:00",
         repeat: "",
         until: "",
+        remind: "",
       }).ok,
     ).toBe(true);
     expect(on("2026-01-05")).toEqual([["2026-01-05", "22:00", "06:00"]]);
@@ -244,6 +258,7 @@ describe("splitSeries (KAL-04, this day and later)", () => {
     end: e.end,
     repeat: e.repeat,
     until: e.until,
+    remind: e.remind,
     ...change,
   });
   it("the new series starts on the day, later days taken out stay out", () => {
